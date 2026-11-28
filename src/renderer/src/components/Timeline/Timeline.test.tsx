@@ -33,7 +33,6 @@ function timelineProps(overrides: Partial<Parameters<typeof Timeline>[0]> = {}) 
     onRecord: vi.fn(),
     onStop: vi.fn(),
     onRestartTake: vi.fn(),
-    onCutTake: vi.fn(),
     canEdit: true,
     skipBacking: false,
     onRecordWithoutMusic: vi.fn(),
@@ -446,14 +445,11 @@ describe('Timeline', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(t(key))
   })
 
-  it.each([
-    ['redoes the take', 'track.restart', 'onRestartTake'],
-    ['starts a new clip in the take', 'track.cut', 'onCutTake']
-  ] as const)('%s being recorded from its own lane', async (_, label, prop) => {
-    const handler = vi.fn()
+  it('redoes the take being recorded from its own lane', async () => {
+    const onRestartTake = vi.fn()
     renderTimeline({
       tracks: [lane({})],
-      [prop]: handler,
+      onRestartTake,
       recording: {
         trackId: 'v1',
         startSec: 0,
@@ -463,7 +459,9 @@ describe('Timeline', () => {
         cuts: []
       }
     })
-    await userEvent.click(screen.getByRole('button', { name: t(label, { name: 'Vocal 1' }) }))
-    expect(handler).toHaveBeenCalled()
+    await userEvent.click(
+      screen.getByRole('button', { name: t('track.restart', { name: 'Vocal 1' }) })
+    )
+    expect(onRestartTake).toHaveBeenCalled()
   })
 })

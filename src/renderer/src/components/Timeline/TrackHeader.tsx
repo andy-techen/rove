@@ -27,8 +27,6 @@ interface Props {
   onStop(): void
   /** Drops the take in progress and starts it again from where it began. */
   onRestart(): void
-  /** Starts a new clip at the playhead; the take carries on. */
-  onCut(): void
   /** Whether the track can be dragged to a new place right now. */
   draggable: boolean
   onDragStart(e: DragEvent<HTMLDivElement>): void
@@ -58,7 +56,6 @@ export function TrackHeader({
   onRecord,
   onStop,
   onRestart,
-  onCut,
   draggable,
   onDragStart,
   onDragEnd,
@@ -109,14 +106,6 @@ export function TrackHeader({
             <span className="lane-detail">{detail}</span>
           </button>
         </Tooltip>
-      )}
-      {recording && (
-        <IconButton
-          icon="split"
-          label={t('track.cut', { name })}
-          title={shortcuts.label(t('transport.cutTake'), 'split')}
-          onClick={onCut}
-        />
       )}
       {recording && (
         <IconButton

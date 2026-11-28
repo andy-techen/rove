@@ -143,7 +143,6 @@
     "stopTitle": "Stop",
     "recordTitle": "Record",
     "restart": "Retake on {name}",
-    "cut": "New clip on {name}",
     "restartTitle": "Retake",
     "cantRecordImported": "This is a music file. Record on a new track.",
     "cantRecordChords": "This is an instrumental. Record on a new track.",

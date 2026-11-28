@@ -381,7 +381,6 @@ export function RecordScreen({
             onRecord={(id) => void transport.record(id)}
             onStop={() => void transport.stop()}
             onRestartTake={() => void transport.restartTake()}
-            onCutTake={transport.cutTake}
             offer={transport.offer}
             onApplyOffer={transport.applyOffer}
             onDismissOffer={transport.dismissOffer}

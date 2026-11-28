@@ -70,7 +70,6 @@ interface Props {
   onRecord(trackId: string): void
   onStop(): void
   onRestartTake(): void
-  onCutTake(): void
   /** A just-recorded take whose timing Rove can fix (line up, sync); offered on its lane. */
   offer?: TakeOffer | null
   onApplyOffer?(): void
@@ -148,7 +147,6 @@ export function Timeline({
   onRecord,
   onStop,
   onRestartTake,
-  onCutTake,
   offer,
   onApplyOffer,
   onDismissOffer,
@@ -569,7 +567,6 @@ export function Timeline({
           onRecord={() => onRecord(track.id)}
           onStop={onStop}
           onRestart={onRestartTake}
-          onCut={onCutTake}
         />
         <div
           className="lane-area seekable"
