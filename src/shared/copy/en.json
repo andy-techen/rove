@@ -193,6 +193,8 @@
       "turnedDown": "Auto-polish turned this down a little for your voice.",
       "done": "Auto-polished.",
       "doneTaste": "Auto-polished, the way you usually like it.",
+      "volumeLead": "Your voice now sits just over the music.",
+      "volumeHarmony": "This harmony now sits just under the lead.",
       "tasteUp": "You usually like this a little higher, so Rove set it there.",
       "tasteDown": "You usually like this a little lower, so Rove set it there.",
       "tooShort": "Sing a little more, then Rove can listen.",

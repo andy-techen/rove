@@ -232,6 +232,24 @@ songs are the data, so undoing, re-recording or deleting a song changes what it 
 - `suggestPolish` adds the lean inside `AUTO_LIMITS`. Reasons still come from what Rove
   heard; a knob the taste moved far enough says "You usually like this a little higher".
 
+## Auto polish sets the voice's volume too
+
+Polish changes how loud a voice is (Smoothness's makeup gain most of all), so auto polish
+also sets the track's volume: a lead about `VOICE_OVER_MUSIC_DB` over the music, a
+harmony `HARMONY_UNDER_LEAD_DB` under the lead.
+
+- `polishedLevel` (`audio/mix/polishedLevel.ts`) plays up to a minute of the takes through
+  the playback chain on an `OfflineAudioContext`, once with the suggestion and once with
+  the part's usual settings. The difference (`levelDb`) is saved on the suggestion; the
+  targets were set by ear through the usual Polish, so only that difference counts.
+- `autoVolume` (`state/processing/autoVolume.ts`) measures the takes against what sounds
+  under them, through its faders (a lead also through its own `levelDb`), and
+  `balancedVoiceVolume` picks the fader. It turns a voice up only while its loudest
+  moment stays `VOICE_PEAK_CEILING_DB` under full scale, so the music never has to move.
+- It moves a fader only while it's where it started or where auto polish last left it
+  (`canSetVoiceVolume`, which reads the suggestion's `volume`). Knobs and volume are one
+  undo step, and the snackbar says the volume moved.
+
 ## Where the audio work lives (`src/renderer/src/audio`)
 
 | Folder        | What it does                                                                                                                                    |

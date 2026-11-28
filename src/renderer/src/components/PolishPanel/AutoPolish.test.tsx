@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { t } from '@shared/copy'
 import type { TasteExample } from '@shared/preferences/polishTaste'
+import { polishedLevel } from '../../audio/mix/polishedLevel'
 import { suggestPolish } from '../../audio/polish/autoPolish'
 import { TONE_REFERENCE } from '../../audio/polish/constants'
 import { defaultPolish } from '../../audio/polish/polish'
@@ -12,15 +13,20 @@ import {
   Project,
   createProject,
   polishOf,
+  withNewTrack,
   withRecordedClip,
+  withTrackChanges,
   withTrackPolish
 } from '../../state/song/project'
 import { useAutoPolish } from '../../state/processing/useAutoPolish'
+import { bufferOf, tone } from '../../test/signals'
 import { Snackbar } from '../ui/Snackbar'
 import { PolishPanel } from '.'
 
 // The hook boundary: what Rove hears is decided here, not by real audio.
 vi.mock('../../audio/polish/polishReading', () => ({ analyseVoice: vi.fn() }))
+// How loud Polish makes the voice needs Web Audio, so it's decided here too.
+vi.mock('../../audio/mix/polishedLevel', () => ({ polishedLevel: vi.fn() }))
 
 const dullTake: PolishReading = {
   voiceDb: -18,
@@ -35,20 +41,31 @@ const dullTake: PolishReading = {
   clipped: false
 }
 const expected = suggestPolish(dullTake, 'lead').amounts
-const audio = { 'a.wav': {} as AudioBuffer, 'b.wav': {} as AudioBuffer }
+const RATE = 12000
+const sung = bufferOf(tone(500, 1, 0.1, RATE), RATE)
+const audio = { 'a.wav': sung, 'b.wav': sung, 'music.wav': bufferOf(tone(500, 1, 0.1, RATE), RATE) }
 
-function songWith(files: string[]): Project {
-  const p = createProject('Song', 48000)
-  return files.reduce(
+function songWith(files: string[], music: boolean): Project {
+  const p = createProject('Song', RATE)
+  const sang = files.reduce(
     (song, file, i) =>
       withRecordedClip(song, p.tracks[0].id, { file, start: i * 10, offset: 0, duration: 5 }),
     p
   )
+  if (!music) return sang
+  const { project, track } = withNewTrack(sang, 'backing')
+  const played = withRecordedClip(project, track.id, {
+    file: 'music.wav',
+    start: 0,
+    offset: 0,
+    duration: 1
+  })
+  return withTrackChanges(played, track.id, { volume: 1 })
 }
 
 /** The Polish panel wired to auto polish, with a song history to undo through. */
-function Harness({ files = ['a.wav'] }: { files?: string[] }) {
-  const [history, setHistory] = useState([songWith(files)])
+function Harness({ files = ['a.wav'], music = false }: { files?: string[]; music?: boolean }) {
+  const [history, setHistory] = useState([songWith(files, music)])
   const song = history.at(-1)!
   const track = song.tracks[0]
   const push = (next: Project) => setHistory((h) => [...h, next])
@@ -70,6 +87,9 @@ function Harness({ files = ['a.wav'] }: { files?: string[] }) {
         }}
       />
       <Snackbar />
+      <output aria-label={t('track.volume', { name: track.name })}>
+        {Math.round(track.volume * 100)}
+      </output>
       <button onClick={() => setHistory((h) => h.slice(0, -1))}>undo</button>
       <button
         onClick={() =>
@@ -113,6 +133,7 @@ async function tooltipShows(text: string) {
 beforeEach(() => {
   vi.mocked(analyseVoice).mockReset().mockResolvedValue(dullTake)
   vi.mocked(window.api.taste.listExamples).mockReset().mockResolvedValue([])
+  vi.mocked(polishedLevel).mockReset().mockResolvedValue({ levelDb: 0, peakDb: -30 })
 })
 
 describe('Auto-polish', () => {
@@ -196,6 +217,24 @@ describe('Auto-polish', () => {
   it('still polishes when earlier songs can’t be read', async () => {
     vi.mocked(window.api.taste.listExamples).mockRejectedValue(new Error('nope'))
     render(<Harness />)
+    await autoPolish()
+    expect(knob('clarity')).toHaveValue(percent(expected.clarity))
+  })
+
+  it('sets your volume to sit over the music, and undoes it with the knobs', async () => {
+    render(<Harness music />)
+    const volume = () =>
+      screen.getByRole('status', { name: t('track.volume', { name: 'Vocal 1' }) })
+    await autoPolish(`${t('polish.auto.done')} ${t('polish.auto.volumeLead')}`)
+    // How far is autoVolume's to test; here, that its answer reaches the fader.
+    expect(Number(volume().textContent)).toBeGreaterThan(100)
+    await userEvent.click(screen.getByRole('button', { name: 'undo' }))
+    expect(volume()).toHaveTextContent('100')
+  })
+
+  it('still polishes when it can’t tell how loud Polish made you', async () => {
+    vi.mocked(polishedLevel).mockRejectedValue(new Error('nope'))
+    render(<Harness music />)
     await autoPolish()
     expect(knob('clarity')).toHaveValue(percent(expected.clarity))
   })

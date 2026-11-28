@@ -200,4 +200,8 @@ export interface PolishSuggestion extends AutoPolish {
    * left the knobs with what the rules say. Older suggestions have none.
    */
   reading?: PolishReading
+  /** How much louder these settings made the voice than its part's usual Polish. */
+  levelDb?: number
+  /** The volume it set the track to, so it knows the fader is still its own; absent when it left it. */
+  volume?: number
 }

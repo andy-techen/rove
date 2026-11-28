@@ -33,12 +33,15 @@ export const ANALYSIS_SEC = 60
 // heard through their faders. About where the 70% starting volume puts a harmony sung
 // as loud as the lead.
 export const HARMONY_UNDER_LEAD_DB = 3
-// Quieter than this a harmony is lost under the lead; louder than as recorded it
-// could clip once the lead joins it.
-export const MIN_HARMONY_VOLUME = 0.1
+// Quieter than this a voice is lost under the music or the lead.
+export const MIN_VOICE_VOLUME = 0.1
+// Louder than as recorded a harmony could clip once the lead joins it.
 export const MAX_HARMONY_VOLUME = 1
 // A smaller change than this is too little to hear, so nothing is offered.
-export const MIN_HARMONY_CHANGE_DB = 2
+export const MIN_VOLUME_CHANGE_DB = 2
+// Auto polish turns a voice up only while its loudest moment, after Polish, stays this
+// far under full scale: room for the music to join it before the safety limiter acts.
+export const VOICE_PEAK_CEILING_DB = -6
 
 // The mixer
 // Smooths changes so dragging a slider during playback, or turning the click's knob

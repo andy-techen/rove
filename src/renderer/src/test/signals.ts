@@ -24,3 +24,13 @@ export const join = (...parts: Float32Array[]) => {
   parts.reduce((at, p) => (out.set(p, at), at + p.length), 0)
   return out
 }
+
+/** A mono AudioBuffer holding these samples, for code that reads buffers without playing them. */
+export const bufferOf = (data: Float32Array, rate = RATE) =>
+  ({
+    sampleRate: rate,
+    numberOfChannels: 1,
+    length: data.length,
+    duration: data.length / rate,
+    getChannelData: () => data
+  }) as unknown as AudioBuffer

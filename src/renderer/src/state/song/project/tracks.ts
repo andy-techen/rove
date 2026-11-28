@@ -84,6 +84,15 @@ export function canBalanceHarmony(project: Project, trackId: string): boolean {
   )
 }
 
+/**
+ * Whether auto polish may set this voice's volume: while it's where it started or
+ * where auto polish last left it. Once the singer moves it, it stays theirs.
+ */
+export const canSetVoiceVolume = (track: Track): boolean =>
+  track.role === 'vocal' &&
+  (track.volume === startingVolume('vocal', track.part) ||
+    track.volume === track.polishSuggestion?.volume)
+
 /** Sets every music file's volume (the backing tracks). */
 export const withMusicVolume = (project: Project, volume: number): Project => ({
   ...project,

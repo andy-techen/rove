@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { dbToGain } from '../dsp/units'
 import { tone as toneAt } from '../../test/signals'
-import { balancedHarmonyVolume, balancedMusicVolume } from './balance'
-import { HARMONY_UNDER_LEAD_DB, VOICE_OVER_MUSIC_DB } from './constants'
+import {
+  PolishedLevel,
+  balancedHarmonyVolume,
+  balancedMusicVolume,
+  balancedVoiceVolume
+} from './balance'
+import { HARMONY_UNDER_LEAD_DB, VOICE_OVER_MUSIC_DB, VOICE_PEAK_CEILING_DB } from './constants'
 
 const RATE = 48000
 // A second holds several of loudness's 400 ms gating blocks.
@@ -47,5 +52,33 @@ describe('balancedHarmonyVolume', () => {
 
   it('makes no change when the lead is silent', () => {
     expect(balancedHarmonyVolume(sung, silent, 0.7, RATE)).toBeNull()
+  })
+})
+
+describe('balancedVoiceVolume', () => {
+  const over = dbToGain(VOICE_OVER_MUSIC_DB)
+  const plain: PolishedLevel = { levelDb: 0, peakDb: -30 }
+  const lead = (polished = plain, volume = 1) =>
+    balancedVoiceVolume(tone(0.1), tone(0.1), RATE, {
+      polished,
+      overDb: VOICE_OVER_MUSIC_DB,
+      volume
+    })
+
+  it('sets the voice on top of the music', () => {
+    expect(lead()).toBeCloseTo(over, 2)
+  })
+
+  it('turns the voice down by as much as Polish made it louder', () => {
+    expect(lead({ ...plain, levelDb: 6 })).toBeCloseTo(over * dbToGain(-6), 2)
+  })
+
+  it('stops where the loudest note would come too close to clipping', () => {
+    const peakDb = VOICE_PEAK_CEILING_DB - 3
+    expect(lead({ ...plain, peakDb })).toBeCloseTo(dbToGain(3), 2)
+  })
+
+  it('leaves a voice that already sits about right', () => {
+    expect(lead(plain, over * 1.05)).toBeNull()
   })
 })

@@ -19,8 +19,8 @@ export function suggestionIsStale(track: Track): boolean {
 }
 
 /**
- * Stores what Rove suggested and sets the knobs to it. The compare switch, Tuning and
- * Advanced overrides stay as the singer left them.
+ * Stores what Rove suggested and sets the knobs, and the volume when it chose one, to
+ * it. The compare switch, Tuning and Advanced overrides stay as the singer left them.
  */
 export function withPolishSuggestion(
   project: Project,
@@ -34,7 +34,8 @@ export function withPolishSuggestion(
         ? {
             ...t,
             polishSuggestion: suggestion,
-            polish: { ...polishOf(t), ...suggestion.amounts }
+            polish: { ...polishOf(t), ...suggestion.amounts },
+            volume: suggestion.volume ?? t.volume
           }
         : t
     )
