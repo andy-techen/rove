@@ -19,7 +19,7 @@ interface Props {
  * editor, where there's room to place words and pick colours.
  */
 export function VideoPicture({ value, onChange, lyrics }: Props): React.JSX.Element {
-  const picture = usePicture()
+  const picture = usePicture(value.background.kind === 'picture' ? value.background.file : null)
   const [editing, setEditing] = useState(false)
   const summary = videoSummary(value)
   const preview = useDrawing(

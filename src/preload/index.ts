@@ -131,10 +131,18 @@ const api: RoveApi = {
     ipcRenderer.invoke(PROJECT_CHANNELS.writeManifest, dir, manifest),
   exportSongFile: (dir) => ipcRenderer.invoke(PROJECT_CHANNELS.exportSongFile, dir),
   importSongFile: () => ipcRenderer.invoke(PROJECT_CHANNELS.importSongFile),
-  chooseExportPath: (name, format) => ipcRenderer.invoke(EXPORT_CHANNELS.choose, name, format),
-  writeExport: (filePath, bytes) => ipcRenderer.invoke(EXPORT_CHANNELS.write, filePath, bytes),
-  revealExport: (filePath) => ipcRenderer.invoke(EXPORT_CHANNELS.reveal, filePath),
-  shareExport: (filePath) => ipcRenderer.invoke(EXPORT_CHANNELS.share, filePath),
+  exports: {
+    write: (dir, format, bytes, settings) =>
+      ipcRenderer.invoke(EXPORT_CHANNELS.write, dir, format, bytes, settings),
+    savePicture: (dir, bytes, ext) =>
+      ipcRenderer.invoke(EXPORT_CHANNELS.savePicture, dir, bytes, ext),
+    readPicture: (dir, name) => ipcRenderer.invoke(EXPORT_CHANNELS.readPicture, dir, name),
+    list: () => ipcRenderer.invoke(EXPORT_CHANNELS.list),
+    reveal: (ref) => ipcRenderer.invoke(EXPORT_CHANNELS.reveal, ref),
+    share: (ref) => ipcRenderer.invoke(EXPORT_CHANNELS.share, ref),
+    saveCopy: (ref) => ipcRenderer.invoke(EXPORT_CHANNELS.saveCopy, ref),
+    trash: (ref) => ipcRenderer.invoke(EXPORT_CHANNELS.trash, ref)
+  },
   searchLyrics: (query) => ipcRenderer.invoke(LYRICS_CHANNELS.search, query),
   readSeparationModel: () => ipcRenderer.invoke(SEPARATION_MODEL_CHANNEL),
   saveInstrumental: (projectDir, source, wav) =>
@@ -150,8 +158,6 @@ const api: RoveApi = {
   },
   getSongsFolder: () => ipcRenderer.invoke(SETTINGS_CHANNELS.songsFolder),
   chooseSongsFolder: () => ipcRenderer.invoke(SETTINGS_CHANNELS.chooseSongsFolder),
-  getExportsFolder: () => ipcRenderer.invoke(SETTINGS_CHANNELS.exportsFolder),
-  chooseExportsFolder: () => ipcRenderer.invoke(SETTINGS_CHANNELS.chooseExportsFolder),
   clearCache: () => ipcRenderer.invoke(APP_DATA_CHANNELS.clearCache),
   clearAllData: () => ipcRenderer.invoke(APP_DATA_CHANNELS.clearAll),
   setTheme: (next) => ipcRenderer.invoke(APPEARANCE_CHANNELS.set, next),

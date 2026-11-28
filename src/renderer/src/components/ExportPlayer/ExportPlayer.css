@@ -1,0 +1,25 @@
+.export-player-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  object-fit: cover;
+}
+
+.export-player-audio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.export-player-seek {
+  flex: 1;
+  min-width: 0;
+}
+
+.export-player-time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+}

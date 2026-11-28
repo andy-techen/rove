@@ -98,6 +98,9 @@ async function openSong({
       onSwitch={vi.fn()}
       onMove={vi.fn()}
       onClose={vi.fn()}
+      onShowExports={vi.fn()}
+      exportAgain={null}
+      onExportAgainTaken={vi.fn()}
       onNew={vi.fn()}
       onSongbook={vi.fn()}
     />

@@ -7,6 +7,7 @@ import type { TextSize, Theme } from '@shared/preferences/appearance'
 import type { TasteExample } from '@shared/preferences/polishTaste'
 import { FREE_STATUS, LicenseStatus } from '@shared/license/license'
 import type { ChosenProject } from '@shared/songs/project'
+import type { ExportItem } from '@shared/exportFormats'
 import type { RoveApi } from '../../../preload/index.d'
 
 type FakeApi = RoveApi & { fireMenu(action: MenuAction): void }
@@ -74,10 +75,16 @@ export function createFakeApi(): FakeApi {
     writeManifest: vi.fn(async () => {}),
     exportSongFile: vi.fn(async (): Promise<string | null> => null),
     importSongFile: vi.fn(async (): Promise<ChosenProject | null> => null),
-    chooseExportPath: vi.fn(async (name: string, format: string) => `/Music/${name}.${format}`),
-    writeExport: vi.fn(async () => {}),
-    revealExport: vi.fn(async () => {}),
-    shareExport: vi.fn(async () => {}),
+    exports: {
+      write: vi.fn(async (dir: string, format: string) => ({ dir, file: `Song.${format}` })),
+      savePicture: vi.fn(async () => 'pictures/ab12.png'),
+      readPicture: vi.fn(async () => new Uint8Array()),
+      list: vi.fn(async (): Promise<ExportItem[]> => []),
+      reveal: vi.fn(async () => {}),
+      share: vi.fn(async () => {}),
+      saveCopy: vi.fn(async () => true),
+      trash: vi.fn(async () => {})
+    },
     searchLyrics: vi.fn(async (): Promise<LyricsResult[]> => []),
     setTheme: vi.fn(async (theme: Theme) => theme),
     readSeparationModel: vi.fn(async () => new Uint8Array()),
@@ -93,8 +100,6 @@ export function createFakeApi(): FakeApi {
     },
     getSongsFolder: vi.fn(async () => '/Users/singer/Music/Rove'),
     chooseSongsFolder: vi.fn(async (): Promise<string | null> => null),
-    getExportsFolder: vi.fn(async () => '/Users/singer/Music'),
-    chooseExportsFolder: vi.fn(async (): Promise<string | null> => null),
     clearCache: vi.fn(async () => {}),
     clearAllData: vi.fn(async () => {}),
     onTheme: vi.fn((listener: (theme: Theme) => void) => {

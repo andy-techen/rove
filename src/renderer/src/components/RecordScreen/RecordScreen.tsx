@@ -24,7 +24,8 @@ import {
   selectLanes
 } from '../../state/song/selectors'
 import { exportSongFile } from '../../state/song/songFile'
-import { useExport } from '../../state/song/useExport'
+import type { ExportSettings } from '../../state/song/exportSettings'
+import { ExportOptions, useExport } from '../../state/song/useExport'
 import { useSong } from '../../state/song/useSong'
 import { canChangeLyrics, canStartRecording, recordTarget } from '../../state/transport/recordGate'
 import { useBeat } from '../../state/transport/useBeat'
@@ -42,6 +43,7 @@ import { beatControls, songTiming } from './songTiming'
 import { useBeatPlayer } from './useBeatPlayer'
 import { useContextMenu } from './useContextMenu'
 import { useDrags } from './useDrags'
+import { useExportAgain } from './useExportAgain'
 import { useInstrumentals } from './useInstrumentals'
 import { useSongEdits } from './useSongEdits'
 import { useSongSelection } from './useSongSelection'
@@ -62,6 +64,11 @@ interface Props {
   onClose(tabId: string): void
   onNew(): void
   onSongbook(): void
+  /** Opens the Songbook on everything exported so far. */
+  onShowExports(): void
+  /** An earlier export to make again: opens the export dialog set up the same way. */
+  exportAgain: ExportSettings | null
+  onExportAgainTaken(): void
 }
 
 /** One open song: its tab bar, transport, timeline and polish panel. */
@@ -76,7 +83,10 @@ export function RecordScreen({
   onMove,
   onClose,
   onNew,
-  onSongbook
+  onSongbook,
+  onShowExports,
+  exportAgain,
+  onExportAgainTaken
 }: Props): React.JSX.Element {
   const song = useSong(initial)
   const { song: open, audio, skipBacking, busy } = song
@@ -120,6 +130,10 @@ export function RecordScreen({
   const [renamingTrackId, setRenamingTrackId] = useState<string | null>(null)
   const exporter = useExport(song, chordBacking.parts)
   const [exportOpen, setExportOpen] = useState(false)
+  // How the export dialog opens: as an earlier export was made, or fresh.
+  const [exportInitial, setExportInitial] = useState<ExportOptions | undefined>()
+  // Bumped to set the dialog up afresh when it's already open.
+  const [exportSetup, setExportSetup] = useState(0)
   const hearBeat = useBeatPlayer()
 
   const name = open?.data.name
@@ -157,8 +171,22 @@ export function RecordScreen({
     if (!canExport) return
     // A finished export's result makes way for the next one.
     if (exporter.state.status !== 'working') exporter.reset()
+    setExportInitial(undefined)
     setExportOpen(true)
   }
+  useExportAgain(
+    exportAgain,
+    open?.dir,
+    canExport,
+    (options) => {
+      if (exporter.state.status === 'working') return
+      exporter.reset()
+      setExportInitial(options)
+      setExportSetup((n) => n + 1)
+      setExportOpen(true)
+    },
+    onExportAgainTaken
+  )
   const exportProject = (): void => {
     if (open) void exportSongFile({ dir: open.dir, saveNow: song.saveNow })
   }
@@ -468,11 +496,15 @@ export function RecordScreen({
 
       {exportOpen && (
         <ExportDialog
+          key={exportSetup}
           state={exporter.state}
           lyrics={song.song?.data.lyrics ?? null}
+          initial={exportInitial}
           onStart={(options) => void exporter.start(options)}
-          onReveal={exporter.reveal}
-          onShare={exporter.share}
+          onShowExports={() => {
+            setExportOpen(false)
+            onShowExports()
+          }}
           onReset={exporter.reset}
           onExportProject={() => {
             setExportOpen(false)

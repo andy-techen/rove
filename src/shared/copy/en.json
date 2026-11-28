@@ -447,7 +447,6 @@
     "songsFolderHint": "Where new songs are saved",
     "changeFolder": "Change…",
     "changeSongsFolder": "Change songs folder",
-    "changeExportsFolder": "Change exports folder",
     "chooseFolderTitle": "Choose where to save new songs",
     "chooseFolderButton": "Use This Folder",
     "appearance": "Appearance",
@@ -466,9 +465,6 @@
     "micAndHeadphones": "Mic and headphones",
     "recordingHint": "Your mic, your headphones and your level",
     "soundCheck": "Sound check",
-    "exportsFolder": "Exports folder",
-    "exportsFolderHint": "Where exports are saved first",
-    "chooseExportsTitle": "Choose where to save exports",
     "freeSpace": "Free up space",
     "freeSpaceDetail": "Clears what Rove can rebuild as you go.",
     "startFresh": "Start fresh",
@@ -788,7 +784,6 @@
     "title": "Export song",
     "open": "Export song",
     "nothing": "Record or add something to export first",
-    "dialogTitle": "Export Song",
     "format": "Format",
     "formats": {
       "wav": "WAV",
@@ -912,14 +907,49 @@
       "sec": "About {count} sec left",
       "min": "About {count} min left"
     },
-    "savedIn": "Saved in {folder}",
+    "savedWithSong": "Saved with your song",
     "reveal": "Show in Finder",
     "share": "Share…",
+    "saveCopy": "Save a copy…",
+    "seeAll": "See all exports",
     "close": "Done",
-    "failed": "Couldn't export the song. Try again, or pick another folder."
+    "failed": "Couldn't export the song. Try again."
   },
   "confirm": {
     "cancel": "Cancel"
+  },
+  "exports": {
+    "loading": "Looking for your exports…",
+    "error": "Couldn't read your exports.",
+    "empty": "Songs you export show up here.",
+    "kindsLabel": "Show",
+    "kinds": {
+      "all": "All",
+      "video": "Videos",
+      "audio": "Audio"
+    },
+    "summary": "{count} exports · {size}",
+    "summaryOne": "1 export · {size}",
+    "play": "Play {name}",
+    "pause": "Pause {name}",
+    "seek": "Position in {name}",
+    "share": "Share",
+    "reveal": "Show in Finder",
+    "exportAgain": "Export again with these settings",
+    "more": "More",
+    "saveCopy": "Save a copy…",
+    "openSong": "Open the song",
+    "delete": "Delete",
+    "deleteTitle": "Delete this export?",
+    "deleteMessage": "{name} goes to the Trash. Your song and recordings stay as they are.",
+    "deleteFailed": "Couldn't delete that export.",
+    "saveCopyTitle": "Save a Copy",
+    "actionFailed": "Couldn't find that export. It may have been moved.",
+    "sizes": {
+      "kb": "{count} KB",
+      "mb": "{count} MB",
+      "gb": "{count} GB"
+    }
   },
   "songbook": {
     "title": "Songbook",
@@ -943,7 +973,8 @@
     "views": {
       "songs": "Your songs",
       "explore": "Explore",
-      "wishlist": "Wishlist"
+      "wishlist": "Wishlist",
+      "exports": "Exports"
     },
     "explore": {
       "searchLabel": "Search the catalog",

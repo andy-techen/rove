@@ -1,6 +1,7 @@
 import { net, protocol } from 'electron'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { MEDIA_SCHEME_PRIVILEGES } from './mediaProtocol'
 
 /**
  * The packaged app loads from app://rove/ rather than file://. A custom protocol can send
@@ -40,13 +41,17 @@ export function appFilePath(root: string, url: string): string | null {
   return file.startsWith(root + path.sep) ? file : null
 }
 
-/** Must run before the app is ready: lets app:// pages fetch, stream and count as secure. */
+/**
+ * Must run before the app is ready, once for every scheme: lets app:// pages fetch, stream
+ * and count as secure, and exports play from rove-media://.
+ */
 export function registerAppScheme(): void {
   protocol.registerSchemesAsPrivileged([
     {
       scheme: APP_SCHEME,
       privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true }
-    }
+    },
+    MEDIA_SCHEME_PRIVILEGES
   ])
 }
 

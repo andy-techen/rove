@@ -14,7 +14,7 @@ import icon from '../../resources/icon.png?asset'
 import { setUpAbout } from './about'
 import { installDockMenu, refreshDockMenu } from './menu'
 import { registerProjectIpc } from './ipc/songs/project'
-import { forgetLastExportDir, registerExportIpc } from './ipc/songs/export'
+import { registerExportIpc, serveExports } from './ipc/songs/export'
 import { registerLyricsIpc } from './ipc/online/lyrics'
 import { currentZoom, registerAppearanceIpc, reportAppearance } from './ipc/preferences/appearance'
 import { registerKeymapIpc } from './ipc/preferences/keymap'
@@ -117,6 +117,7 @@ app.whenReady().then(async () => {
   // and the About panel instead of Electron's.
   if (is.dev) app.dock?.setIcon(icon)
   serveApp(join(__dirname, '../renderer'))
+  serveExports()
 
   // Grant audio capture only; the app never needs camera or screen access.
   session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) => {
@@ -142,7 +143,7 @@ app.whenReady().then(async () => {
   registerLyricsIpc()
   await registerAppearanceIpc()
   await registerKeymapIpc()
-  await registerSettingsIpc(forgetLastExportDir)
+  await registerSettingsIpc()
   registerSeparationIpc()
   registerWishlistIpc()
   registerCatalogIpc()

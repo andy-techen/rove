@@ -15,6 +15,7 @@ function renderDialog(openFolders: string[] = []) {
     onNew: vi.fn(),
     onImport: vi.fn(),
     onStart: vi.fn(),
+    onExportAgain: vi.fn(),
     onClose: vi.fn()
   }
   render(<SongbookDialog {...props} />)

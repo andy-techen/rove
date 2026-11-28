@@ -314,3 +314,112 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-caption);
 }
+
+/* Exports: a grid of cards, each playing in place. */
+.exports {
+  display: flex;
+  flex-direction: column;
+  gap: var(--songbook-gap);
+}
+
+.exports-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.exports-summary {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.exports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--layout-export-card), 1fr));
+  align-items: start;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exports-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--size-hairline) solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.exports-card:hover,
+.exports-card:focus-within {
+  border-color: var(--color-border);
+}
+
+.exports-card-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.exports-card-name {
+  font-size: var(--font-size-ui);
+  font-weight: var(--font-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exports-card-detail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+.exports-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.exports-menu-wrapper {
+  position: relative;
+  margin-left: auto;
+}
+
+.exports-menu {
+  position: absolute;
+  /* Below the button: the list scrolls further to show it, never cuts it off. */
+  top: 100%;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: max-content;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+}
+
+.exports-menu-item {
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-ui);
+  text-align: left;
+}
+
+.exports-menu-item:hover,
+.exports-menu-item:focus-visible {
+  background: var(--hover-fill);
+}
+
+.exports-menu-item.danger {
+  color: var(--color-danger);
+}

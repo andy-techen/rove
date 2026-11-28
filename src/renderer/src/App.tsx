@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { songFolderName } from '@shared/songs/project'
 import { AppDialog, useAppDialog } from './components/AppDialog'
 import { NewSongDialog } from './components/NewSongDialog'
-import { SongbookDialog } from './components/SongbookDialog'
+import { SongbookDialog, SongbookView } from './components/SongbookDialog'
+import type { ExportSettings } from './state/song/exportSettings'
 import { MicCheck } from './components/MicCheck'
 import { RecordScreen } from './components/RecordScreen'
 import { Welcome } from './components/Welcome'
@@ -22,7 +23,12 @@ function App(): React.JSX.Element {
   const [screen, setScreen] = useState<Screen>(onboarded ? 'record' : 'micCheck')
   const dialog = useAppDialog()
   const [naming, setNaming] = useState(false)
-  const [songbookOpen, setSongbookOpen] = useState(false)
+  const [songbookView, setSongbookView] = useState<SongbookView | null>(null)
+  const setSongbookOpen = (open: boolean): void => setSongbookView(open ? 'songs' : null)
+  // An export to make again, waiting for its song's tab to open.
+  const [exportAgain, setExportAgain] = useState<{ dir: string; settings: ExportSettings } | null>(
+    null
+  )
   const tabs = useTabs(onboarded)
 
   const showMicCheck = screen === 'micCheck' || mic.access === 'denied'
@@ -100,6 +106,13 @@ function App(): React.JSX.Element {
           onClose={tabs.close}
           onNew={() => setNaming(true)}
           onSongbook={() => setSongbookOpen(true)}
+          onShowExports={() => setSongbookView('exports')}
+          exportAgain={
+            exportAgain && exportAgain.dir === (tabs.info[tab.id]?.dir ?? tab.initial.dir)
+              ? exportAgain.settings
+              : null
+          }
+          onExportAgainTaken={() => setExportAgain(null)}
         />
       ))}
       {!showMicCheck && tabs.restored && tabs.tabs.length === 0 && (
@@ -134,8 +147,9 @@ function App(): React.JSX.Element {
           onClose={() => setNaming(false)}
         />
       )}
-      {songbookOpen && (
+      {songbookView && (
         <SongbookDialog
+          initialView={songbookView}
           openFolders={tabs.tabs.map((tab) => {
             return songFolderName(tabs.info[tab.id]?.dir ?? tab.initial.dir)
           })}
@@ -154,6 +168,13 @@ function App(): React.JSX.Element {
           onStart={(name, artist, note) => {
             setSongbookOpen(false)
             void tabs.newSong(name, artist, note)
+          }}
+          onExportAgain={(dir, settings) => {
+            setSongbookOpen(false)
+            setExportAgain({ dir, settings })
+            const tab = tabs.tabs.find((it) => (tabs.info[it.id]?.dir ?? it.initial.dir) === dir)
+            if (tab) tabs.switchTo(tab.id)
+            else void tabs.openByName(songFolderName(dir))
           }}
           onClose={() => setSongbookOpen(false)}
         />

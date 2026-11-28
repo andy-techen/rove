@@ -165,6 +165,10 @@ workarounds (with a link) are worth a comment; restating the code isn't.
 - Audio files are never overwritten or deleted. Takes are written with `wx`.
 - The voice profile reads takes from songs that aren't open only through
   `voice:readTake`, which serves a file only if one of that song's vocal clips plays it.
+- Exports are written only into an open song's `exports/` folder, under a name main
+  picks. The window plays and acts on exports by `{ dir, file }`, which main resolves to
+  a file directly inside a reachable song's `exports/` (`resolveExport`); nothing else
+  is served from `rove-media://`.
 - Tuning plays and exports tuned copies held in memory (`audio/pitch/tuning.ts`); the
   recordings on disk stay as sung.
 - Every file under `userData` or a song folder is written with `writeAtomically`

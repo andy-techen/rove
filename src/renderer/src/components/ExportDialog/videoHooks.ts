@@ -12,8 +12,9 @@ export interface Picture {
   choose(file: File): void
 }
 
-export function usePicture(): Picture {
-  const [file, setFile] = useState<File | null>(null)
+/** `initial` is the picture an export used, when exporting it again. */
+export function usePicture(initial: File | null = null): Picture {
+  const [file, setFile] = useState<File | null>(initial)
   const [image, setImage] = useState<ImageBitmap | null>(null)
   useEffect(() => {
     if (!file || typeof createImageBitmap !== 'function') return

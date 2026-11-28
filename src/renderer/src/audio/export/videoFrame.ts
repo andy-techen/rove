@@ -54,10 +54,14 @@ export const BACKGROUNDS = {
 export type BackgroundId = keyof typeof BACKGROUNDS
 export const BACKGROUND_IDS = Object.keys(BACKGROUNDS) as BackgroundId[]
 
+/** A video starts on the warmest background. */
+export const DEFAULT_VIDEO_BACKGROUND: PlainBackground = { kind: 'blank', id: 'goldenHour' }
+
 /** Where new words go from the add button: centred, near the top. */
 export const DEFAULT_TEXT_POSITION: Position = { x: 0.5, y: 1 / 6 }
 
-type PlainBackground = { kind: 'blank'; id: BackgroundId } | { kind: 'colour'; colour: string }
+export type PlainBackground =
+  { kind: 'blank'; id: BackgroundId } | { kind: 'colour'; colour: string }
 
 /** One set of words the singer placed on the picture. */
 export interface TextBox {

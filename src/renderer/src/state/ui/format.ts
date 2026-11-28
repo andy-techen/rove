@@ -1,5 +1,5 @@
 import { t } from '@shared/copy'
-import { MS_PER_SEC, SEC_PER_MIN } from '@shared/units'
+import { BYTES_PER_KB, MS_PER_SEC, SEC_PER_MIN } from '@shared/units'
 import { DAY, HOUR, WEEK } from './constants'
 
 /** A length of time as minutes and seconds: "1:05". */
@@ -30,4 +30,19 @@ export function relativeTime(modifiedAt: number, now: number = Date.now()): stri
   if (diff < 2 * DAY) return t('songbook.yesterday')
   if (diff < WEEK) return t('songbook.daysAgo', { days: Math.floor(diff / DAY) })
   return new Date(modifiedAt).toLocaleDateString()
+}
+
+const SIZE_UNITS = ['kb', 'mb', 'gb'] as const
+
+/** A file size as Finder shows it: "820 KB", "12.4 MB", "1.2 GB". */
+export function formatSize(bytes: number): string {
+  let value = Math.max(0, bytes) / BYTES_PER_KB
+  let unit = 0
+  while (value >= BYTES_PER_KB && unit < SIZE_UNITS.length - 1) {
+    value /= BYTES_PER_KB
+    unit++
+  }
+  // Whole numbers for KB and from 10 up; one decimal below that.
+  const count = unit === 0 || value >= 10 ? Math.round(value) : Math.round(value * 10) / 10
+  return t(`exports.sizes.${SIZE_UNITS[unit]}`, { count })
 }

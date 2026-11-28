@@ -140,6 +140,12 @@
   color: var(--color-good);
 }
 
+.export-status-actions {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
 .export-status-text {
   display: flex;
   flex-direction: column;
@@ -202,4 +208,19 @@
   justify-content: flex-end;
   gap: var(--space-4);
   margin-top: var(--space-7);
+}
+
+/* Going to the library is a step away from this export, so it sits apart. */
+.export-see-all {
+  margin-right: auto;
+}
+
+/* The export just made, playing under its name: a video as small as a library card. */
+.export-dialog .export-player-video {
+  width: var(--layout-export-card);
+  margin: var(--space-4) auto 0;
+}
+
+.export-dialog .export-player-audio {
+  margin-top: var(--space-4);
 }

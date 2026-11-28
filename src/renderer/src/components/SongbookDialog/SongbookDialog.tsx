@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { t } from '@shared/copy'
+import { songFolderName } from '@shared/songs/project'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { SearchField } from '../ui/SearchField'
 import { Segmented } from '../ui/Segmented'
 import { cx } from '../ui/cx'
 import { NewSongDialog } from '../NewSongDialog'
+import type { ExportSettings } from '../../state/song/exportSettings'
 import { Explore } from './Explore'
+import { Exports } from './Exports'
 import { SongList } from './SongList'
 import { Wishlist } from './Wishlist'
 import './SongbookDialog.css'
@@ -22,23 +25,28 @@ interface Props {
   onImport(): void
   /** Makes a real song from a wishlist item, keeping its artist and note. */
   onStart(name: string, artist?: string, note?: string): void
+  /** Opens the song with the export dialog set up as one of its exports was made. */
+  onExportAgain(dir: string, settings: ExportSettings): void
+  /** The view it opens on: the song list unless asked for another. */
+  initialView?: SongbookView
   onClose(): void
 }
 
-type View = 'songs' | 'wishlist' | 'explore'
+const VIEWS = ['songs', 'wishlist', 'explore', 'exports'] as const
+export type SongbookView = (typeof VIEWS)[number]
 
-const VIEWS: View[] = ['songs', 'wishlist', 'explore']
-
-/** Your songs (folders that exist) and your wishlist (songs to try later). */
+/** Your songs (folders that exist), your wishlist (songs to try later) and your exports. */
 export function SongbookDialog({
   openFolders,
   onOpen,
   onNew,
   onImport,
   onStart,
+  onExportAgain,
+  initialView = 'songs',
   onClose
 }: Props): React.JSX.Element {
-  const [view, setView] = useState<View>('songs')
+  const [view, setView] = useState<SongbookView>(initialView)
   const [query, setQuery] = useState('')
   const [addingWish, setAddingWish] = useState(false)
   const [addError, setAddError] = useState<string | null>(null)
@@ -87,6 +95,13 @@ export function SongbookDialog({
           {view === 'explore' && <Explore />}
           {view === 'wishlist' && (
             <Wishlist key={wishlistVersion} query={query} onStart={onStart} />
+          )}
+          {view === 'exports' && (
+            <Exports
+              query={query}
+              onExportAgain={onExportAgain}
+              onOpenSong={(dir) => onOpen(songFolderName(dir))}
+            />
           )}
         </div>
         {view === 'songs' && (

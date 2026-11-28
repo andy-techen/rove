@@ -3,7 +3,7 @@ import type {
   CatalogSearchOptions,
   CatalogSearchResult
 } from '../shared/online/catalog'
-import type { ExportFormat } from '../shared/exportFormats'
+import type { ExportsApi } from '../shared/exportFormats'
 import type { KeymapOverrides } from '../shared/preferences/keymap'
 import type { LyricsResult } from '../shared/online/lyrics'
 import type { TextSize, Theme } from '../shared/preferences/appearance'
@@ -98,13 +98,8 @@ export interface RoveApi {
   exportSongFile(projectDir: string): Promise<string | null>
   /** Asks for a .rove file and unpacks it into a new song; null if cancelled. */
   importSongFile(): Promise<ChosenProject | null>
-  /** Asks where to save an export; null if the person cancels. */
-  chooseExportPath(songName: string, format: ExportFormat): Promise<string | null>
-  /** Writes an export to the path just chosen (and only that path). */
-  writeExport(filePath: string, bytes: Uint8Array): Promise<void>
-  revealExport(filePath: string): Promise<void>
-  /** Opens the Mac's share menu (AirDrop, Messages, Mail…) for a file just exported. */
-  shareExport(filePath: string): Promise<void>
+  /** Exports of the mix, kept in each song's exports folder. */
+  exports: ExportsApi
   /** Looks up lyrics online by song and artist; throws when the service can't be reached. */
   searchLyrics(query: string): Promise<LyricsResult[]>
   /** Switches the app (and its native menus and dialogs) to a theme, remembered for next time. */
@@ -121,10 +116,6 @@ export interface RoveApi {
   getSongsFolder(): Promise<string>
   /** Asks for a new songs folder; resolves to it, or null if cancelled. */
   chooseSongsFolder(): Promise<string | null>
-  /** Where the save dialog for an export first opens. */
-  getExportsFolder(): Promise<string>
-  /** Asks for a new exports folder; resolves to it, or null if cancelled. */
-  chooseExportsFolder(): Promise<string | null>
   /** Clears what Rove can rebuild (take summaries, Chromium's caches); choices stay. */
   clearCache(): Promise<void>
   /** Forgets the singer's choices, keeping songs, folders and the license, then restarts Rove. */

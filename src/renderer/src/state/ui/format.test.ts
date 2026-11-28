@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { t } from '@shared/copy'
 import { DAY, HOUR } from './constants'
-import { formatClock, formatDuration, formatMillis, relativeTime } from './format'
+import { formatClock, formatDuration, formatMillis, formatSize, relativeTime } from './format'
 
 const NOW = new Date('2026-11-22T12:00:00Z').getTime()
 
@@ -49,5 +49,17 @@ describe('relativeTime', () => {
 
   it('falls back to a date beyond a week', () => {
     expect(relativeTime(NOW - 30 * DAY, NOW)).toBe(new Date(NOW - 30 * DAY).toLocaleDateString())
+  })
+})
+
+describe('formatSize', () => {
+  it.each([
+    [0, t('exports.sizes.kb', { count: 0 })],
+    [820_400, t('exports.sizes.kb', { count: 820 })],
+    [4_260_000, t('exports.sizes.mb', { count: 4.3 })],
+    [12_400_000, t('exports.sizes.mb', { count: 12 })],
+    [1_240_000_000, t('exports.sizes.gb', { count: 1.2 })]
+  ])('%d bytes reads %s', (bytes, text) => {
+    expect(formatSize(bytes)).toBe(text)
   })
 })

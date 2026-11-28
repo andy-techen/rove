@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { t } from '@shared/copy'
 import type { SongLyrics } from '../../state/lyrics/lyrics'
-import type { ExportState } from '../../state/song/useExport'
+import type { ExportOptions, ExportState } from '../../state/song/useExport'
 import { DEFAULT_LYRICS_STYLE, DEFAULT_TEXT_POSITION } from '../../audio/export/videoFrame'
 import {
   MARGIN,
@@ -19,20 +19,27 @@ import { ExportDialog } from '.'
 
 const renderDialog = (
   state: ExportState = { status: 'idle' },
-  lyrics: SongLyrics | null = null
+  lyrics: SongLyrics | null = null,
+  initial?: ExportOptions
 ) => {
   const props = {
     state,
     lyrics,
+    initial,
     onStart: vi.fn(),
-    onReveal: vi.fn(),
-    onShare: vi.fn(),
+    onShowExports: vi.fn(),
     onExportProject: vi.fn(),
     onReset: vi.fn(),
     onClose: vi.fn()
   }
   render(<ExportDialog {...props} />)
   return props
+}
+
+const done: ExportState = {
+  status: 'done',
+  ref: { dir: '/songs/My Song', file: 'My Song 2026-11-28.wav' },
+  format: 'wav'
 }
 
 const timedLyrics = (): SongLyrics => ({
@@ -99,24 +106,38 @@ describe('ExportDialog', () => {
     expect(screen.getByRole('button', { name: t('export.start') })).toBeDisabled()
   })
 
-  it('names the saved file and its folder, and offers to show it in Finder', async () => {
-    const props = renderDialog({ status: 'done', filePath: '/Music/My Song.wav' })
-    expect(screen.getByText('My Song.wav')).toBeInTheDocument()
-    expect(screen.getByText(t('export.savedIn', { folder: 'Music' }))).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: t('export.reveal') }))
-    expect(props.onReveal).toHaveBeenCalled()
+  it('names the saved file and says it is kept with the song', () => {
+    renderDialog(done)
+    expect(screen.getByText(done.ref.file)).toBeInTheDocument()
+    expect(screen.getByText(t('export.savedWithSong'))).toBeInTheDocument()
+  })
+
+  it.each([
+    ['export.share', 'share'],
+    ['export.reveal', 'reveal'],
+    ['export.saveCopy', 'saveCopy']
+  ] as const)('offers %s for the saved file', async (label, call) => {
+    renderDialog(done)
+    await userEvent.click(screen.getByRole('button', { name: t(label) }))
+    expect(window.api.exports[call]).toHaveBeenCalledWith(done.ref)
+  })
+
+  it('opens the library of exports from a finished export', async () => {
+    const props = renderDialog(done)
+    await userEvent.click(screen.getByRole('button', { name: t('export.seeAll') }))
+    expect(props.onShowExports).toHaveBeenCalled()
   })
 
   it('goes back to exporting when an option changes after saving', async () => {
-    const props = renderDialog({ status: 'done', filePath: '/Music/My Song.wav' })
+    const props = renderDialog(done)
     await chooseVideo()
     expect(props.onReset).toHaveBeenCalled()
   })
 
-  it('offers to share the saved file, to send it to a phone with AirDrop', async () => {
-    const props = renderDialog({ status: 'done', filePath: '/Music/My Song.mp4' })
-    await userEvent.click(screen.getByRole('button', { name: t('export.share') }))
-    expect(props.onShare).toHaveBeenCalled()
+  it('starts from an earlier export when exporting it again', async () => {
+    const props = renderDialog(undefined, null, { format: 'mp3', loudness: 'asMixed' })
+    await start()
+    expect(props.onStart).toHaveBeenCalledWith({ format: 'mp3', loudness: 'asMixed' })
   })
 
   it('exports a video on a blank background, with no words or lyrics, unless told otherwise', async () => {

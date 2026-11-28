@@ -180,6 +180,7 @@
   --layout-songbook-height: 588px;
   --layout-songbook-min-width: 480px;
   --layout-songbook-min-height: 360px;
+  --layout-export-card: 168px; /* a portrait video still shows the words on it */
   --layout-shortcut-keys: 56px;
   --layout-lyrics: 320px;
   --layout-chord: 64px;

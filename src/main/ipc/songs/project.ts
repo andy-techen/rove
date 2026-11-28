@@ -26,6 +26,10 @@ import { BACKING_EXTENSIONS } from './constants'
 // ones the user picked, ones Rove created, or ones it remembered from last time.
 const openProjects = new Set<string>()
 
+/** Whether the window has this song open (or had it open this session). */
+export const isOpenProject = (dir: string): boolean => openProjects.has(dir)
+export const openProjectDirs = (): string[] => [...openProjects]
+
 const stateFile = (): string => userDataFile(USER_DATA_FILES.openSongs.name)
 const songsRoot = songsFolder
 

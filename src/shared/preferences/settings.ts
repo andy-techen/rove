@@ -3,15 +3,11 @@
 export interface Settings {
   /** Where new songs are created; null means the default, ~/Music/Rove. */
   songsFolder: string | null
-  /** Where the save dialog for an export first opens; null means ~/Music. */
-  exportsFolder: string | null
 }
 
 export const SETTINGS_CHANNELS = {
   songsFolder: 'settings:songsFolder',
-  chooseSongsFolder: 'settings:chooseSongsFolder',
-  exportsFolder: 'settings:exportsFolder',
-  chooseExportsFolder: 'settings:chooseExportsFolder'
+  chooseSongsFolder: 'settings:chooseSongsFolder'
 } as const
 
 // An absolute path on macOS/Linux ("/…") or Windows ("C:\…").
@@ -24,7 +20,6 @@ const folderOf = (raw: unknown): string | null =>
 export function parseSettings(raw: unknown): Settings {
   const r = raw as Partial<Record<keyof Settings, unknown>> | null
   return {
-    songsFolder: folderOf(r?.songsFolder),
-    exportsFolder: folderOf(r?.exportsFolder)
+    songsFolder: folderOf(r?.songsFolder)
   }
 }

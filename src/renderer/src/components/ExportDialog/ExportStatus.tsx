@@ -5,17 +5,23 @@ import { TimeLeft } from '../../state/song/timeLeft'
 import { ExportState } from '../../state/song/useExport'
 import { Icon } from '../ui/Icon'
 
-const nameOf = (path: string): string => path.split(/[\\/]/).pop() ?? path
-const folderOf = (path: string): string => nameOf(path.split(/[\\/]/).slice(0, -1).join('/'))
-
 function timeLeftText(left: TimeLeft): string {
   return left.kind === 'soon'
     ? t('export.timeLeft.soon')
     : t(`export.timeLeft.${left.kind}`, { count: left.count })
 }
 
-/** Where an export has got to: a progress bar while working, then the saved file. */
-export function ExportStatus({ state }: { state: ExportState }): React.JSX.Element | null {
+/**
+ * Where an export has got to: a progress bar while working, then the saved file with
+ * `actions` (what to do with it) beside it.
+ */
+export function ExportStatus({
+  state,
+  actions
+}: {
+  state: ExportState
+  actions?: React.ReactNode
+}): React.JSX.Element | null {
   if (state.status === 'idle') return null
   if (state.status === 'failed') {
     return (
@@ -31,11 +37,10 @@ export function ExportStatus({ state }: { state: ExportState }): React.JSX.Eleme
           <Icon name="check" />
         </span>
         <span className="export-status-text">
-          <span className="export-status-name">{nameOf(state.filePath)}</span>
-          <span className="export-status-detail">
-            {t('export.savedIn', { folder: folderOf(state.filePath) })}
-          </span>
+          <span className="export-status-name">{state.ref.file}</span>
+          <span className="export-status-detail">{t('export.savedWithSong')}</span>
         </span>
+        {actions && <span className="export-status-actions">{actions}</span>}
       </div>
     )
   }
