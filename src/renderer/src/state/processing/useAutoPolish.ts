@@ -5,7 +5,7 @@ import { AutoPolish, suggestPolish } from '../../audio/polish/autoPolish'
 import { AUTO_POLISH_VERSION } from '../../audio/polish/constants'
 import { PolishReading, analyseVoice } from '../../audio/polish/polishReading'
 import { learnTaste } from '../../audio/polish/taste'
-import { Project, canSetVoiceVolume } from '../song/project'
+import { Project } from '../song/project'
 import {
   heardOf,
   heardWindows,
@@ -38,8 +38,7 @@ interface Outcome {
 
 /**
  * Auto polish for one vocal track: only when the singer clicks, Rove listens to the
- * track's takes and sets its Polish, and its volume while that's still Rove's to set
- * (one undo step). Nothing here runs on its own.
+ * track's takes and sets its Polish and its volume (one undo step). Nothing here runs on its own.
  */
 export function useAutoPolish(
   project: Project | undefined,
@@ -94,15 +93,18 @@ export function useAutoPolish(
     if (!profile || !suggestion) return report('tooShort')
     const volume = level && autoVolume(song, now.id, audio, level)
     edit(
-      withPolishSuggestion(song, now.id, {
-        ...suggestion,
-        heard,
-        version: AUTO_POLISH_VERSION,
-        reading: profile,
-        ...(level && { levelDb: level.levelDb }),
-        // A fader it may set stays its own even when it sits right already.
-        ...(canSetVoiceVolume(now) && { volume: volume ?? now.volume })
-      })
+      withPolishSuggestion(
+        song,
+        now.id,
+        {
+          ...suggestion,
+          heard,
+          version: AUTO_POLISH_VERSION,
+          reading: profile,
+          ...(level && { levelDb: level.levelDb })
+        },
+        volume ?? undefined
+      )
     )
     report('done', profile.clipped)
     // That it worked is a passing note; the knobs' sparkles say what changed. A clipped
@@ -113,12 +115,11 @@ export function useAutoPolish(
         : suggestion.reasons.includes('balanced')
           ? t('polish.auto.reasons.balanced')
           : t('polish.auto.done')
-      const moved =
-        volume === null || volume === undefined
-          ? null
-          : part === 'harmony'
-            ? t('polish.auto.volumeHarmony')
-            : t('polish.auto.volumeLead')
+      const moved = !volume
+        ? null
+        : part === 'harmony'
+          ? t('polish.auto.volumeHarmony')
+          : t('polish.auto.volumeLead')
       showSnack(moved ? `${done} ${moved}` : done)
     }
   }

@@ -246,9 +246,8 @@ harmony `HARMONY_UNDER_LEAD_DB` under the lead.
   under them, through its faders (a lead also through its own `levelDb`), and
   `balancedVoiceVolume` picks the fader. It turns a voice up only while its loudest
   moment stays `VOICE_PEAK_CEILING_DB` under full scale, so the music never has to move.
-- It moves a fader only while it's where it started or where auto polish last left it
-  (`canSetVoiceVolume`, which reads the suggestion's `volume`). Knobs and volume are one
-  undo step, and the snackbar says the volume moved.
+- The singer asked, so it sets the fader wherever they left it, as it does the knobs.
+  Knobs and volume are one undo step, and the snackbar says the volume moved.
 
 ## Where the audio work lives (`src/renderer/src/audio`)
 

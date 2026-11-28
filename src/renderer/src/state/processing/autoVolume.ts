@@ -6,12 +6,13 @@ import { ANALYSIS_SEC, HARMONY_UNDER_LEAD_DB, VOICE_OVER_MUSIC_DB } from '../../
 import { polishedLevel } from '../../audio/mix/polishedLevel'
 import { SuggestedAmounts } from '../../audio/polish/autoPolish'
 import { defaultPolish } from '../../audio/polish/polish'
-import { Project, Track, canSetVoiceVolume, polishOf } from '../song/project'
+import { Project, Track, polishOf } from '../song/project'
 
 /**
  * The volume that sets a vocal track where it belongs after auto polish: a lead on top
- * of the music, a harmony just under the lead. Null when the singer owns its fader,
- * nothing plays under it, or it already sits about right.
+ * of the music, a harmony just under the lead. The singer asked, so it sets the fader
+ * wherever they left it, as it does the knobs. Null when nothing plays under it or it
+ * already sits about right.
  */
 export function autoVolume(
   project: Project,
@@ -20,7 +21,7 @@ export function autoVolume(
   polished: PolishedLevel
 ): number | null {
   const track = project.tracks.find((t) => t.id === trackId)
-  if (!track || !canSetVoiceVolume(track)) return null
+  if (!track) return null
   const harmony = track.part === 'harmony'
   const under = project.tracks.filter(
     (t) => !t.muted && (harmony ? t.role === 'vocal' && t.part !== 'harmony' : t.role === 'backing')

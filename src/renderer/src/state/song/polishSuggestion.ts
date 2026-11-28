@@ -25,7 +25,8 @@ export function suggestionIsStale(track: Track): boolean {
 export function withPolishSuggestion(
   project: Project,
   trackId: string,
-  suggestion: PolishSuggestion
+  suggestion: PolishSuggestion,
+  volume?: number
 ): Project {
   return {
     ...project,
@@ -35,7 +36,7 @@ export function withPolishSuggestion(
             ...t,
             polishSuggestion: suggestion,
             polish: { ...polishOf(t), ...suggestion.amounts },
-            volume: suggestion.volume ?? t.volume
+            volume: volume ?? t.volume
           }
         : t
     )

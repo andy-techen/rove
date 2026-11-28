@@ -4,7 +4,6 @@ import { LYRICS_OFFSET_MAX_SEC } from './constants'
 import {
   canBalanceHarmony,
   canBalanceMusic,
-  canSetVoiceVolume,
   createProject,
   moveTrack,
   nudgeLyrics,
@@ -38,32 +37,6 @@ describe('canBalanceHarmony', () => {
   it('never sets a lead', () => {
     const { p, lead } = song()
     expect(canBalanceHarmony(p, lead)).toBe(false)
-  })
-})
-
-describe('canSetVoiceVolume', () => {
-  const lead = createProject('Song', 48000).tracks[0]
-  const amounts = {
-    cleanup: 0.2,
-    clarity: 0.7,
-    warmth: 0.3,
-    smoothness: 0.6,
-    space: 0.3,
-    deEss: 0.5
-  }
-  const setTo = (volume: number) => ({ amounts, reasons: [], heard: '', version: 1, volume })
-
-  it.each([
-    ['where it started', true, lead],
-    ['where auto polish last set it', true, { ...lead, volume: 0.6, polishSuggestion: setTo(0.6) }],
-    ['where the singer set it', false, { ...lead, volume: 0.5 }],
-    [
-      'moved since auto polish set it',
-      false,
-      { ...lead, volume: 0.5, polishSuggestion: setTo(0.6) }
-    ]
-  ])('a voice %s: Rove may set it, %s', (_, allowed, track) => {
-    expect(canSetVoiceVolume(track)).toBe(allowed)
   })
 })
 

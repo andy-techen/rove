@@ -32,7 +32,6 @@ export {
 } from './constants'
 export {
   canBalanceHarmony,
-  canSetVoiceVolume,
   canBalanceMusic,
   createProject,
   moveTrack,
