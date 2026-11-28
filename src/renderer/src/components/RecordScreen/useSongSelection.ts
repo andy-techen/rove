@@ -42,10 +42,25 @@ export interface SongSelection {
   dropTracks(removed: string[]): void
 }
 
-/** The picked clips and tracks of one open song, and how clicks change them. */
-export function useSongSelection(open: OpenSong | null): SongSelection {
+/**
+ * The picked clips and tracks of one open song, and how clicks change them.
+ * `recordingTrackId` is the track a take is going to, if any.
+ */
+export function useSongSelection(
+  open: OpenSong | null,
+  recordingTrackId: string | null
+): SongSelection {
   const [selection, setSelection] = useState<ClipRef[]>([])
   const [selectedTrackIds, setSelectedTrackIds] = useState<string[]>([])
+  // A take selects its track, so the next Record is a retake there rather than a take
+  // on whichever lane was picked before. Only when the take starts: the singer can still
+  // pick another track while it runs.
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+  const [takeTrackId, setTakeTrackId] = useState<string | null>(null)
+  if (recordingTrackId !== takeTrackId) {
+    setTakeTrackId(recordingTrackId)
+    if (recordingTrackId) setSelectedTrackIds([recordingTrackId])
+  }
   const [deleteFocus, setDeleteFocus] = useState<DeleteFocus>(null)
   const [panelHiddenOn, setPanelHiddenOn] = useState<string[] | null>(null)
   // Clips can vanish under the selection (undo, a punch-in); only those still there count.

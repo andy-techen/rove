@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { t } from '@shared/copy'
 import { Mode, Transport } from '../../state/transport/useTransport'
+import { PeakAccumulator } from '../../audio/mix/peaks'
 import type { Microphone } from '../../state/transport/useMicrophone'
 import {
   Project,
@@ -75,8 +76,17 @@ function songWithChords(chart: string): Project {
 }
 
 /** Opens `project` with the playhead at `position`; resolves once its tracks show. */
-async function openSong({ position = 2, mode = 'idle' as Mode, project = song() } = {}) {
+async function openSong({
+  position = 2,
+  mode = 'idle' as Mode,
+  project = song(),
+  recordingOn = ''
+} = {}) {
   transport.current = fakeTransport(position, mode)
+  if (recordingOn) {
+    const trackId = idOf(project, recordingOn)
+    transport.current.live = { trackId, startSec: position, peaks: new PeakAccumulator(1) }
+  }
   render(
     <RecordScreen
       initial={{ dir: '/songs/Song', name: 'Song', manifest: project }}
@@ -252,6 +262,11 @@ describe('RecordScreen', () => {
     const project = await openSong()
     await userEvent.click(button(t('track.record', { name: 'Vocal 2' })))
     expect(transport.current.record).toHaveBeenCalledWith(idOf(project, 'Vocal 2'))
+  })
+
+  it('selects the track a take is recording on', async () => {
+    await openSong({ mode: 'recording', recordingOn: 'Vocal 2' })
+    expect(trackName('Vocal 2')).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('locks editing while a take is recording', async () => {

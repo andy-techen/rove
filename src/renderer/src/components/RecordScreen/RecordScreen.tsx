@@ -111,7 +111,7 @@ export function RecordScreen({
     }
   })
   const { mode, position, live } = transport
-  const selection = useSongSelection(open)
+  const selection = useSongSelection(open, live?.trackId ?? null)
   const { selectedClips, selectedTrackIds, selectedTrackId, oneClip } = selection
   // Polish follows the selected track, or the first vocal until one is picked.
   const polishTrack =
