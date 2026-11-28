@@ -32,7 +32,6 @@ export function ExportCard({
   const details = [
     relativeTime(item.modifiedAt),
     settings?.durationSec ? formatDuration(settings.durationSec) : null,
-    t(`export.formats.${item.format}`),
     formatSize(item.sizeBytes)
   ].filter(Boolean)
   return (

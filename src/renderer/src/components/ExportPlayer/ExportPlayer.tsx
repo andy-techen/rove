@@ -2,6 +2,7 @@ import { SyntheticEvent, useRef, useState } from 'react'
 import { t } from '@shared/copy'
 import { ExportFormat, ExportRef, exportMediaUrl } from '@shared/exportFormats'
 import { formatDuration } from '../../state/ui/format'
+import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { Slider } from '../ui/Slider'
 import './ExportPlayer.css'
@@ -20,30 +21,65 @@ function pauseOthers(e: SyntheticEvent<HTMLMediaElement>): void {
   })
 }
 
-/** An export, playing in place: a video with its own controls, or a small audio player. */
+/**
+ * An export, playing in place on a tall tile. Videos and audio share the shape, so the
+ * library lines up; each says which it is, and audio shows a note, never a picture.
+ */
 export function ExportPlayer({ export: ref, format, name }: Props): React.JSX.Element {
   const src = exportMediaUrl(ref)
-  if (format !== 'mp4') return <AudioPlayer src={src} name={name} />
-  return (
-    // Shows its first frame as the poster; the picture is the video's own.
-    <video
-      className="export-player-video"
-      src={src}
-      controls
-      preload="metadata"
-      aria-label={name}
-      onPlay={pauseOthers}
-    />
+  return format === 'mp4' ? (
+    <VideoTile src={src} name={name} />
+  ) : (
+    <AudioTile src={src} name={name} format={format} />
   )
 }
 
-function AudioPlayer({ src, name }: { src: string; name: string }): React.JSX.Element {
+function VideoTile({ src, name }: { src: string; name: string }): React.JSX.Element {
+  const video = useRef<HTMLVideoElement>(null)
+  return (
+    <div className="export-player-tile">
+      {/* Shows its first frame as the poster; the picture is the video's own. */}
+      <video
+        ref={video}
+        className="export-player-video"
+        src={src}
+        controls
+        preload="metadata"
+        aria-label={name}
+        onPlay={pauseOthers}
+      />
+      <span className="export-player-kind raised">{t('exports.kindVideo')}</span>
+      {/* The video's own full-screen control hides in a menu at this width. */}
+      <IconButton
+        icon="expand"
+        iconSize="secondary"
+        className="export-player-full-screen raised"
+        label={t('exports.fullScreen')}
+        onClick={() => void video.current?.requestFullscreen()}
+      />
+    </div>
+  )
+}
+
+interface AudioProps {
+  src: string
+  name: string
+  format: ExportFormat
+}
+
+function AudioTile({ src, name, format }: AudioProps): React.JSX.Element {
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [position, setPosition] = useState(0)
   const [duration, setDuration] = useState(0)
   return (
-    <div className="export-player-audio">
+    <div className="export-player-tile export-player-cover">
+      <span className="export-player-kind raised">
+        {t('exports.kindAudio', { format: t(`export.formats.${format}`) })}
+      </span>
+      <span className="export-player-note">
+        <Icon name="note" />
+      </span>
       <audio
         ref={audio}
         src={src}
@@ -57,26 +93,27 @@ function AudioPlayer({ src, name }: { src: string; name: string }): React.JSX.El
         onTimeUpdate={(e) => setPosition(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
       />
-      <IconButton
-        icon={playing ? 'pause' : 'play'}
-        iconSize="secondary"
-        className="export-player-play"
-        label={t(playing ? 'exports.pause' : 'exports.play', { name })}
-        onClick={() => (playing ? audio.current?.pause() : void audio.current?.play())}
-      />
-      <Slider
-        className="export-player-seek"
-        label={t('exports.seek', { name })}
-        valueText={formatDuration(position)}
-        min={0}
-        max={duration || 1}
-        value={position}
-        onChange={(at) => {
-          if (audio.current) audio.current.currentTime = at
-          setPosition(at)
-        }}
-      />
-      <span className="export-player-time">{formatDuration(duration - position)}</span>
+      <div className="export-player-audio">
+        <IconButton
+          icon={playing ? 'pause' : 'play'}
+          iconSize="secondary"
+          label={t(playing ? 'exports.pause' : 'exports.play', { name })}
+          onClick={() => (playing ? audio.current?.pause() : void audio.current?.play())}
+        />
+        <Slider
+          className="export-player-seek"
+          label={t('exports.seek', { name })}
+          valueText={formatDuration(position)}
+          min={0}
+          max={duration || 1}
+          value={position}
+          onChange={(at) => {
+            if (audio.current) audio.current.currentTime = at
+            setPosition(at)
+          }}
+        />
+        <span className="export-player-time">{formatDuration(duration - position)}</span>
+      </div>
     </div>
   )
 }

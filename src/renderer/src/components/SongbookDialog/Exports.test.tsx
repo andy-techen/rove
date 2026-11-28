@@ -44,13 +44,25 @@ describe('Songbook exports', () => {
   beforeEach(() => vi.mocked(window.api.exports.list).mockResolvedValue([moon, fly]))
   afterEach(() => vi.clearAllMocks())
 
-  it('lists every export with its length, kind and size, and the total', async () => {
+  it('lists every export with its length and size, and the total', async () => {
     renderExports()
     const row = await card('Fly Away')
-    expect(row.getByText(/1:05 · MP3 · /)).toBeInTheDocument()
+    expect(row.getByText(new RegExp(`1:05 · ${formatSize(2_000_000)}`))).toBeInTheDocument()
     const size = formatSize(4_000_000)
     expect(screen.getByText(t('exports.summary', { count: 2, size }))).toBeInTheDocument()
     expect(row.getByRole('button', { name: t('exports.play', { name: 'Fly Away' }) })).toBeEnabled()
+  })
+
+  it('marks which tiles are audio, and plays a video full screen', async () => {
+    const requestFullscreen = vi.fn(async () => {})
+    HTMLElement.prototype.requestFullscreen = requestFullscreen
+    renderExports()
+    const audio = await card('Fly Away')
+    expect(audio.getByText(t('exports.kindAudio', { format: 'MP3' }))).toBeInTheDocument()
+    expect(audio.queryByRole('button', { name: t('exports.fullScreen') })).not.toBeInTheDocument()
+    const video = await card('Moon River')
+    await userEvent.click(video.getByRole('button', { name: t('exports.fullScreen') }))
+    expect(requestFullscreen).toHaveBeenCalled()
   })
 
   it('shows only videos or only audio when asked', async () => {

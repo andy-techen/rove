@@ -24,6 +24,7 @@
   --color-danger-text: #f2766e;
   --color-on-danger: #ffffff;
   --color-good-wash: rgba(63, 191, 106, 0.14);
+  --color-accent-wash: rgba(242, 169, 59, 0.16);
   --color-danger-wash: rgba(229, 83, 75, 0.35);
   /* Barely red: a surface for steps that can't be undone (the Danger zone). */
   --color-danger-tint: rgba(229, 83, 75, 0.1);
@@ -93,6 +94,7 @@
   /* Sizes. */
   --size-icon-primary: 18px; /* toolbars: the transport bar, panel tools */
   --size-icon-secondary: 14px; /* in text buttons, rows and small inline controls */
+  --size-icon-cover: 48px; /* the picture on an audio export's tile, not a control */
   --size-control-xs: 20px;
   --size-control-sm: 24px;
   --size-control-md: 30px;
@@ -238,6 +240,7 @@
     --color-danger: #d23b33;
     --color-danger-text: #b3302a;
     --color-good-wash: rgba(42, 157, 85, 0.12);
+    --color-accent-wash: rgba(237, 160, 51, 0.18);
     --color-danger-wash: rgba(210, 59, 51, 0.25);
     --color-danger-tint: rgba(210, 59, 51, 0.07);
     --color-clip-backing: #efe6da;
