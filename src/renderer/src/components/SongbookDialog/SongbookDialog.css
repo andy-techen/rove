@@ -102,11 +102,15 @@
   outline-offset: calc(-1 * var(--songbook-ring-room));
 }
 
+/* Always a name line and an artist line tall, so a song without an artist doesn't make
+   a shorter row. */
 .songbook-title {
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   min-width: 0;
+  min-height: calc((var(--font-size-ui) + var(--font-size-caption)) * var(--line-height));
   font-size: var(--font-size-ui);
 }
 
