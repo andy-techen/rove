@@ -1,6 +1,6 @@
 import { SyntheticEvent, useRef, useState } from 'react'
 import { t } from '@shared/copy'
-import { ExportFormat, ExportRef, exportMediaUrl } from '@shared/exportFormats'
+import { ExportFormat, exportMediaUrl } from '@shared/exportFormats'
 import { formatDuration } from '../../state/ui/format'
 import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
@@ -8,9 +8,9 @@ import { Slider } from '../ui/Slider'
 import './ExportPlayer.css'
 
 interface Props {
-  export: ExportRef
+  path: string
   format: ExportFormat
-  /** The song's name, for the controls' accessible names. */
+  /** The export's name, for the controls' accessible names. */
   name: string
 }
 
@@ -25,8 +25,8 @@ function pauseOthers(e: SyntheticEvent<HTMLMediaElement>): void {
  * An export, playing in place on a tall tile. Videos and audio share the shape, so the
  * library lines up; each says which it is, and audio shows a note, never a picture.
  */
-export function ExportPlayer({ export: ref, format, name }: Props): React.JSX.Element {
-  const src = exportMediaUrl(ref)
+export function ExportPlayer({ path, format, name }: Props): React.JSX.Element {
+  const src = exportMediaUrl(path)
   return format === 'mp4' ? (
     <VideoTile src={src} name={name} />
   ) : (

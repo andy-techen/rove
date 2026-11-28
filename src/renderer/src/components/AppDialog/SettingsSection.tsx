@@ -156,6 +156,13 @@ export function SettingsSection({ onMicCheck }: Props): React.JSX.Element {
           load={window.api.getSongsFolder}
           choose={window.api.chooseSongsFolder}
         />
+        <FolderSetting
+          label={t('settings.exportsFolder')}
+          hint={t('settings.exportsFolderHint')}
+          changeLabel={t('settings.changeExportsFolder')}
+          load={window.api.getExportsFolder}
+          choose={window.api.chooseExportsFolder}
+        />
       </SettingsGroup>
 
       <SettingsGroup title={t('settings.groups.look')}>

@@ -108,18 +108,15 @@ describe('packSong and unpackSong', () => {
     expect(await readFile(path.join(opened, 'audio/take-001.wav'), 'utf8')).toBe('voice')
   })
 
-  it('leaves out files the song no longer plays, and its exports', async () => {
+  it('leaves out files the song no longer plays', async () => {
     const dir = await song(await scratch(), 'S', manifest('S', ['audio/take-002.wav']), {
       'audio/take-001.wav': 'old',
       'audio/take-002.wav': 'new'
     })
-    await mkdir(path.join(dir, 'exports'))
-    await writeFile(path.join(dir, 'exports', 'S.mp4'), 'video')
     const archive = path.join(await scratch(), 'S.rove')
     await packSong(dir, archive)
     const opened = await unpackSong(archive, await scratch())
     expect(await readdir(path.join(opened, 'audio'))).toEqual(['take-002.wav'])
-    expect(await readdir(opened)).not.toContain('exports')
   })
 
   it('never replaces a song that is already there', async () => {

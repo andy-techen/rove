@@ -5,6 +5,9 @@ import { TimeLeft } from '../../state/song/timeLeft'
 import { ExportState } from '../../state/song/useExport'
 import { Icon } from '../ui/Icon'
 
+const nameOf = (path: string): string => path.split(/[\\/]/).pop() ?? path
+const folderOf = (path: string): string => nameOf(path.split(/[\\/]/).slice(0, -1).join('/'))
+
 function timeLeftText(left: TimeLeft): string {
   return left.kind === 'soon'
     ? t('export.timeLeft.soon')
@@ -37,8 +40,10 @@ export function ExportStatus({
           <Icon name="check" />
         </span>
         <span className="export-status-text">
-          <span className="export-status-name">{state.ref.file}</span>
-          <span className="export-status-detail">{t('export.savedWithSong')}</span>
+          <span className="export-status-name">{nameOf(state.filePath)}</span>
+          <span className="export-status-detail">
+            {t('export.savedIn', { folder: folderOf(state.filePath) })}
+          </span>
         </span>
         {actions && <span className="export-status-actions">{actions}</span>}
       </div>

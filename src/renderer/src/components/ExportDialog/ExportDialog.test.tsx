@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { t } from '@shared/copy'
 import type { SongLyrics } from '../../state/lyrics/lyrics'
-import type { ExportOptions, ExportState } from '../../state/song/useExport'
+import type { ExportState } from '../../state/song/useExport'
 import { DEFAULT_LYRICS_STYLE, DEFAULT_TEXT_POSITION } from '../../audio/export/videoFrame'
 import {
   MARGIN,
@@ -19,13 +19,11 @@ import { ExportDialog } from '.'
 
 const renderDialog = (
   state: ExportState = { status: 'idle' },
-  lyrics: SongLyrics | null = null,
-  initial?: ExportOptions
+  lyrics: SongLyrics | null = null
 ) => {
   const props = {
     state,
     lyrics,
-    initial,
     onStart: vi.fn(),
     onShowExports: vi.fn(),
     onExportProject: vi.fn(),
@@ -36,11 +34,7 @@ const renderDialog = (
   return props
 }
 
-const done: ExportState = {
-  status: 'done',
-  ref: { dir: '/songs/My Song', file: 'My Song 2026-11-28.wav' },
-  format: 'wav'
-}
+const done: ExportState = { status: 'done', filePath: '/Users/sam/Music/Rove Exports/My Song.wav' }
 
 const timedLyrics = (): SongLyrics => ({
   title: 'Song',
@@ -106,10 +100,10 @@ describe('ExportDialog', () => {
     expect(screen.getByRole('button', { name: t('export.start') })).toBeDisabled()
   })
 
-  it('names the saved file and says it is kept with the song', () => {
+  it('names the saved file and the folder it is in', () => {
     renderDialog(done)
-    expect(screen.getByText(done.ref.file)).toBeInTheDocument()
-    expect(screen.getByText(t('export.savedWithSong'))).toBeInTheDocument()
+    expect(screen.getByText('My Song.wav')).toBeInTheDocument()
+    expect(screen.getByText(t('export.savedIn', { folder: 'Rove Exports' }))).toBeInTheDocument()
   })
 
   it.each([
@@ -119,7 +113,7 @@ describe('ExportDialog', () => {
   ] as const)('offers %s for the saved file', async (label, call) => {
     renderDialog(done)
     await userEvent.click(screen.getByRole('button', { name: t(label) }))
-    expect(window.api.exports[call]).toHaveBeenCalledWith(done.ref)
+    expect(window.api.exports[call]).toHaveBeenCalledWith(done.filePath)
   })
 
   it('opens the library of exports from a finished export', async () => {
@@ -132,12 +126,6 @@ describe('ExportDialog', () => {
     const props = renderDialog(done)
     await chooseVideo()
     expect(props.onReset).toHaveBeenCalled()
-  })
-
-  it('starts from an earlier export when exporting it again', async () => {
-    const props = renderDialog(undefined, null, { format: 'mp3', loudness: 'asMixed' })
-    await start()
-    expect(props.onStart).toHaveBeenCalledWith({ format: 'mp3', loudness: 'asMixed' })
   })
 
   it('exports a video on a blank background, with no words or lyrics, unless told otherwise', async () => {

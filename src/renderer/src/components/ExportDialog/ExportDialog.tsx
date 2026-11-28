@@ -2,18 +2,13 @@ import { useState } from 'react'
 import { t } from '@shared/copy'
 import { EXPORT_FORMATS, ExportFormat } from '@shared/exportFormats'
 import { ExportLoudness } from '../../audio/export/exportMix'
-import {
-  DEFAULT_LYRICS_STYLE,
-  DEFAULT_VIDEO_BACKGROUND,
-  VideoOptions
-} from '../../audio/export/videoFrame'
+import { DEFAULT_LYRICS_STYLE, VideoOptions } from '../../audio/export/videoFrame'
 import { SongLyrics } from '../../state/lyrics/lyrics'
 import { ExportOptions, ExportState } from '../../state/song/useExport'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { HelpTip } from '../ui/HelpTip'
 import { IconButton } from '../ui/IconButton'
-import { ExportPlayer } from '../ExportPlayer'
 import { VideoPicture } from './VideoPicture'
 import { ExportStatus } from './ExportStatus'
 import './ExportDialog.css'
@@ -21,9 +16,9 @@ import './ExportDialog.css'
 const LOUDNESS: ExportLoudness[] = ['streaming', 'asMixed']
 // Besides the mix, the whole song can go out as a Rove project file.
 type ExportChoice = ExportFormat | 'project'
-// A video starts plain: no words and no lyrics, until the singer adds them.
+// A video starts plain: the warmest background, no words and no lyrics, until the singer adds them.
 const DEFAULT_VIDEO: VideoOptions = {
-  background: DEFAULT_VIDEO_BACKGROUND,
+  background: { kind: 'blank', id: 'goldenHour' },
   texts: [],
   lyrics: false,
   lyricsStyle: DEFAULT_LYRICS_STYLE
@@ -33,8 +28,6 @@ interface Props {
   state: ExportState
   /** The song's lyrics, which a video can show as they're sung. */
   lyrics: SongLyrics | null
-  /** How to set the dialog up: an earlier export's settings, when exporting it again. */
-  initial?: ExportOptions
   onStart(options: ExportOptions): void
   /** Opens the Songbook on everything exported so far. */
   onShowExports(): void
@@ -45,20 +38,19 @@ interface Props {
   onClose(): void
 }
 
-/** Choose a format and loudness, then export the song's mix into the song's exports. */
+/** Choose a format and loudness, then export the song's mix to a file. */
 export function ExportDialog({
   state,
   lyrics,
-  initial,
   onStart,
   onShowExports,
   onExportProject,
   onReset,
   onClose
 }: Props): React.JSX.Element {
-  const [format, setFormatState] = useState<ExportChoice>(initial?.format ?? 'wav')
-  const [loudness, setLoudnessState] = useState<ExportLoudness>(initial?.loudness ?? 'streaming')
-  const [video, setVideoState] = useState<VideoOptions>(initial?.video ?? DEFAULT_VIDEO)
+  const [format, setFormatState] = useState<ExportChoice>('wav')
+  const [loudness, setLoudnessState] = useState<ExportLoudness>('streaming')
+  const [video, setVideoState] = useState<VideoOptions>(DEFAULT_VIDEO)
   const working = state.status === 'working'
   // A finished (or failed) export belongs to the options it ran with: changing one
   // brings Export back for the new choice.
@@ -147,27 +139,24 @@ export function ExportDialog({
                 icon="share"
                 iconSize="secondary"
                 label={t('export.share')}
-                onClick={() => void window.api.exports.share(state.ref)}
+                onClick={() => void window.api.exports.share(state.filePath)}
               />
               <IconButton
                 icon="folder"
                 iconSize="secondary"
                 label={t('export.reveal')}
-                onClick={() => void window.api.exports.reveal(state.ref)}
+                onClick={() => void window.api.exports.reveal(state.filePath)}
               />
               <IconButton
                 icon="save"
                 iconSize="secondary"
                 label={t('export.saveCopy')}
-                onClick={() => void window.api.exports.saveCopy(state.ref)}
+                onClick={() => void window.api.exports.saveCopy(state.filePath)}
               />
             </>
           )
         }
       />
-      {state.status === 'done' && (
-        <ExportPlayer export={state.ref} format={state.format} name={state.ref.file} />
-      )}
 
       <footer className="export-actions">
         {state.status === 'done' ? (

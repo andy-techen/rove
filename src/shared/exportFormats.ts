@@ -1,5 +1,5 @@
 // What both processes need to agree on for exporting a mix (mp4: the mix as a video, with
-// a picture) and for the library of exports kept in each song's folder.
+// a picture) and for the Playlist, which shows what's in the Exports folder.
 
 export const EXPORT_FORMATS = ['wav', 'mp3', 'mp4'] as const
 export type ExportFormat = (typeof EXPORT_FORMATS)[number]
@@ -8,9 +8,8 @@ export const isExportFormat = (value: unknown): value is ExportFormat =>
   (EXPORT_FORMATS as readonly unknown[]).includes(value)
 
 export const EXPORT_CHANNELS = {
+  choose: 'export:choose',
   write: 'export:write',
-  savePicture: 'export:savePicture',
-  readPicture: 'export:readPicture',
   list: 'export:list',
   reveal: 'export:reveal',
   share: 'export:share',
@@ -18,51 +17,37 @@ export const EXPORT_CHANNELS = {
   trash: 'export:trash'
 } as const
 
-/** Exports live in the song's own folder, so they move, rename and go with it. */
-export const EXPORTS_DIR = 'exports'
-/** Pictures that videos used, kept once each so a video can be exported again. */
-export const PICTURES_DIR = 'pictures'
-export const PICTURE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'] as const
-// A sidecar holds an export's settings: a few text boxes and styles, never this big.
-export const SIDECAR_MAX_BYTES = 64 * 1024
-
-/** One export, named by its song's folder and its file name inside exports/. */
-export interface ExportRef {
-  dir: string
-  file: string
-}
-
-/** An export as the library lists it. */
-export interface ExportItem extends ExportRef {
-  songName: string
+/** An export as the Playlist lists it. */
+export interface ExportItem {
+  /** Where the file is; what every action on it is given. */
+  path: string
+  /** Its file name without the extension, as the singer named it. */
+  name: string
   format: ExportFormat
   sizeBytes: number
   modifiedAt: number
-  /** The sidecar as saved, for the renderer to parse; null when there's none. */
-  settings: unknown
 }
 
-/** Plays export files in the window, from song folders only. */
+/** Plays export files in the window, from the Exports folder or ones just exported. */
 export const MEDIA_SCHEME = 'rove-media'
 
 /** Where the window plays an export from. */
-export const exportMediaUrl = ({ dir, file }: ExportRef): string =>
-  `${MEDIA_SCHEME}://export/?${new URLSearchParams({ dir, file })}`
+export const exportMediaUrl = (filePath: string): string =>
+  `${MEDIA_SCHEME}://export/?${new URLSearchParams({ path: filePath })}`
 
-/** The window's side of exports (window.api.exports). */
+/** The window's side of exports (window.api.exports). Files are named by their path. */
 export interface ExportsApi {
-  /** Saves an export into an open song's exports folder, with its settings beside it. */
-  write(dir: string, format: ExportFormat, bytes: Uint8Array, settings: unknown): Promise<ExportRef>
-  /** Keeps a video's picture in the song; resolves to its name, "pictures/…". */
-  savePicture(dir: string, bytes: Uint8Array, extension: string): Promise<string>
-  readPicture(dir: string, name: string): Promise<Uint8Array>
-  /** Every export in every song, newest first. */
+  /** Asks where to save an export, starting in the Exports folder; null if cancelled. */
+  choose(songName: string, format: ExportFormat): Promise<string | null>
+  /** Writes an export to the path just chosen (and only that path). */
+  write(filePath: string, bytes: Uint8Array): Promise<void>
+  /** Every export in the Exports folder, newest first. */
   list(): Promise<ExportItem[]>
-  reveal(ref: ExportRef): Promise<void>
+  reveal(filePath: string): Promise<void>
   /** Opens the Mac's share menu (AirDrop, Messages, Mail…) for an export. */
-  share(ref: ExportRef): Promise<void>
+  share(filePath: string): Promise<void>
   /** Asks where to save a copy and writes it; false if cancelled. */
-  saveCopy(ref: ExportRef): Promise<boolean>
-  /** Moves an export (and its settings) to the Trash. */
-  trash(ref: ExportRef): Promise<void>
+  saveCopy(filePath: string): Promise<boolean>
+  /** Moves an export to the Trash. */
+  trash(filePath: string): Promise<void>
 }

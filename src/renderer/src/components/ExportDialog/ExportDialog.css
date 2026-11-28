@@ -214,9 +214,3 @@
 .export-see-all {
   margin-right: auto;
 }
-
-/* The export just made, playing under its name, as small as a tile in the playlist. */
-.export-dialog .export-player-tile {
-  width: var(--layout-export-card);
-  margin: var(--space-4) auto 0;
-}

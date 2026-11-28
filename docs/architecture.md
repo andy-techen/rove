@@ -31,7 +31,7 @@ flowchart LR
   state -- "window.api calls" --> api
   api -- "ipcRenderer.invoke" --> ipc
   menu -- "menu commands" --> api
-  ipc --> disk[("Song folders<br/>~/Music/Rove/…<br/>audio · exports")]
+  ipc --> disk[("Song folders<br/>~/Music/Rove/…<br/>audio")]
   ipc --> userData[("userData<br/>state · keymap · appearance<br/>voice.json")]
   ipc -- "net.fetch" --> lrclib(("LRCLIB<br/>lyrics search"))
   shared -.-> Main
@@ -192,29 +192,24 @@ contract is `src/shared/songs/voice.ts`.
   `VOICE_UNLOCK_SEC` (3 minutes) of sung notes are heard. The charts live in
   `components/VoiceProfile/` and draw at their measured width, so labels keep their size.
 
-## Exports: kept in the song, listed from the song folders
+## Exports: saved to the Exports folder, listed from it
 
-Exporting writes straight into the song's own folder, `<Song>/exports/`, with no save
-dialog. There's no separate record of exports: the library (the Songbook's Playlist view)
-scans the song folders, as the Songbook scans for songs, so moving, renaming or removing
-a song takes its exports with it. The contract is `src/shared/exportFormats.ts`; the
-main process side is `ipc/songs/export.ts` and `exportsLibrary.ts`.
+Exporting asks where to save, opening in the Exports folder (Settings ▸ Folders, by
+default `~/Music/Rove Exports`); the singer can save anywhere. The Playlist (a Songbook
+view) lists what's in the Exports folder, so there's no separate record of exports to go
+stale. The contract is `src/shared/exportFormats.ts`; the main process side is
+`ipc/songs/export.ts` and `exportsLibrary.ts`.
 
-- `export:write(dir, format, bytes, settings)` writes into an open song only. Main picks
-  the name ("<Song> <yyyy-mm-dd>.<ext>", never reused) and writes the settings beside
-  it as `<name>.json`, so **Export again** can reopen the export dialog set up the same
-  way (`state/song/exportSettings.ts` parses it back). A video's picture is kept once in
-  `exports/pictures/`, named by its content (`export:savePicture`).
-- `export:list` lists every export in every Songbook song, plus open songs kept
-  elsewhere, newest first, with each sidecar as saved.
-- Exports play from `rove-media://export/?dir=…&file=…` (`mediaProtocol.ts`), which
-  streams the file with byte ranges so videos seek without loading into memory. Like
-  `voice:readTake`, it serves only one kind of file: one directly inside a reachable
-  song's `exports/` with an export's extension (`resolveExport`). The page's CSP allows
-  media from it and nothing else.
-- Share, Show in Finder, Save a copy… and Delete take the same `{ dir, file }` and go
-  through the same check. Delete moves the file, its sidecar and any picture no other
-  export uses to the Trash. A song file (`.rove`) leaves `exports/` out.
+- `export:choose` shows the save dialog; `export:write` writes only to the path just
+  chosen, once. The export carries on if the dialog closes, and a snackbar says when it's
+  done (`state/song/useExport.ts`).
+- `export:list` lists the export files directly inside the Exports folder, newest first.
+- Exports play from `rove-media://export/?path=…` (`mediaProtocol.ts`), which streams
+  the file with byte ranges so videos seek without loading into memory. It serves only a
+  file this run exported or one with an export's extension directly inside the Exports
+  folder (`resolveExport`). The page's CSP allows media from it and nothing else.
+- Share, Show in Finder, Save a copy… and Delete take the same path and go through the
+  same check. Delete moves the file to the Trash.
 
 ## Auto polish learns the singer's taste from finished songs
 
@@ -303,7 +298,7 @@ before anything is tuned for playback or export.
 | ---------------------------------- | ------------------------------------------------------- |
 | `~/Music/Rove/<Song>/project.json` | The song: tracks, clips, polish, music, lyrics          |
 | `~/Music/Rove/<Song>/audio/`       | Takes and imported music; never modified or deleted     |
-| `~/Music/Rove/<Song>/exports/`     | Exports, each with its settings; pictures videos used   |
+| `~/Music/Rove Exports/`            | Exports, unless the singer saves them elsewhere         |
 | `userData/state.json`              | Which songs were open, in tab order, and the active one |
 | `userData/keymap.json`             | Shortcuts the singer rebound                            |
 | `userData/appearance.json`         | Match System, Light or Dark                             |

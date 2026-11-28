@@ -15,6 +15,13 @@ let settings = DEFAULTS
 export const songsFolder = (): string =>
   settings.songsFolder ?? path.join(app.getPath('music'), 'Rove')
 
+/**
+ * Where exports are saved unless the singer picks elsewhere, and what the Playlist shows:
+ * the folder they chose, or its own folder beside the songs' default.
+ */
+export const exportsFolder = (): string =>
+  settings.exportsFolder ?? path.join(app.getPath('music'), 'Rove Exports')
+
 async function save(next: Settings): Promise<void> {
   settings = next
   await store.save(settings)
@@ -41,6 +48,13 @@ export async function registerSettingsIpc(): Promise<void> {
     const chosen = await chooseFolder(e, t('settings.chooseFolderTitle'), songsFolder())
     if (!chosen) return null
     await save({ ...settings, songsFolder: chosen })
+    return chosen
+  })
+  ipcMain.handle(SETTINGS_CHANNELS.exportsFolder, () => exportsFolder())
+  ipcMain.handle(SETTINGS_CHANNELS.chooseExportsFolder, async (e) => {
+    const chosen = await chooseFolder(e, t('settings.chooseExportsTitle'), exportsFolder())
+    if (!chosen) return null
+    await save({ ...settings, exportsFolder: chosen })
     return chosen
   })
 }

@@ -70,13 +70,18 @@ describe('AppDialog', () => {
 })
 
 describe('AppDialog settings', () => {
-  it('shows where songs are saved and changes it', async () => {
-    vi.mocked(window.api.getSongsFolder).mockResolvedValueOnce('/Users/sam/songs')
-    vi.mocked(window.api.chooseSongsFolder).mockResolvedValueOnce('/Users/sam/new songs')
+  const folders = [
+    ['songs', 'getSongsFolder', 'chooseSongsFolder', 'settings.changeSongsFolder'],
+    ['exports', 'getExportsFolder', 'chooseExportsFolder', 'settings.changeExportsFolder']
+  ] as const
+
+  it.each(folders)('shows where %s are saved and changes it', async (kind, get, choose, change) => {
+    vi.mocked(window.api[get]).mockResolvedValueOnce(`/Users/sam/${kind}`)
+    vi.mocked(window.api[choose]).mockResolvedValueOnce(`/Users/sam/new ${kind}`)
     const user = openAt('settings')
-    expect(await screen.findByText('/Users/sam/songs')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: t('settings.changeSongsFolder') }))
-    expect(await screen.findByText('/Users/sam/new songs')).toBeInTheDocument()
+    expect(await screen.findByText(`/Users/sam/${kind}`)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: t(change) }))
+    expect(await screen.findByText(`/Users/sam/new ${kind}`)).toBeInTheDocument()
   })
 
   it('keeps the folder when choosing is cancelled', async () => {

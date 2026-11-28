@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import { t } from '@shared/copy'
-import { songFolderName } from '@shared/songs/project'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { SearchField } from '../ui/SearchField'
 import { Segmented } from '../ui/Segmented'
 import { cx } from '../ui/cx'
 import { NewSongDialog } from '../NewSongDialog'
-import type { ExportSettings } from '../../state/song/exportSettings'
 import { Explore } from './Explore'
 import { Exports } from './Exports'
 import { SongList } from './SongList'
@@ -25,8 +23,6 @@ interface Props {
   onImport(): void
   /** Makes a real song from a wishlist item, keeping its artist and note. */
   onStart(name: string, artist?: string, note?: string): void
-  /** Opens the song with the export dialog set up as one of its exports was made. */
-  onExportAgain(dir: string, settings: ExportSettings): void
   /** The view it opens on: the song list unless asked for another. */
   initialView?: SongbookView
   onClose(): void
@@ -42,7 +38,6 @@ export function SongbookDialog({
   onNew,
   onImport,
   onStart,
-  onExportAgain,
   initialView = 'songs',
   onClose
 }: Props): React.JSX.Element {
@@ -96,13 +91,7 @@ export function SongbookDialog({
           {view === 'wishlist' && (
             <Wishlist key={wishlistVersion} query={query} onStart={onStart} />
           )}
-          {view === 'exports' && (
-            <Exports
-              query={query}
-              onExportAgain={onExportAgain}
-              onOpenSong={(dir) => onOpen(songFolderName(dir))}
-            />
-          )}
+          {view === 'exports' && <Exports query={query} />}
         </div>
         {view === 'songs' && (
           <div className="songbook-footer">

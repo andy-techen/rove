@@ -6,20 +6,16 @@ import type { ExportItem } from '@shared/exportFormats'
 import { formatSize } from '../../state/ui/format'
 import { SongbookDialog } from '.'
 
-const item = (songName: string, format: ExportItem['format'], extra = {}): ExportItem => ({
-  dir: `/songs/${songName}`,
-  file: `${songName} 2026-11-28.${format}`,
-  songName,
+const item = (name: string, format: ExportItem['format']): ExportItem => ({
+  path: `/Users/sam/Music/Rove Exports/${name}.${format}`,
+  name,
   format,
   sizeBytes: 2_000_000,
-  modifiedAt: Date.now(),
-  settings: null,
-  ...extra
+  modifiedAt: Date.now()
 })
 
-const settings = { version: 1, format: 'mp3', loudness: 'asMixed', durationSec: 65 }
 const moon = item('Moon River', 'mp4')
-const fly = item('Fly Away', 'mp3', { settings })
+const fly = item('Fly Away', 'mp3')
 
 function renderExports() {
   const props = {
@@ -28,7 +24,6 @@ function renderExports() {
     onNew: vi.fn(),
     onImport: vi.fn(),
     onStart: vi.fn(),
-    onExportAgain: vi.fn(),
     onClose: vi.fn()
   }
   render(<SongbookDialog {...props} initialView="exports" />)
@@ -44,10 +39,10 @@ describe('Songbook exports', () => {
   beforeEach(() => vi.mocked(window.api.exports.list).mockResolvedValue([moon, fly]))
   afterEach(() => vi.clearAllMocks())
 
-  it('lists every export with its length and size, and the total', async () => {
+  it('lists every export with its size, and the total', async () => {
     renderExports()
     const row = await card('Fly Away')
-    expect(row.getByText(new RegExp(`1:05 · ${formatSize(2_000_000)}`))).toBeInTheDocument()
+    expect(row.getByText(new RegExp(formatSize(2_000_000)))).toBeInTheDocument()
     const size = formatSize(4_000_000)
     expect(screen.getByText(t('exports.summary', { count: 2, size }))).toBeInTheDocument()
     expect(row.getByRole('button', { name: t('exports.play', { name: 'Fly Away' }) })).toBeEnabled()
@@ -75,7 +70,7 @@ describe('Songbook exports', () => {
     expect(screen.queryByText('Fly Away')).not.toBeInTheDocument()
   })
 
-  it('finds exports by song name', async () => {
+  it('finds exports by name', async () => {
     renderExports()
     await screen.findByText('Moon River')
     await userEvent.type(screen.getByRole('searchbox'), 'fly')
@@ -88,7 +83,7 @@ describe('Songbook exports', () => {
   ] as const)('%s acts on that export', async (label, call) => {
     renderExports()
     await userEvent.click((await card('Moon River')).getByRole('button', { name: t(label) }))
-    expect(window.api.exports[call]).toHaveBeenCalledWith(moon)
+    expect(window.api.exports[call]).toHaveBeenCalledWith(moon.path)
   })
 
   it('says so when an export has been moved away', async () => {
@@ -100,17 +95,6 @@ describe('Songbook exports', () => {
     expect(await screen.findByText(t('exports.actionFailed'))).toBeInTheDocument()
   })
 
-  it('exports again with the settings it was made with', async () => {
-    const props = renderExports()
-    const again = (await card('Fly Away')).getByRole('button', { name: t('exports.exportAgain') })
-    await userEvent.click(again)
-    expect(props.onExportAgain).toHaveBeenCalledWith(fly.dir, settings)
-    const without = (await card('Moon River')).getByRole('button', {
-      name: t('exports.exportAgain')
-    })
-    expect(without).toBeDisabled()
-  })
-
   it('asks before deleting, then moves the export to the Trash', async () => {
     renderExports()
     const row = await card('Moon River')
@@ -118,17 +102,8 @@ describe('Songbook exports', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: t('exports.delete') }))
     expect(window.api.exports.trash).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: t('exports.delete') }))
-    expect(window.api.exports.trash).toHaveBeenCalledWith(moon)
+    expect(window.api.exports.trash).toHaveBeenCalledWith(moon.path)
     expect(screen.queryByText('Moon River')).not.toBeInTheDocument()
-  })
-
-  it('opens the song an export came from', async () => {
-    const props = renderExports()
-    await userEvent.click(
-      (await card('Moon River')).getByRole('button', { name: t('exports.more') })
-    )
-    await userEvent.click(screen.getByRole('menuitem', { name: t('exports.openSong') }))
-    expect(props.onOpen).toHaveBeenCalledWith('Moon River')
   })
 
   it('says where exports will show up before there are any', async () => {

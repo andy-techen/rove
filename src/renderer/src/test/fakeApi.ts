@@ -76,9 +76,11 @@ export function createFakeApi(): FakeApi {
     exportSongFile: vi.fn(async (): Promise<string | null> => null),
     importSongFile: vi.fn(async (): Promise<ChosenProject | null> => null),
     exports: {
-      write: vi.fn(async (dir: string, format: string) => ({ dir, file: `Song.${format}` })),
-      savePicture: vi.fn(async () => 'pictures/ab12.png'),
-      readPicture: vi.fn(async () => new Uint8Array()),
+      choose: vi.fn(
+        async (name: string, format: string): Promise<string | null> =>
+          `/Users/singer/Music/Rove Exports/${name}.${format}`
+      ),
+      write: vi.fn(async () => {}),
       list: vi.fn(async (): Promise<ExportItem[]> => []),
       reveal: vi.fn(async () => {}),
       share: vi.fn(async () => {}),
@@ -100,6 +102,8 @@ export function createFakeApi(): FakeApi {
     },
     getSongsFolder: vi.fn(async () => '/Users/singer/Music/Rove'),
     chooseSongsFolder: vi.fn(async (): Promise<string | null> => null),
+    getExportsFolder: vi.fn(async () => '/Users/singer/Music/Rove Exports'),
+    chooseExportsFolder: vi.fn(async (): Promise<string | null> => null),
     clearCache: vi.fn(async () => {}),
     clearAllData: vi.fn(async () => {}),
     onTheme: vi.fn((listener: (theme: Theme) => void) => {

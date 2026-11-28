@@ -98,7 +98,7 @@ export interface RoveApi {
   exportSongFile(projectDir: string): Promise<string | null>
   /** Asks for a .rove file and unpacks it into a new song; null if cancelled. */
   importSongFile(): Promise<ChosenProject | null>
-  /** Exports of the mix, kept in each song's exports folder. */
+  /** Exports of the mix, and the Playlist of what's in the Exports folder. */
   exports: ExportsApi
   /** Looks up lyrics online by song and artist; throws when the service can't be reached. */
   searchLyrics(query: string): Promise<LyricsResult[]>
@@ -116,6 +116,10 @@ export interface RoveApi {
   getSongsFolder(): Promise<string>
   /** Asks for a new songs folder; resolves to it, or null if cancelled. */
   chooseSongsFolder(): Promise<string | null>
+  /** Where exports are saved first, and what the Playlist shows. */
+  getExportsFolder(): Promise<string>
+  /** Asks for a new exports folder; resolves to it, or null if cancelled. */
+  chooseExportsFolder(): Promise<string | null>
   /** Clears what Rove can rebuild (take summaries, Chromium's caches); choices stay. */
   clearCache(): Promise<void>
   /** Forgets the singer's choices, keeping songs, folders and the license, then restarts Rove. */

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { t } from '@shared/copy'
-import type { ExportItem, ExportRef } from '@shared/exportFormats'
-import { ExportSettings, parseExportSettings } from '../../state/song/exportSettings'
+import type { ExportItem } from '@shared/exportFormats'
 import { formatSize } from '../../state/ui/format'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { Segmented } from '../ui/Segmented'
@@ -15,19 +14,14 @@ const ofKind = (item: ExportItem, kind: Kind): boolean =>
   kind === 'all' || (kind === 'video') === (item.format === 'mp4')
 
 interface Props {
-  /** What's typed in the Songbook's search box: matches the song's name. */
+  /** What's typed in the Songbook's search box: matches the export's name. */
   query: string
-  /** Opens the song with the export dialog set up as this export was made. */
-  onExportAgain(dir: string, settings: ExportSettings): void
-  onOpenSong(dir: string): void
 }
 
 type State = { kind: 'loading' } | { kind: 'ready'; items: ExportItem[] } | { kind: 'error' }
 
-const same = (a: ExportRef, b: ExportRef): boolean => a.dir === b.dir && a.file === b.file
-
-/** Everything the singer has exported, from every song, newest first. */
-export function Exports({ query, onExportAgain, onOpenSong }: Props): React.JSX.Element {
+/** Everything in the Exports folder, newest first. */
+export function Exports({ query }: Props): React.JSX.Element {
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [kind, setKind] = useState<Kind>('all')
   const [deleting, setDeleting] = useState<ExportItem | null>(null)
@@ -53,10 +47,10 @@ export function Exports({ query, onExportAgain, onOpenSong }: Props): React.JSX.
   const remove = async (item: ExportItem): Promise<void> => {
     setDeleting(null)
     try {
-      await window.api.exports.trash(item)
+      await window.api.exports.trash(item.path)
       setState((prev) =>
         prev.kind === 'ready'
-          ? { kind: 'ready', items: prev.items.filter((other) => !same(other, item)) }
+          ? { kind: 'ready', items: prev.items.filter((other) => other.path !== item.path) }
           : prev
       )
       setError(null)
@@ -72,7 +66,7 @@ export function Exports({ query, onExportAgain, onOpenSong }: Props): React.JSX.
   if (state.items.length === 0) return <p className="songbook-note">{t('exports.empty')}</p>
 
   const shown = state.items.filter(
-    (item) => ofKind(item, kind) && matchesSearch({ name: item.songName }, query)
+    (item) => ofKind(item, kind) && matchesSearch({ name: item.name }, query)
   )
   const size = formatSize(state.items.reduce((sum, item) => sum + item.sizeBytes, 0))
   const count = state.items.length
@@ -95,28 +89,22 @@ export function Exports({ query, onExportAgain, onOpenSong }: Props): React.JSX.
         <p className="songbook-note">{t('songbook.noMatches')}</p>
       ) : (
         <ul className="exports-grid">
-          {shown.map((item) => {
-            const settings = parseExportSettings(item.settings)
-            return (
-              <ExportCard
-                key={`${item.dir}/${item.file}`}
-                item={item}
-                settings={settings}
-                onShare={() => act(() => window.api.exports.share(item))}
-                onReveal={() => act(() => window.api.exports.reveal(item))}
-                onSaveCopy={() => act(() => window.api.exports.saveCopy(item))}
-                onExportAgain={() => settings && onExportAgain(item.dir, settings)}
-                onOpenSong={() => onOpenSong(item.dir)}
-                onDelete={() => setDeleting(item)}
-              />
-            )
-          })}
+          {shown.map((item) => (
+            <ExportCard
+              key={item.path}
+              item={item}
+              onShare={() => act(() => window.api.exports.share(item.path))}
+              onReveal={() => act(() => window.api.exports.reveal(item.path))}
+              onSaveCopy={() => act(() => window.api.exports.saveCopy(item.path))}
+              onDelete={() => setDeleting(item)}
+            />
+          ))}
         </ul>
       )}
       {deleting && (
         <ConfirmDialog
           title={t('exports.deleteTitle')}
-          message={t('exports.deleteMessage', { name: deleting.file })}
+          message={t('exports.deleteMessage', { name: `${deleting.name}.${deleting.format}` })}
           confirmLabel={t('exports.delete')}
           danger
           sizeKey="deleteExport"
