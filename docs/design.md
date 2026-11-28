@@ -59,7 +59,7 @@ hears.
   already shows the change.
 - **Settings come in titled groups** (Recording, Folders, Look), each on a soft card with no
   border, like Your voice. Steps that can't be undone go last, in the Danger zone (a
-  faintly red card), as `danger` buttons.
+  faintly red card, one row per step saying what it does), as `danger` buttons.
 - **Plain language.** Name controls by what the singer hears ("Space", "Smoothness");
   real parameters live behind Advanced. Tone of voice is in `docs/brand.md`.
 

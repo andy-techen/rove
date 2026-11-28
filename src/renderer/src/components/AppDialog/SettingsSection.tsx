@@ -89,20 +89,21 @@ function ClearData(): React.JSX.Element {
 
   return (
     <>
-      <span className="settings-label">
-        {t('settings.data')}
-        <HelpTip
-          lines={[t('settings.dataHint')]}
-          items={[
-            { term: t('settings.clearCache'), text: t('settings.clearCacheHint') },
-            { term: t('settings.clearAllTerm'), text: t('settings.clearAllHint') }
-          ]}
-        />
-      </span>
-      <div className="settings-actions">
+      {/* What each step does is said up front, not behind help: these can't be undone. */}
+      <div className="settings-row">
+        <div className="settings-row-text">
+          <span>{t('settings.freeSpace')}</span>
+          <span className="settings-row-detail">{t('settings.freeSpaceDetail')}</span>
+        </div>
         <Button size="sm" variant="quiet" onClick={() => void clearCache()}>
           {t('settings.clearCache')}
         </Button>
+      </div>
+      <div className="settings-row">
+        <div className="settings-row-text">
+          <span>{t('settings.startFresh')}</span>
+          <span className="settings-row-detail">{t('settings.startFreshDetail')}</span>
+        </div>
         <Button size="sm" variant="danger" onClick={() => setConfirming(true)}>
           {t('settings.clearAll')}
         </Button>
