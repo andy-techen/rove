@@ -46,6 +46,8 @@ export interface LiveRecording {
   sec: number
   peaks: PeakAccumulator
   sampleRate: number
+  /** Where a new clip starts in the take, in timeline seconds. */
+  cuts: number[]
 }
 
 export type { ClipRef }
@@ -68,6 +70,7 @@ interface Props {
   onRecord(trackId: string): void
   onStop(): void
   onRestartTake(): void
+  onCutTake(): void
   /** A just-recorded take whose timing Rove can fix (line up, sync); offered on its lane. */
   offer?: TakeOffer | null
   onApplyOffer?(): void
@@ -145,6 +148,7 @@ export function Timeline({
   onRecord,
   onStop,
   onRestartTake,
+  onCutTake,
   offer,
   onApplyOffer,
   onDismissOffer,
@@ -565,6 +569,7 @@ export function Timeline({
           onRecord={() => onRecord(track.id)}
           onStop={onStop}
           onRestart={onRestartTake}
+          onCut={onCutTake}
         />
         <div
           className="lane-area seekable"
@@ -661,6 +666,14 @@ export function Timeline({
                 viewFrom={Math.max(0, -x(recording.startSec))}
                 viewWidth={areaWidth}
               />
+              {recording.cuts.map((at) => (
+                <div
+                  key={at}
+                  className="clip-recording-cut"
+                  // Runtime geometry: where the take will be cut.
+                  style={{ left: (at - recording.startSec) * pxPerSec }}
+                />
+              ))}
             </div>
           )}
           {playhead}

@@ -23,6 +23,7 @@ const renderBar = () => {
       canUndo={false}
       canRedo={false}
       canSplit={false}
+      cutsTake={false}
       canDelete={false}
       onTogglePlay={vi.fn()}
       onStop={onStop}

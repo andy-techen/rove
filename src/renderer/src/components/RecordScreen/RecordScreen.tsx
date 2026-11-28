@@ -192,6 +192,9 @@ export function RecordScreen({
     position
   })
   const { canSplit, deletion } = edits
+  // While recording, Split starts a new clip at the playhead and the take carries on.
+  const cutsTake = mode === 'recording'
+  const split = cutsTake ? transport.cutTake : edits.split
   const clipboard = useSongClipboard({
     song,
     canEdit,
@@ -255,7 +258,7 @@ export function RecordScreen({
     copy: clipboard.copy,
     cut: clipboard.cut,
     paste: clipboard.paste,
-    split: edits.split,
+    split,
     remove: edits.remove,
     group: edits.group,
     ungroup: edits.ungroup,
@@ -326,12 +329,13 @@ export function RecordScreen({
             onToggleMasterMuted={transport.toggleMasterMuted}
             canUndo={canEdit && song.canUndo}
             canRedo={canEdit && song.canRedo}
-            canSplit={canSplit}
+            canSplit={canSplit || cutsTake}
+            cutsTake={cutsTake}
             canDelete={canEdit && !!deletion}
             onTogglePlay={transport.togglePlay}
             onUndo={song.undo}
             onRedo={song.redo}
-            onSplit={edits.split}
+            onSplit={split}
             onDelete={edits.remove}
             lyricsOpen={lyricsOpen}
             onToggleLyrics={() => setLyricsChoice(!lyricsOpen)}
@@ -368,6 +372,7 @@ export function RecordScreen({
                     startSec: live.startSec,
                     sec: Math.max(0, position - live.startSec),
                     peaks: live.peaks,
+                    cuts: live.cuts,
                     sampleRate: getAudioContext().sampleRate
                   }
                 : null
@@ -376,6 +381,7 @@ export function RecordScreen({
             onRecord={(id) => void transport.record(id)}
             onStop={() => void transport.stop()}
             onRestartTake={() => void transport.restartTake()}
+            onCutTake={transport.cutTake}
             offer={transport.offer}
             onApplyOffer={transport.applyOffer}
             onDismissOffer={transport.dismissOffer}

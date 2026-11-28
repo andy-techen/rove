@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  cutClip,
   deleteClip,
   insertClip,
   lineUpClip,
@@ -241,6 +242,15 @@ describe('clip editing', () => {
   it('ignores a split outside the clip', () => {
     const { p, id } = setup([clip('a', 10, 20)])
     expect(trackSpans(splitClip(p, id, 'a', 40))).toEqual([['a.wav', 10, 0, 20]])
+  })
+
+  it('cuts a take into pieces in order, skipping a cut too close to another', () => {
+    const pieces = cutClip(clip('a', 10, 20), [22, 15, 15 + MIN_CLIP_SEC / 2])
+    expect(spans(pieces)).toEqual([
+      ['a.wav', 10, 0, 5],
+      ['a.wav', 15, 5, 7],
+      ['a.wav', 22, 12, 8]
+    ])
   })
 
   it('clamps fades to the clip length', () => {

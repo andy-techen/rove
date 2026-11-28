@@ -416,6 +416,15 @@
   color: var(--color-danger);
 }
 
+/* Where the take will be saved as a new clip: the gap between two clips. */
+.clip-recording-cut {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--size-playhead);
+  background: var(--color-surface);
+}
+
 .waveform {
   position: absolute;
   top: 0;

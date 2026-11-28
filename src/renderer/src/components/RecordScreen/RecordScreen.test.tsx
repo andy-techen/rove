@@ -48,6 +48,7 @@ const fakeTransport = (position: number, mode: Mode): Transport => ({
   record: vi.fn(async () => {}),
   stop: vi.fn(async () => {}),
   restartTake: vi.fn(async () => {}),
+  cutTake: vi.fn(),
   offer: null,
   applyOffer: vi.fn(),
   dismissOffer: vi.fn(),
@@ -85,7 +86,12 @@ async function openSong({
   transport.current = fakeTransport(position, mode)
   if (recordingOn) {
     const trackId = idOf(project, recordingOn)
-    transport.current.live = { trackId, startSec: position, peaks: new PeakAccumulator(1) }
+    transport.current.live = {
+      trackId,
+      startSec: position,
+      peaks: new PeakAccumulator(1),
+      cuts: []
+    }
   }
   render(
     <RecordScreen
@@ -273,7 +279,14 @@ describe('RecordScreen', () => {
   it('locks editing while a take is recording', async () => {
     const project = await openSong({ mode: 'recording' })
     rightClickTake(project)
-    expect(button(t('transport.split'))).toBeDisabled()
     expect(button(t('transport.undo'))).toBeDisabled()
+  })
+
+  it('starts a new clip in the take with Split, without stopping', async () => {
+    await openSong({ mode: 'recording', recordingOn: 'Vocal 1' })
+    expect(button(t('transport.cutTake'))).toBeEnabled()
+    fireMenu('split')
+    expect(transport.current.cutTake).toHaveBeenCalled()
+    expect(transport.current.stop).not.toHaveBeenCalled()
   })
 })

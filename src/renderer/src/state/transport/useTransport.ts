@@ -26,6 +26,7 @@ import {
   TrackRole,
   canBalanceHarmony,
   canBalanceMusic,
+  cutClip,
   findClip,
   lineUpClip,
   musicOf,
@@ -47,11 +48,14 @@ export interface LiveTake {
   trackId: string
   startSec: number
   peaks: PeakAccumulator
+  /** Where the singer started a new clip, in timeline seconds. */
+  cuts: number[]
 }
 
 interface PendingTake {
   trackId: string
   fromSec: number
+  cuts: number[]
   wav: ArrayBuffer
   audio: AudioBuffer
   /** Set once the WAV is on disk, so a retry only rewrites project.json. */
@@ -65,6 +69,7 @@ interface Session {
   /** The metronome for this run, separate so it never decides when playback ends. */
   clicks: ClickTrack[]
   recordTrackId?: string
+  cuts?: number[]
 }
 
 /** Stops a session's audio now, or at `atTime` on the audio clock. */
@@ -91,8 +96,11 @@ export interface TakeOffer {
   volume: number | null
 }
 
-/** A fix to a take's timing: lining it up with the music (seconds; positive is late). */
-type TimingFix = TakeOffer | { kind: 'lineUp'; trackId: string; clipId: string; bySec: number }
+/**
+ * A fix to a take's timing: lining it up with the music (seconds; positive is late). A
+ * take cut into pieces while recording lines up as one.
+ */
+type TimingFix = TakeOffer | { kind: 'lineUp'; trackId: string; clipIds: string[]; bySec: number }
 
 export interface Transport {
   mode: Mode
@@ -119,6 +127,8 @@ export interface Transport {
   stop(): Promise<void>
   /** Drops the take being recorded, unsaved, and starts it again from the same place. */
   restartTake(): Promise<void>
+  /** Starts a new clip here without stopping the take: it's saved cut at this spot. */
+  cutTake(): void
   /** The last take is a harmony off the lead; null when it's in sync or unclear. */
   offer: TakeOffer | null
   /** Syncs that harmony's phrases and volume with the lead. */
@@ -432,11 +442,13 @@ export function useTransport(
   const checkTiming = async (
     trackId: string,
     clip: Pick<Clip, 'id' | 'start' | 'offset' | 'duration'>,
-    audio: AudioBuffer
+    audio: AudioBuffer,
+    pieces: Clip[]
   ): Promise<void> => {
     // Syncing with the lead covers any delay the music check would find too, if the lead
-    // is in time; and if it isn't, a harmony should still follow the lead.
-    const fix = leadFix(trackId, clip, audio)
+    // is in time; and if it isn't, a harmony should still follow the lead. Syncing cuts
+    // the take at its own places, so a take the singer cut only lines up.
+    const fix = pieces.length === 1 ? leadFix(trackId, clip, audio) : null
     if (fix) {
       if (fix.phrases || fix.volume !== null) {
         setOffer({ kind: 'syncHarmony', trackId, clipId: clip.id, ...fix })
@@ -445,7 +457,8 @@ export function useTransport(
     }
     const lag = await musicLag(trackId, clip, audio, AUTO_LINE_UP_SEC)
     if (lag !== null && Math.abs(lag) >= MIN_LINE_UP_SEC) {
-      applyFix({ kind: 'lineUp', trackId, clipId: clip.id, bySec: lag }, true)
+      const clipIds = pieces.map((p) => p.id)
+      applyFix({ kind: 'lineUp', trackId, clipIds, bySec: lag }, true)
     }
   }
 
@@ -462,13 +475,19 @@ export function useTransport(
    */
   const applyFix = (fix: TimingFix, justRecorded: boolean): void => {
     const now = latest.current
-    if (!now || !findClip(now, fix.trackId, fix.clipId)) return
+    if (!now) return
     if (fix.kind === 'lineUp') {
-      song.edit(lineUpClip(now, fix.trackId, fix.clipId, fix.bySec))
+      const { trackId, clipIds, bySec } = fix
+      const there = clipIds.filter((id) => findClip(now, trackId, id))
+      if (there.length === 0) return
+      // In order, so each piece moves into room the one before it has left.
+      const order = bySec > 0 ? there : [...there].reverse()
+      song.edit(order.reduce((p, id) => lineUpClip(p, trackId, id, bySec), now))
       if (justRecorded) onLinedUp?.(fix.bySec)
       showSnack(t(justRecorded ? 'transport.lineUp.done' : 'transport.lineUp.doneOne'))
     } else {
       const { trackId, clipId, phrases, volume } = fix
+      if (!findClip(now, trackId, clipId)) return
       const synced = phrases ? syncPhrases(now, trackId, clipId, phrases) : now
       song.edit(volume === null ? synced : withTrackChanges(synced, trackId, { volume }))
       showSnack(t('transport.harmonySync.done'))
@@ -493,7 +512,7 @@ export function useTransport(
     const lag = await musicLag(trackId, clip, take)
     if (lag === null) showSnack(t('transport.lineUp.unclear'))
     else if (Math.abs(lag) < MIN_LINE_UP_SEC) showSnack(t('transport.lineUp.inTime'))
-    else applyFix({ kind, trackId, clipId, bySec: lag }, false)
+    else applyFix({ kind, trackId, clipIds: [clipId], bySec: lag }, false)
   }
 
   const persistTake = async (take: PendingTake): Promise<void> => {
@@ -508,14 +527,18 @@ export function useTransport(
         ...alignTake(take.fromSec, take.audio.duration, latencySec),
         ...(semitones ? { semitones } : {})
       }
-      const recorded = withRecordedClip(open.data, take.trackId, clip)
+      const pieces = cutClip(clip, take.cuts)
+      const recorded = pieces.reduce(
+        (p, piece) => withRecordedClip(p, take.trackId, piece),
+        open.data
+      )
       const balanced = withBalance(recorded, take.trackId, clip, take.audio)
       await song.saveProject(balanced ?? recorded, { file, audio: take.audio })
       setPending(null)
       setError(null)
       if (balanced) showSnack(t('transport.balanced'))
       // Timing is a suggestion on top of a saved take; if the check fails, nothing's lost.
-      checkTiming(take.trackId, clip, take.audio).catch(() => {})
+      checkTiming(take.trackId, clip, take.audio, pieces).catch(() => {})
     } catch {
       setPending({ ...take, file })
       setError(t('transport.saveFailed'))
@@ -541,6 +564,7 @@ export function useTransport(
       await persistTake({
         trackId: s.recordTrackId,
         fromSec: s.fromSec,
+        cuts: s.cuts ?? [],
         wav: encodeWav([samples], sampleRate),
         audio: take
       })
@@ -595,9 +619,10 @@ export function useTransport(
       fromSec,
       nodes: [...backingNodes, ...vocalNodes],
       clicks: [...countInClicks, ...startClicks(ctx, fromSec, startAt)],
-      recordTrackId: trackId
+      recordTrackId: trackId,
+      cuts: []
     }
-    setLive({ trackId, startSec: fromSec, peaks })
+    setLive({ trackId, startSec: fromSec, peaks, cuts: [] })
     setMode('recording')
   }
 
@@ -610,6 +635,17 @@ export function useTransport(
     // The take so far only lives in memory: it's let go without ever being written.
     await recorder.stop()
     await record(s.recordTrackId, s.fromSec)
+  }
+
+  const cutTake = (): void => {
+    const s = session.current
+    if (mode !== 'recording' || !s?.cuts) return
+    // The spot the singer hears: the voice sung there is saved there once the delay
+    // is taken off, so the cut falls where they pressed.
+    const at = positionNow()
+    if (at <= s.fromSec) return
+    s.cuts.push(at)
+    setLive((l) => l && { ...l, cuts: [...l.cuts, at] })
   }
 
   // Playback ending naturally pauses at the end; the music ending stops a take.
@@ -705,6 +741,7 @@ export function useTransport(
     record,
     stop,
     restartTake,
+    cutTake,
     // Gone once its clip is (undone, deleted or recorded over).
     offer: offer && project && findClip(project, offer.trackId, offer.clipId) ? offer : null,
     applyOffer: () => {

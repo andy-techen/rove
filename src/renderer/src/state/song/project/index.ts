@@ -57,6 +57,7 @@ export {
   moveClip,
   setClipFades,
   splitClip,
+  cutClip,
   syncPhrases,
   trimClipEnd,
   trimClipStart,

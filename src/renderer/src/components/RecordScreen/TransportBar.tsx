@@ -28,6 +28,8 @@ interface Props {
   canUndo: boolean
   canRedo: boolean
   canSplit: boolean
+  /** Split starts a new clip in the take being recorded. */
+  cutsTake: boolean
   canDelete: boolean
   onTogglePlay(): void
   onStop(): void
@@ -117,8 +119,11 @@ export function TransportBar(props: Props): React.JSX.Element {
           />
           <IconButton
             icon="split"
-            label={t('transport.split')}
-            title={shortcuts.label(t('transport.split'), 'split')}
+            label={props.cutsTake ? t('transport.cutTake') : t('transport.split')}
+            title={shortcuts.label(
+              props.cutsTake ? t('transport.cutTake') : t('transport.split'),
+              'split'
+            )}
             disabled={!props.canSplit}
             onClick={props.onSplit}
           />

@@ -33,6 +33,7 @@ function timelineProps(overrides: Partial<Parameters<typeof Timeline>[0]> = {}) 
     onRecord: vi.fn(),
     onStop: vi.fn(),
     onRestartTake: vi.fn(),
+    onCutTake: vi.fn(),
     canEdit: true,
     skipBacking: false,
     onRecordWithoutMusic: vi.fn(),
@@ -222,7 +223,8 @@ describe('Timeline', () => {
         startSec: 0,
         sec: 2,
         peaks: new (class {})() as never,
-        sampleRate: 48000
+        sampleRate: 48000,
+        cuts: []
       }
     })
     expect(screen.getByRole('button', { name: t('track.stop', { name: 'Vocal 1' }) })).toBeEnabled()
@@ -444,22 +446,24 @@ describe('Timeline', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(t(key))
   })
 
-  it('redoes the take being recorded from its own lane', async () => {
-    const onRestartTake = vi.fn()
+  it.each([
+    ['redoes the take', 'track.restart', 'onRestartTake'],
+    ['starts a new clip in the take', 'track.cut', 'onCutTake']
+  ] as const)('%s being recorded from its own lane', async (_, label, prop) => {
+    const handler = vi.fn()
     renderTimeline({
       tracks: [lane({})],
-      onRestartTake,
+      [prop]: handler,
       recording: {
         trackId: 'v1',
         startSec: 0,
         sec: 2,
         peaks: new (class {})() as never,
-        sampleRate: 48000
+        sampleRate: 48000,
+        cuts: []
       }
     })
-    await userEvent.click(
-      screen.getByRole('button', { name: t('track.restart', { name: 'Vocal 1' }) })
-    )
-    expect(onRestartTake).toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: t(label, { name: 'Vocal 1' }) }))
+    expect(handler).toHaveBeenCalled()
   })
 })

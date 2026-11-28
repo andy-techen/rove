@@ -211,23 +211,32 @@ export function setClipFades(
   })
 }
 
-/** Cuts a clip in two at a timeline position. Fades stay on the outer ends. */
+/**
+ * A clip cut at timeline positions `at`, in order. A cut too near an edge or another cut
+ * is skipped, so no piece is shorter than a clip can be. Fades stay on the outer ends.
+ */
+export function cutClip(clip: Clip, at: number[]): Clip[] {
+  const pieces: Clip[] = []
+  let rest = clip
+  for (const cut of [...at].sort((a, b) => a - b)) {
+    const into = cut - rest.start
+    if (into < MIN_CLIP_SEC || rest.duration - into < MIN_CLIP_SEC) continue
+    pieces.push({ ...rest, duration: into, fadeOut: 0 })
+    rest = {
+      ...rest,
+      id: crypto.randomUUID(),
+      start: cut,
+      offset: rest.offset + into,
+      duration: rest.duration - into,
+      fadeIn: 0
+    }
+  }
+  return [...pieces, rest]
+}
+
+/** Cuts a clip in two at a timeline position. */
 export function splitClip(project: Project, trackId: string, clipId: string, at: number): Project {
-  return mapClip(project, trackId, clipId, (c) => {
-    const into = at - c.start
-    if (into < MIN_CLIP_SEC || c.duration - into < MIN_CLIP_SEC) return [c]
-    return [
-      { ...c, duration: into, fadeOut: 0 },
-      {
-        ...c,
-        id: crypto.randomUUID(),
-        start: at,
-        offset: c.offset + into,
-        duration: c.duration - into,
-        fadeIn: 0
-      }
-    ]
-  })
+  return mapClip(project, trackId, clipId, (c) => cutClip(c, [at]))
 }
 
 export function deleteClip(project: Project, trackId: string, clipId: string): Project {
