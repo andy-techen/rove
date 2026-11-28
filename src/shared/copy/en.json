@@ -800,7 +800,7 @@
       "mp4": "Your song with a picture, ready to post"
     },
     "video": {
-      "picture": "Picture",
+      "picture": "Cover",
       "backgrounds": {
         "goldenHour": "Golden hour",
         "sunset": "Sunset",
@@ -808,17 +808,17 @@
         "cream": "Cream",
         "black": "Black"
       },
-      "yourPicture": "Your picture",
-      "choosePicture": "Use your own picture",
+      "yourPicture": "Your photo",
+      "choosePicture": "Use your own photo",
       "pickColour": "Pick a colour",
-      "edit": "Edit picture",
+      "edit": "Edit cover",
       "editShort": "Edit",
       "summary": {
         "custom": "Custom background",
         "lyrics": "Lyrics on"
       },
-      "editorTitle": "Picture",
-      "closeEditor": "Close the picture",
+      "editorTitle": "Cover",
+      "closeEditor": "Close the cover",
       "done": "Done",
       "background": "Background",
       "wordsField": "Words",
@@ -881,7 +881,7 @@
       "lyricsSmaller": "Smaller lyrics",
       "lyricsLarger": "Larger lyrics",
       "addWords": "Add words",
-      "addWordsTip": "Add words (or click anywhere on the picture)",
+      "addWordsTip": "Add words (or click anywhere on the cover)",
       "snap": "Snap into line",
       "snapTip": "Snap into line: words line up with the centre and each other. Hold ⌘ while dragging to place them freely.",
       "lyrics": "Show lyrics",
