@@ -169,16 +169,20 @@ button.keymap-keys:hover {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
-  row-gap: var(--space-8);
+  row-gap: var(--space-7);
   font-size: var(--font-size-ui);
 }
 
+/* Each group is its own card, so where one ends and the next begins is plain. */
 .settings-group {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
   align-items: center;
   gap: var(--space-5) var(--space-6);
+  padding: var(--space-7);
+  border: var(--size-hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .settings-heading {
@@ -188,13 +192,9 @@ button.keymap-keys:hover {
   font-weight: var(--font-weight-semibold);
 }
 
-/* Set apart by a red hairline, so its steps are never taken by accident. The box
-   reaches out as far as it's padded, so its rows still line up with the others. */
+/* A red edge, so its steps are never taken by accident. */
 .settings-group-danger {
-  margin-inline: calc(-1 * var(--space-6));
-  padding: var(--space-6);
-  border: var(--size-hairline) solid var(--color-danger-wash);
-  border-radius: var(--radius-lg);
+  border-color: var(--color-danger-wash);
 }
 
 .settings .segmented {
@@ -205,7 +205,6 @@ button.keymap-keys:hover {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  font-weight: var(--font-weight-semibold);
 }
 
 .settings-folder {
