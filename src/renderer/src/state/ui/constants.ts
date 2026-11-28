@@ -37,3 +37,8 @@ const MINUTE = SEC_PER_MIN * MS_PER_SEC
 export const HOUR = 60 * MINUTE
 export const DAY = 24 * HOUR
 export const WEEK = 7 * DAY
+
+// Dialogs
+// How far outside a dialog's edge the pointer can grab it to resize: easy to find,
+// without reaching into the page behind.
+export const DIALOG_GRAB_PX = 8

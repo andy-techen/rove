@@ -37,7 +37,7 @@ hears.
   every icon, ghost and quiet button in it follows.
 - **Small actions in a row of controls are `quiet` buttons** ("Tap"): a soft fill, no
   border, so they read as clickable without standing out like `secondary`.
-- **Every dialog resizes.** Any popup can be dragged bigger or smaller by its corner,
+- **Every dialog resizes.** Any popup can be dragged bigger or smaller by any edge or corner, staying centred,
   and it comes back at that size next time. `Dialog` does this for you: give it a
   `sizeKey` (where the size is remembered) and set its starting size in its stylesheet
   with `--dialog-default-width` and `--dialog-default-height`, never `width` or
@@ -127,7 +127,7 @@ Reach for these before writing new markup:
 | `Slider`        | Range inputs (lane volume and position, Advanced). `centre` for two-way ones.                                                                                                   |
 | `Knob`          | A turnable control. `centre` for ones that go both ways (speed, key).                                                                                                           |
 | `KnobControl`   | A knob with its name, help and value, as panels show it; lay out in a `KnobRow`. `setBy` marks one Rove turned (why, on hover).                                                 |
-| `Dialog`        | Every popup: title, close button, Esc to close, resizable from its corner (`sizeKey` remembers the size); `fill` lays content out to grow.                                      |
+| `Dialog`        | Every popup: title, close button, Esc to close, resizable from any edge or corner (`sizeKey` remembers the size); `fill` lays content out to grow.                              |
 | `ConfirmDialog` | Asking before a step that's hard to undo: a message, Cancel and a confirm button; `danger` makes it red.                                                                        |
 | `Panel`         | A titled panel under the timeline (Polish, Music), with header actions.                                                                                                         |
 | `Splitter`      | A draggable edge between areas (side panel width, the lyrics/chords split).                                                                                                     |

@@ -1,4 +1,5 @@
-/* Every dialog resizes from its corner. A dialog sets its starting size with
+/* Every dialog resizes from any edge or corner (useEdgeResize), staying centred. A dialog
+   sets its starting size with
    --dialog-default-width (and -height); the size it was dragged to comes back as
    --dialog-width and --dialog-height (useDialogSize). */
 
@@ -27,7 +28,6 @@
   min-width: var(--layout-dialog-min-width);
   min-height: var(--layout-dialog-min-height);
   overflow-y: auto;
-  resize: both;
   width: var(--dialog-width, var(--dialog-default-width, var(--layout-dialog)));
   height: var(--dialog-height, var(--dialog-default-height, fit-content));
   margin: auto;
@@ -53,6 +53,20 @@
 
 .dialog::backdrop {
   background: var(--color-backdrop);
+}
+
+/* The grab band is just outside the dialog, over the backdrop. */
+.dialog:is([data-edge='n'], [data-edge='s'])::backdrop {
+  cursor: ns-resize;
+}
+.dialog:is([data-edge='e'], [data-edge='w'])::backdrop {
+  cursor: ew-resize;
+}
+.dialog:is([data-edge='ne'], [data-edge='sw'])::backdrop {
+  cursor: nesw-resize;
+}
+.dialog:is([data-edge='nw'], [data-edge='se'])::backdrop {
+  cursor: nwse-resize;
 }
 
 .dialog-header {

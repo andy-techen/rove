@@ -2,6 +2,8 @@ import { CSSProperties, ReactNode, RefObject, useEffect, useRef } from 'react'
 import { IconButton } from '../IconButton'
 import { cx } from '../cx'
 import { dialogSizeStyle, useDialogSize } from '../../../state/ui/dialogSize'
+import { useEdgeResize } from '../../../state/ui/dialogResize'
+import { DIALOG_GRAB_PX } from '../../../state/ui/constants'
 import './Dialog.css'
 
 interface Props {
@@ -9,7 +11,7 @@ interface Props {
   /** Accessible name of the close button. */
   closeLabel: string
   /**
-   * Every dialog can be dragged bigger or smaller by its corner; the size it was dragged
+   * Every dialog can be dragged bigger or smaller by any edge or corner; the size it was dragged
    * to comes back next time under this name.
    */
   sizeKey: string
@@ -41,6 +43,7 @@ export function Dialog({
 }: Props): React.JSX.Element {
   const dialog = useRef<HTMLDialogElement>(null)
   const size = useDialogSize(dialog, sizeKey)
+  useEdgeResize(dialog, DIALOG_GRAB_PX)
   useEffect(() => {
     const el = dialog.current
     // showModal traps focus and closes on Escape. It would also focus the close button,
