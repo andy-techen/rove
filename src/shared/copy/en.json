@@ -797,7 +797,7 @@
     "formatHints": {
       "wav": "Best quality, for mastering or uploading",
       "mp3": "Smaller file, for sharing",
-      "mp4": "Your song with a picture, ready to post"
+      "mp4": "Your song with a cover photo, ready to post"
     },
     "video": {
       "picture": "Cover",
