@@ -5,6 +5,8 @@ name: Release
 #   - On GitHub: Actions > Release > Run workflow, pick the branch, type a version (1.1.0).
 #     The run tags that commit v1.1.0 itself.
 #   - From a terminal: git tag v1.1.0 && git push origin v1.1.0
+# Each run is titled with the version it releases ("Release v1.1.0").
+run-name: Release ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
 on:
   push:
     tags: ['v*']
