@@ -70,3 +70,17 @@
   background: var(--color-border);
   color: var(--color-text);
 }
+
+/* A step that can't be taken back (Clear all data, removing a song). Small, in a row of
+   settings, it's soft with red words and fills red only on hover; full size, as a
+   dialog's confirm, it's red from the start. Text on the red is cream, like a thumb. */
+.btn-danger {
+  background: var(--quiet-fill, var(--color-surface-raised));
+  color: var(--color-danger-text);
+}
+
+.btn-danger:hover:not(:disabled),
+.btn-danger.btn-md {
+  background: var(--color-danger);
+  color: var(--color-thumb);
+}

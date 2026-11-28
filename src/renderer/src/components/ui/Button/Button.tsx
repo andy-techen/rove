@@ -3,7 +3,7 @@ import { cx } from '../cx'
 import { Icon, IconName } from '../Icon'
 import './Button.css'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'quiet'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'quiet' | 'danger'
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant

@@ -20,6 +20,8 @@
   --color-warning: #f0803c;
   --color-on-warning: #4a2c06;
   --color-danger: #e5534b;
+  /* Red words (a danger button at rest): lighter, so small text reads 5:1. */
+  --color-danger-text: #f2766e;
   --color-on-danger: #ffffff;
   --color-good-wash: rgba(63, 191, 106, 0.14);
   --color-danger-wash: rgba(229, 83, 75, 0.35);
@@ -231,6 +233,7 @@
     --color-quiet: #9bb8a2;
     --color-warning: #d9621c;
     --color-danger: #d23b33;
+    --color-danger-text: #b3302a;
     --color-good-wash: rgba(42, 157, 85, 0.12);
     --color-danger-wash: rgba(210, 59, 51, 0.25);
     --color-clip-backing: #efe6da;
