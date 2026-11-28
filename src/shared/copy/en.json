@@ -460,7 +460,13 @@
       "medium": "Medium",
       "large": "Large"
     },
-    "recording": "Recording",
+    "groups": {
+      "recording": "Recording",
+      "folders": "Folders",
+      "look": "Look",
+      "danger": "Danger zone"
+    },
+    "micAndHeadphones": "Mic and headphones",
     "recordingHint": "Your mic, your headphones and your level",
     "soundCheck": "Sound check",
     "exportsFolder": "Exports folder",

@@ -57,6 +57,8 @@ hears.
   time. Add the next step when there is one ("Sing it again to hear yourself in the new
   key."). Direct changes (turning a knob, dragging a clip) don't get one: the control
   already shows the change.
+- **Settings come in titled groups** (Recording, Folders, Look). Steps that can't be
+  undone go last, in the Danger zone, as `danger` buttons.
 - **Plain language.** Name controls by what the singer hears ("Space", "Smoothness");
   real parameters live behind Advanced. Tone of voice is in `docs/brand.md`.
 
@@ -70,16 +72,17 @@ hears.
 - Every colour token has a light and a dark value; check both themes.
 - Colours have jobs. Pick the token by what it means, not how it looks:
 
-  | Token                 | Means                                                        |
-  | --------------------- | ------------------------------------------------------------ |
-  | `--color-accent`      | The singer's main action and focus: Play, primary, knobs     |
-  | `--color-on-accent`   | Text and icons on the accent (warm brown, never white)       |
-  | `--color-thumb`       | Slider thumbs and switch dots (cream)                        |
-  | `--color-accent-text` | Accent-coloured text (deeper amber, readable on cream)       |
-  | `--color-wave-vocal`  | The singer's voice on the timeline                           |
-  | `--color-danger`      | Recording, clipping, errors and the playhead                 |
-  | `--color-good`        | A healthy level, and the notch marking our suggested setting |
-  | `--color-warning`     | Getting too loud; always with words or an icon               |
+  | Token                 | Means                                                                 |
+  | --------------------- | --------------------------------------------------------------------- |
+  | `--color-accent`      | The singer's main action and focus: Play, primary, knobs              |
+  | `--color-on-accent`   | Text and icons on the accent (warm brown, never white)                |
+  | `--color-thumb`       | Slider thumbs and switch dots (cream)                                 |
+  | `--color-accent-text` | Accent-coloured text (deeper amber, readable on cream)                |
+  | `--color-wave-vocal`  | The singer's voice on the timeline                                    |
+  | `--color-danger`      | Recording, clipping, errors, the playhead, steps that can't be undone |
+  | `--color-danger-text` | Red words: a danger button at rest (readable on both grounds)         |
+  | `--color-good`        | A healthy level, and the notch marking our suggested setting          |
+  | `--color-warning`     | Getting too loud; always with words or an icon                        |
 
 - Each component has its own stylesheet next to it (`Timeline/Timeline.css`), scoped by
   a class named after the component.
@@ -113,26 +116,26 @@ Don't introduce a new size; if nothing fits, the hierarchy probably needs rethin
 
 Reach for these before writing new markup:
 
-| Component       | Use it for                                                                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`        | Text buttons. `primary`, `secondary`, `quiet` (soft fill), `ghost` (in-place); sizes `md`, `sm`; optional `icon`.                              |
-| `IconButton`    | Any icon-only control. `label` is required (accessible name and tooltip).                                                                      |
-| `RecordButton`  | Record on a track: a red dot in a round button that fills red to stop. In a toolbar, use `IconButton` with `recordRing`.                       |
-| `Icon`          | Inline icons by name; add new glyphs to `Icon/icons.ts`.                                                                                       |
-| `Slider`        | Range inputs (lane volume and position, Advanced). `centre` for two-way ones.                                                                  |
-| `Knob`          | A turnable control. `centre` for ones that go both ways (speed, key).                                                                          |
-| `KnobControl`   | A knob with its name, help and value, as panels show it; lay out in a `KnobRow`. `setBy` marks one Rove turned (why, on hover).                |
-| `Dialog`        | Every popup: title, close button, Esc to close, resizable from its corner (`sizeKey` remembers the size); `fill` lays content out to grow.     |
-| `ConfirmDialog` | Asking before a step that's hard to undo: a message, Cancel and a confirm button; `danger` makes it red.                                       |
-| `Panel`         | A titled panel under the timeline (Polish, Music), with header actions.                                                                        |
-| `Splitter`      | A draggable edge between areas (side panel width, the lyrics/chords split).                                                                    |
-| `NumberField`   | A number to type over (Enter applies, Esc reverts); pair it with a slider.                                                                     |
-| `Switch`        | On/off toggles with a label.                                                                                                                   |
-| `Segmented`     | A few choices side by side, one on (views, tabs, a count): a `role="group"` of `aria-pressed` buttons. No accent fill.                         |
-| `raised`        | The class for a raised surface (a popover, the chord picker): border, raised fill, and the button fills that show on it (`ui/Raised`).         |
-| `HelpTip`       | A "?" that reveals help on hover or focus: `text` for a sentence; `lines` (steps) and `items` (bullets) for longer help.                       |
-| `Snackbar`      | One-off news the singer needn't act on ("Auto-polished."), bottom left: call `showSnack(text)`. Warnings and errors stay beside their control. |
-| `Logo`          | The app icon with the "rove" wordmark (top bar `sm`, full-screen headings `lg`).                                                               |
+| Component       | Use it for                                                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`        | Text buttons. `primary`, `secondary`, `quiet` (soft fill), `ghost` (in-place), `danger` (can't be undone: soft red at `sm`, filled at `md`); sizes `md`, `sm`; optional `icon`. |
+| `IconButton`    | Any icon-only control. `label` is required (accessible name and tooltip).                                                                                                       |
+| `RecordButton`  | Record on a track: a red dot in a round button that fills red to stop. In a toolbar, use `IconButton` with `recordRing`.                                                        |
+| `Icon`          | Inline icons by name; add new glyphs to `Icon/icons.ts`.                                                                                                                        |
+| `Slider`        | Range inputs (lane volume and position, Advanced). `centre` for two-way ones.                                                                                                   |
+| `Knob`          | A turnable control. `centre` for ones that go both ways (speed, key).                                                                                                           |
+| `KnobControl`   | A knob with its name, help and value, as panels show it; lay out in a `KnobRow`. `setBy` marks one Rove turned (why, on hover).                                                 |
+| `Dialog`        | Every popup: title, close button, Esc to close, resizable from its corner (`sizeKey` remembers the size); `fill` lays content out to grow.                                      |
+| `ConfirmDialog` | Asking before a step that's hard to undo: a message, Cancel and a confirm button; `danger` makes it red.                                                                        |
+| `Panel`         | A titled panel under the timeline (Polish, Music), with header actions.                                                                                                         |
+| `Splitter`      | A draggable edge between areas (side panel width, the lyrics/chords split).                                                                                                     |
+| `NumberField`   | A number to type over (Enter applies, Esc reverts); pair it with a slider.                                                                                                      |
+| `Switch`        | On/off toggles with a label.                                                                                                                                                    |
+| `Segmented`     | A few choices side by side, one on (views, tabs, a count): a `role="group"` of `aria-pressed` buttons. No accent fill.                                                          |
+| `raised`        | The class for a raised surface (a popover, the chord picker): border, raised fill, and the button fills that show on it (`ui/Raised`).                                          |
+| `HelpTip`       | A "?" that reveals help on hover or focus: `text` for a sentence; `lines` (steps) and `items` (bullets) for longer help.                                                        |
+| `Snackbar`      | One-off news the singer needn't act on ("Auto-polished."), bottom left: call `showSnack(text)`. Warnings and errors stay beside their control.                                  |
+| `Logo`          | The app icon with the "rove" wordmark (top bar `sm`, full-screen headings `lg`).                                                                                                |
 
 If a pattern repeats in two places, promote it to `ui/`. Something that has been copied
 before and should be promoted next time it's needed: click-versus-drag handling with one

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { t } from '@shared/copy'
@@ -116,6 +116,14 @@ describe('AppDialog settings', () => {
     await user.click(screen.getByRole('button', { name: t('settings.clearCache') }))
     expect(window.api.clearCache).toHaveBeenCalled()
     expect(await screen.findByText(t('settings.cacheCleared'))).toBeInTheDocument()
+  })
+
+  it('keeps both ways of clearing data together in the danger zone', () => {
+    openAt('settings')
+    const danger = screen.getByRole('region', { name: t('settings.groups.danger') })
+    for (const name of [t('settings.clearCache'), t('settings.clearAll')]) {
+      expect(within(danger).getByRole('button', { name })).toBeInTheDocument()
+    }
   })
 
   it('clears all data only after the warning is confirmed', async () => {

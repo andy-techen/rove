@@ -163,13 +163,38 @@ button.keymap-keys:hover {
 }
 /* Settings */
 
-/* Names in one column, their controls beside them. */
+/* Names in one column, their controls beside them. Each group spans both columns and
+   shares them (subgrid), so every group's controls line up. */
 .settings {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-5) var(--space-6);
+  row-gap: var(--space-8);
   font-size: var(--font-size-ui);
+}
+
+.settings-group {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: var(--space-5) var(--space-6);
+}
+
+.settings-heading {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Set apart by a red hairline, so its steps are never taken by accident. The box
+   reaches out as far as it's padded, so its rows still line up with the others. */
+.settings-group-danger {
+  margin-inline: calc(-1 * var(--space-6));
+  padding: var(--space-6);
+  border: var(--size-hairline) solid var(--color-danger-wash);
+  border-radius: var(--radius-lg);
 }
 
 .settings .segmented {

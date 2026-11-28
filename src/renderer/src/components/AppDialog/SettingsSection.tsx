@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { ReactNode, useEffect, useId, useState } from 'react'
 import { t } from '@shared/copy'
 import { TEXT_SIZES, THEMES } from '@shared/preferences/appearance'
 import { useTextSize, useTheme } from '../../state/ui/colorScheme'
@@ -53,6 +53,31 @@ function FolderSetting({ label, hint, changeLabel, load, choose }: FolderProps):
   )
 }
 
+/** A titled group of settings, its rows lined up with every other group's. */
+function SettingsGroup({
+  title,
+  danger = false,
+  children
+}: {
+  title: string
+  /** Steps that can't be taken back, set apart so they're never hit by accident. */
+  danger?: boolean
+  children: ReactNode
+}): React.JSX.Element {
+  const id = useId()
+  return (
+    <section
+      className={danger ? 'settings-group settings-group-danger' : 'settings-group'}
+      aria-labelledby={id}
+    >
+      <h3 id={id} className="settings-heading">
+        {title}
+      </h3>
+      {children}
+    </section>
+  )
+}
+
 /** Clearing what Rove keeps outside the songs folder; all data asks first. */
 function ClearData(): React.JSX.Element {
   const [confirming, setConfirming] = useState(false)
@@ -78,7 +103,7 @@ function ClearData(): React.JSX.Element {
         <Button size="sm" variant="quiet" onClick={() => void clearCache()}>
           {t('settings.clearCache')}
         </Button>
-        <Button size="sm" variant="quiet" onClick={() => setConfirming(true)}>
+        <Button size="sm" variant="danger" onClick={() => setConfirming(true)}>
           {t('settings.clearAll')}
         </Button>
       </div>
@@ -103,56 +128,62 @@ interface Props {
   onMicCheck(): void
 }
 
-/** App settings: the mic, where songs and exports go, and how Rove looks and reads. */
+/** App settings in groups: recording, folders, the look, and clearing Rove's data. */
 export function SettingsSection({ onMicCheck }: Props): React.JSX.Element {
   const { theme, setTheme } = useTheme()
   const { textSize, setTextSize } = useTextSize()
 
   return (
     <div className="settings">
-      <span className="settings-label">
-        {t('settings.recording')}
-        <HelpTip text={t('settings.recordingHint')} />
-      </span>
-      <div>
-        <Button size="sm" variant="quiet" onClick={onMicCheck}>
-          {t('settings.soundCheck')}
-        </Button>
-      </div>
+      <SettingsGroup title={t('settings.groups.recording')}>
+        <span className="settings-label">
+          {t('settings.micAndHeadphones')}
+          <HelpTip text={t('settings.recordingHint')} />
+        </span>
+        <div>
+          <Button size="sm" variant="quiet" onClick={onMicCheck}>
+            {t('settings.soundCheck')}
+          </Button>
+        </div>
+      </SettingsGroup>
 
-      <FolderSetting
-        label={t('settings.songsFolder')}
-        hint={t('settings.songsFolderHint')}
-        changeLabel={t('settings.changeSongsFolder')}
-        load={window.api.getSongsFolder}
-        choose={window.api.chooseSongsFolder}
-      />
+      <SettingsGroup title={t('settings.groups.folders')}>
+        <FolderSetting
+          label={t('settings.songsFolder')}
+          hint={t('settings.songsFolderHint')}
+          changeLabel={t('settings.changeSongsFolder')}
+          load={window.api.getSongsFolder}
+          choose={window.api.chooseSongsFolder}
+        />
+        <FolderSetting
+          label={t('settings.exportsFolder')}
+          hint={t('settings.exportsFolderHint')}
+          changeLabel={t('settings.changeExportsFolder')}
+          load={window.api.getExportsFolder}
+          choose={window.api.chooseExportsFolder}
+        />
+      </SettingsGroup>
 
-      <FolderSetting
-        label={t('settings.exportsFolder')}
-        hint={t('settings.exportsFolderHint')}
-        changeLabel={t('settings.changeExportsFolder')}
-        load={window.api.getExportsFolder}
-        choose={window.api.chooseExportsFolder}
-      />
+      <SettingsGroup title={t('settings.groups.look')}>
+        <span className="settings-label">{t('settings.appearance')}</span>
+        <Segmented
+          label={t('settings.appearance')}
+          options={THEME_OPTIONS}
+          value={theme}
+          onChange={setTheme}
+        />
+        <span className="settings-label">{t('settings.textSize')}</span>
+        <Segmented
+          label={t('settings.textSize')}
+          options={TEXT_SIZE_OPTIONS}
+          value={textSize}
+          onChange={setTextSize}
+        />
+      </SettingsGroup>
 
-      <span className="settings-label">{t('settings.appearance')}</span>
-      <Segmented
-        label={t('settings.appearance')}
-        options={THEME_OPTIONS}
-        value={theme}
-        onChange={setTheme}
-      />
-
-      <span className="settings-label">{t('settings.textSize')}</span>
-      <Segmented
-        label={t('settings.textSize')}
-        options={TEXT_SIZE_OPTIONS}
-        value={textSize}
-        onChange={setTextSize}
-      />
-
-      <ClearData />
+      <SettingsGroup title={t('settings.groups.danger')} danger>
+        <ClearData />
+      </SettingsGroup>
     </div>
   )
 }
