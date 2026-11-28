@@ -119,8 +119,10 @@ app.whenReady().then(async () => {
   serveApp(join(__dirname, '../renderer'))
   serveExports()
 
-  // Grant audio capture only; the app never needs camera or screen access.
+  // Grant audio capture and full screen (an export's video) only; the app never needs
+  // camera or screen access.
   session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) => {
+    if (permission === 'fullscreen') return callback(true)
     if (permission !== 'media') return callback(false)
     const mediaTypes = 'mediaTypes' in details ? (details.mediaTypes ?? []) : []
     callback(mediaTypes.length > 0 && mediaTypes.every((t) => t === 'audio'))
