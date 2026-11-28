@@ -4,7 +4,8 @@
   height: var(--size-control-md);
   padding: 0;
   border-radius: var(--radius-round);
-  background: var(--color-surface-raised);
+  /* A raised surface (or the selected lane) sets --quiet-fill, so the button still shows on it. */
+  background: var(--quiet-fill, var(--color-surface-raised));
   border-color: var(--color-border);
   color: var(--color-danger);
 }

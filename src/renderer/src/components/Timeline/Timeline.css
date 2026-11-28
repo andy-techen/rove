@@ -93,6 +93,9 @@
 /* The selected track: the whole row is tinted, name to mixer, with a gold bar on the
    left edge. Recording's red bar (below) wins while a take is going. */
 .lane-selected {
+  /* Tinted like a raised surface, so its buttons step their fills off it the same way. */
+  --hover-fill: var(--color-highlight);
+  --quiet-fill: var(--color-surface);
   background: var(--color-surface-raised);
 }
 
