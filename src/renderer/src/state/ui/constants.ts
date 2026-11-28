@@ -39,6 +39,7 @@ export const DAY = 24 * HOUR
 export const WEEK = 7 * DAY
 
 // Dialogs
-// How far outside a dialog's edge the pointer can grab it to resize: easy to find,
-// without reaching into the page behind.
-export const DIALOG_GRAB_PX = 8
+// How far outside a dialog's edge the pointer can grab it to resize (easy to find,
+// without reaching into the page behind), and how far each corner reaches along its two
+// edges, so corners are as easy to catch as sides.
+export const DIALOG_GRAB = { band: 8, corner: 24 }

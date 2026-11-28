@@ -3,7 +3,7 @@ import { IconButton } from '../IconButton'
 import { cx } from '../cx'
 import { dialogSizeStyle, useDialogSize } from '../../../state/ui/dialogSize'
 import { useEdgeResize } from '../../../state/ui/dialogResize'
-import { DIALOG_GRAB_PX } from '../../../state/ui/constants'
+import { DIALOG_GRAB } from '../../../state/ui/constants'
 import './Dialog.css'
 
 interface Props {
@@ -43,7 +43,7 @@ export function Dialog({
 }: Props): React.JSX.Element {
   const dialog = useRef<HTMLDialogElement>(null)
   const size = useDialogSize(dialog, sizeKey)
-  useEdgeResize(dialog, DIALOG_GRAB_PX)
+  useEdgeResize(dialog, DIALOG_GRAB)
   useEffect(() => {
     const el = dialog.current
     // showModal traps focus and closes on Escape. It would also focus the close button,
