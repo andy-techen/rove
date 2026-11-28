@@ -45,8 +45,6 @@ export interface AutoPolishControl {
   clipped: boolean
   /** What Rove heard and set last time it listened; null before it has. */
   suggestion: PolishSuggestion | null
-  /** Listening waits while the song plays or records. */
-  disabled: boolean
   onListen(): void
 }
 
@@ -142,12 +140,7 @@ export function PolishPanel({
                 label={t('polish.auto.label')}
                 title={t(AUTO_TITLE[auto.status])}
                 aria-busy={auto.status === 'listening'}
-                disabled={
-                  locked ||
-                  auto.disabled ||
-                  auto.status === 'noTakes' ||
-                  auto.status === 'listening'
-                }
+                disabled={locked || auto.status === 'noTakes' || auto.status === 'listening'}
                 onClick={auto.onListen}
               />
             </>

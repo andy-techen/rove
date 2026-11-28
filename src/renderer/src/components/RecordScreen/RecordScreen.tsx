@@ -437,7 +437,6 @@ export function RecordScreen({
               project={open.data}
               edit={song.edit}
               locked={!canEdit}
-              idle={idle}
               plan={plan}
               height={bottom.height}
               onHeight={bottom.setHeight}

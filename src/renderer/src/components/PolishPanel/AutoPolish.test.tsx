@@ -66,7 +66,6 @@ function Harness({ files = ['a.wav'] }: { files?: string[] }) {
         auto={{
           ...auto,
           suggestion: track.polishSuggestion ?? null,
-          disabled: false,
           onListen: auto.listen
         }}
       />

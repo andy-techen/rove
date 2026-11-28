@@ -31,8 +31,6 @@ interface Props {
   project: Project
   edit(next: Project, coalesce?: string): void
   locked: boolean
-  /** Nothing is playing or recording. */
-  idle: boolean
   plan: Plan
   height: number
   onHeight(px: number): void
@@ -57,7 +55,6 @@ export function BottomPanel({
   project,
   edit,
   locked,
-  idle,
   plan,
   height,
   onHeight,
@@ -150,7 +147,6 @@ export function BottomPanel({
               ? {
                   ...autoPolish,
                   suggestion: track.polishSuggestion ?? null,
-                  disabled: !idle,
                   onListen: autoPolish.listen
                 }
               : undefined
