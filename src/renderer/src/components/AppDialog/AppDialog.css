@@ -169,8 +169,8 @@ button.keymap-keys:hover {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
-  /* Generous, so each card reads as its own group, as on Your voice. */
-  row-gap: var(--space-7);
+  /* The cards' own fill already sets the groups apart; a small gap is enough. */
+  row-gap: var(--space-5);
   font-size: var(--font-size-ui);
 }
 
