@@ -39,7 +39,8 @@ export function PictureBar({
   const bar = useRef<HTMLDivElement>(null)
   const [shift, setShift] = useState(0)
   // The bar is centred over its text, but it's often wider than narrow words: slide it
-  // sideways just enough to stay inside the picture, which clips anything outside.
+  // sideways just enough to stay over the picture. One wider than the picture is centred
+  // on it, reaching out past both sides.
   useLayoutEffect(() => {
     const el = bar.current
     const frame = el?.offsetParent
@@ -48,7 +49,10 @@ export function PictureBar({
     const edges = frame.getBoundingClientRect()
     const left = box.left - shift
     const right = box.right - shift
-    const wanted = Math.max(edges.left - left, Math.min(0, edges.right - right))
+    const wanted =
+      box.width > edges.width
+        ? (edges.left + edges.right - left - right) / 2
+        : Math.max(edges.left - left, Math.min(0, edges.right - right))
     if (Math.abs(wanted - shift) > SHIFT_EPSILON_PX) setShift(wanted)
     // `placement` is a new object each render, so this measures whenever the text may have
     // moved or changed size.

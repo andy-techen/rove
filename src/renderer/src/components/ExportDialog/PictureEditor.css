@@ -51,7 +51,9 @@
   height: 100%;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-raised);
-  overflow: hidden;
+  /* Not clipped: the bar beside chosen words may be wider than a small picture. The
+     canvas rounds its own corners, and the bar stays above the tools beside it. */
+  z-index: 1;
   touch-action: none;
   /* Click anywhere to type, as on a phone. */
   cursor: text;
@@ -267,6 +269,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: var(--radius-lg);
 }
 
 /* A smart guide: the line dragged words were pulled onto, shown only while it holds. */

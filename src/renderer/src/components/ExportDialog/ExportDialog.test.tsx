@@ -247,6 +247,18 @@ describe('ExportDialog', () => {
     ])
   })
 
+  it('closes the bar beside the words on a click outside the picture', async () => {
+    renderDialog()
+    await chooseVideo()
+    await openEditor()
+    await addWords('Hi')
+    await userEvent.click(wordsOnPicture('Hi'))
+    const removeWords = { name: t('export.video.removeWords') }
+    expect(screen.getByRole('button', removeWords)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('group', { name: t('export.video.background') }))
+    expect(screen.queryByRole('button', removeWords)).not.toBeInTheDocument()
+  })
+
   it('makes words larger and smaller from the bar beside them', async () => {
     const props = renderDialog()
     await chooseVideo()

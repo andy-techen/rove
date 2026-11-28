@@ -160,7 +160,15 @@ export function PictureEditor({
       fill
       onClose={onClose}
     >
-      <div className="picture-editor-body">
+      <div
+        className="picture-editor-body"
+        onPointerDown={(e) => {
+          // A press anywhere off the picture lets go of the chosen words, closing their bar.
+          if ((e.target as Element).closest('.picture-stage-frame')) return
+          edit(null)
+          setSelected(null)
+        }}
+      >
         <PictureStage
           value={value}
           image={picture.image}
