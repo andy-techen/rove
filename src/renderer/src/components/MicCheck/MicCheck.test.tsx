@@ -29,6 +29,12 @@ const mic = (overrides: Partial<Microphone>): Microphone => ({
   setHearSelf: vi.fn(),
   paused: false,
   chooseDevice: vi.fn(),
+  outputs: [
+    { deviceId: 'default', label: 'Default - MacBook Pro Speakers' },
+    { deviceId: 'airpods', label: 'AirPods Pro' }
+  ] as MediaDeviceInfo[],
+  outputId: 'default',
+  chooseOutput: vi.fn(),
   retryAccess: vi.fn(async () => {}),
   setPaused: vi.fn(),
   learnLatency: vi.fn(),
@@ -42,6 +48,13 @@ describe('MicCheck', () => {
     expect(screen.getByText(t('micCheck.denied'))).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: t('micCheck.tryAgain') }))
     expect(m.retryAccess).toHaveBeenCalled()
+  })
+
+  it('plays through the speakers or headphones the singer picks', async () => {
+    const m = mic({})
+    render(<MicCheck mic={m} onboarding={false} onDone={vi.fn()} />)
+    await userEvent.selectOptions(screen.getByLabelText(t('micCheck.output')), 'AirPods Pro')
+    expect(m.chooseOutput).toHaveBeenCalledWith('airpods')
   })
 
   it('holds onboarding until the singer has reached a good level', () => {

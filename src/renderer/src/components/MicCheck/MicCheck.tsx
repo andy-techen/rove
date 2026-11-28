@@ -72,7 +72,22 @@ export function MicCheck({ mic, onboarding, onDone }: Props): React.JSX.Element 
             {devices.length === 0 ? (
               <p>{t('micCheck.noMicrophone')}</p>
             ) : (
-              <DevicePicker devices={devices} deviceId={deviceId} onChange={mic.chooseDevice} />
+              <DevicePicker
+                label={t('micCheck.microphone')}
+                numbered={(number) => t('micCheck.microphoneNumbered', { number })}
+                devices={devices}
+                deviceId={deviceId}
+                onChange={mic.chooseDevice}
+              />
+            )}
+            {mic.outputs.length > 0 && (
+              <DevicePicker
+                label={t('micCheck.output')}
+                numbered={(number) => t('micCheck.outputNumbered', { number })}
+                devices={mic.outputs}
+                deviceId={mic.outputId}
+                onChange={mic.chooseOutput}
+              />
             )}
             {inputError && <p className="error">{inputError}</p>}
             {source && <InputMeter source={source} onInRange={markChecked} />}

@@ -64,12 +64,12 @@ export function SettingsSection({ onMicCheck }: Props): React.JSX.Element {
   return (
     <div className="settings">
       <span className="settings-label">
-        {t('settings.microphone')}
-        <HelpTip text={t('settings.microphoneHint')} />
+        {t('settings.recording')}
+        <HelpTip text={t('settings.recordingHint')} />
       </span>
       <div>
         <Button size="sm" variant="quiet" onClick={onMicCheck}>
-          {t('settings.checkMicrophone')}
+          {t('settings.soundCheck')}
         </Button>
       </div>
 

@@ -55,7 +55,7 @@ export function installMenu(keymap: Keymap): void {
             { label: t('menu.shortcuts'), click: () => send('shortcuts') }
           ]
         },
-        { label: t('menu.checkMicrophone'), click: () => send('micCheck') },
+        { label: t('menu.soundCheck'), click: () => send('micCheck') },
         separator,
         { role: 'services' },
         separator,

@@ -105,7 +105,7 @@ describe('AppDialog settings', () => {
   it('opens the mic check', async () => {
     const onMicCheck = vi.fn()
     const user = openAt('settings', onMicCheck)
-    await user.click(screen.getByRole('button', { name: t('settings.checkMicrophone') }))
+    await user.click(screen.getByRole('button', { name: t('settings.soundCheck') }))
     expect(onMicCheck).toHaveBeenCalled()
   })
 })

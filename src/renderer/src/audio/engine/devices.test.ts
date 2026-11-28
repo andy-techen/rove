@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  currentOutput,
   describeInputError,
   isSystemInput,
   loadHearSelf,
   loadLearnedLatency,
   monitorsItself,
-  pickInputDevice,
+  pickDevice,
   playsOutLoud,
   saveHearSelf,
   saveLearnedLatency,
@@ -14,7 +15,7 @@ import {
 
 const device = (deviceId: string): MediaDeviceInfo => ({ deviceId }) as MediaDeviceInfo
 
-describe('pickInputDevice', () => {
+describe('pickDevice', () => {
   const inputs = [device('default'), device('rode'), device('builtin')]
 
   it.each([
@@ -23,7 +24,7 @@ describe('pickInputDevice', () => {
     ['the first mic when there is no default entry', inputs.slice(1), null, 'rode'],
     ['nothing when no mic is connected', [], 'rode', null]
   ])('picks %s', (_, connected, preferred, picked) => {
-    expect(pickInputDevice(connected, preferred)).toBe(picked)
+    expect(pickDevice(connected, preferred)).toBe(picked)
   })
 })
 
@@ -37,15 +38,19 @@ describe('playsOutLoud', () => {
     ['Default - External Headphones (Built-in)', false],
     ['Default - AirPods Pro', false]
   ])('hears "%s" as out loud: %s', (label, loud) => {
-    expect(playsOutLoud([output('default', label)])).toBe(loud)
+    expect(playsOutLoud(output('default', label))).toBe(loud)
   })
+})
 
-  it('reads only the system output, not other connected devices', () => {
-    const outputs = [
-      output('default', 'Default - AirPods Pro'),
-      output('mbp', 'MacBook Pro Speakers')
-    ]
-    expect(playsOutLoud(outputs)).toBe(false)
+describe('currentOutput', () => {
+  const outputs = [device('default'), device('airpods'), device('speakers')]
+
+  it.each([
+    ['the output the singer chose', outputs, 'airpods', 'airpods'],
+    ['the system output when the chosen one disconnected', outputs, 'gone', 'default'],
+    ['the first output when there is no default entry', outputs.slice(1), null, 'airpods']
+  ])('plays through %s', (_, connected, chosen, playing) => {
+    expect(currentOutput(connected, chosen)?.deviceId).toBe(playing)
   })
 })
 
@@ -64,10 +69,15 @@ describe('learned latency', () => {
     ({ deviceId: 'default', label, kind: 'audiooutput' }) as MediaDeviceInfo
 
   it('remembers a delay for each mic and output pair', () => {
-    const bluetooth = setupKey('default', [output('AirPods')])
+    const bluetooth = setupKey('default', output('AirPods'))
     saveLearnedLatency(bluetooth, 0.14)
     expect(loadLearnedLatency(bluetooth)).toBe(0.14)
-    expect(loadLearnedLatency(setupKey('default', [output('Headphones')]))).toBe(0)
+    expect(loadLearnedLatency(setupKey('default', output('Headphones')))).toBe(0)
+  })
+
+  it('shares it between the system output and the same headphones picked by name', () => {
+    saveLearnedLatency(setupKey('rode', output('Default - AirPods Pro')), 0.2)
+    expect(loadLearnedLatency(setupKey('rode', output('AirPods Pro')))).toBe(0.2)
   })
 })
 
@@ -94,26 +104,24 @@ describe('monitorsItself', () => {
   const inputs = [dev('audioinput', 'default', 'usb', 'Default - RODE NT-USB'), rodeIn, builtinIn]
 
   it('spots headphones plugged into the mic itself', () => {
-    const outputs = [dev('audiooutput', 'default', 'usb', 'Default - RODE NT-USB (19f7:0003)')]
-    expect(monitorsItself(inputs, 'rode', outputs)).toBe(true)
-    expect(monitorsItself(inputs, 'default', outputs)).toBe(true)
+    const output = dev('audiooutput', 'default', 'usb', 'Default - RODE NT-USB (19f7:0003)')
+    expect(monitorsItself(inputs, 'rode', output)).toBe(true)
+    expect(monitorsItself(inputs, 'default', output)).toBe(true)
   })
 
   it('matches the mic and output by name when the groups differ', () => {
-    const outputs = [dev('audiooutput', 'default', 'other', 'Default - RODE NT-USB (19f7:0003)')]
-    expect(monitorsItself(inputs, 'rode', outputs)).toBe(true)
+    const output = dev('audiooutput', 'default', 'other', 'Default - RODE NT-USB (19f7:0003)')
+    expect(monitorsItself(inputs, 'rode', output)).toBe(true)
   })
 
   it('leaves other headphones alone', () => {
-    const outputs = [dev('audiooutput', 'default', 'bt', 'Default - AirPods Pro')]
-    expect(monitorsItself(inputs, 'rode', outputs)).toBe(false)
+    const output = dev('audiooutput', 'default', 'bt', 'Default - AirPods Pro')
+    expect(monitorsItself(inputs, 'rode', output)).toBe(false)
   })
 
   it("doesn't count the Mac's own mic and headphone jack", () => {
-    const outputs = [
-      dev('audiooutput', 'default', 'mac', 'Default - External Headphones (Built-in)')
-    ]
-    expect(monitorsItself(inputs, 'mbp', outputs)).toBe(false)
+    const output = dev('audiooutput', 'default', 'mac', 'Default - External Headphones (Built-in)')
+    expect(monitorsItself(inputs, 'mbp', output)).toBe(false)
   })
 })
 

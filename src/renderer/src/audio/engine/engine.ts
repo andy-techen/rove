@@ -4,12 +4,23 @@ import recorderWorkletUrl from '../worklets/recorder-worklet.ts?worker&url'
 import { RECORDER_PROCESSOR, RecorderCommand, RecorderEvent } from '../worklets/messages'
 import { concatSamples } from '../encode/wav'
 import { SAMPLE_RATE, METER_FFT_SIZE } from './constants'
+import { SYSTEM_DEFAULT_ID } from './devices'
 
 let context: AudioContext | null = null
 
 export function getAudioContext(): AudioContext {
   context ??= new AudioContext({ sampleRate: SAMPLE_RATE, latencyHint: 'interactive' })
   return context
+}
+
+// Chromium can route a context to any output; TypeScript's DOM types don't have it yet.
+type RoutableContext = AudioContext & { setSinkId?(sinkId: string): Promise<void> }
+
+/** Plays everything through this output; the system's ('default') follows macOS. */
+export async function setOutputDevice(deviceId: string): Promise<void> {
+  const ctx: RoutableContext = getAudioContext()
+  // An empty id is the system output, which keeps following it when macOS switches.
+  await ctx.setSinkId?.(deviceId === SYSTEM_DEFAULT_ID ? '' : deviceId)
 }
 
 export async function listDevices(): Promise<{

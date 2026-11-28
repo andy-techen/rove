@@ -1,12 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '@shared/copy'
-import { closeInput, getAudioContext, listDevices, openInput } from '../../audio/engine/engine'
 import {
+  closeInput,
+  getAudioContext,
+  listDevices,
+  openInput,
+  setOutputDevice
+} from '../../audio/engine/engine'
+import {
+  SAVED_OUTPUT_KEY,
+  currentOutput,
   loadHearSelf,
   loadLearnedLatency,
   loadSavedDeviceId,
   monitorsItself,
-  pickInputDevice,
+  pickDevice,
   playsOutLoud,
   saveDeviceId,
   saveHearSelf,
@@ -46,6 +54,10 @@ export interface Microphone {
   /** True when the singer has paused listening; the mic stream is released until resumed. */
   paused: boolean
   chooseDevice(deviceId: string): void
+  /** Where Rove's sound plays: speakers or headphones. */
+  outputs: MediaDeviceInfo[]
+  outputId: string | null
+  chooseOutput(deviceId: string): void
   retryAccess(): Promise<void>
   setPaused(paused: boolean): void
   /** A take on this setup was lined up by `bySec`; later takes are shifted by it too. */
@@ -58,26 +70,28 @@ export function useMicrophone(): Microphone {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
   const [deviceId, setDeviceId] = useState<string | null>(null)
   const [paused, setPaused] = useState(false)
-  const [outLoud, setOutLoud] = useState(false)
   const [outputs, setOutputs] = useState<MediaDeviceInfo[]>([])
+  const [outputId, setOutputId] = useState<string | null>(null)
+  const output = currentOutput(outputs, outputId)
+  const outLoud = playsOutLoud(output)
   // Passing null closes the input: that's how "pause" releases the mic stream
   // without changing the chosen device or asking for access again.
   const activeDeviceId = access === 'granted' && !paused ? deviceId : null
   const { source, error: inputError, latencySec: inputLatencySec } = useMicInput(activeDeviceId)
-  const setup = deviceId === null ? null : setupKey(deviceId, outputs)
+  const setup = deviceId === null ? null : setupKey(deviceId, output)
   const [learned, setLearned] = useState<{ setup: string | null; sec: number }>({
     setup: null,
     sec: 0
   })
-  // Read again whenever the mic or the output changes, so each setup keeps its own.
-  const stored = useMemo(() => (setup ? loadLearnedLatency(setup) : 0), [setup])
+  // Each mic and output pair keeps its own.
+  const stored = setup ? loadLearnedLatency(setup) : 0
   const learnedSec = learned.setup === setup ? learned.sec : stored
-  const ownMonitoring = monitorsItself(devices, deviceId, outputs)
+  const ownMonitoring = monitorsItself(devices, deviceId, output)
   const [hearSelfChoice, setHearSelfChoice] = useState<{ setup: string | null; on: boolean }>({
     setup: null,
     on: true
   })
-  const storedHearSelf = useMemo(() => (setup ? loadHearSelf(setup) : null), [setup])
+  const storedHearSelf = setup ? loadHearSelf(setup) : null
   const hearSelf =
     hearSelfChoice.setup === setup ? hearSelfChoice.on : (storedHearSelf ?? !ownMonitoring)
 
@@ -85,9 +99,16 @@ export function useMicrophone(): Microphone {
     const { inputs, outputs } = await listDevices()
     setDevices(inputs)
     setOutputs(outputs)
-    setOutLoud(playsOutLoud(outputs))
-    setDeviceId(pickInputDevice(inputs, preferredId))
+    setDeviceId(pickDevice(inputs, preferredId))
+    // The saved choice, not the one in use: headphones that come back are picked again.
+    setOutputId(pickDevice(outputs, loadSavedDeviceId(SAVED_OUTPUT_KEY)))
   }, [])
+
+  const playingOn = output?.deviceId
+  useEffect(() => {
+    // A failed switch leaves the sound where it was, which still plays.
+    if (playingOn) setOutputDevice(playingOn).catch(() => {})
+  }, [playingOn])
 
   const enable = useCallback(async () => {
     setAccess('requesting')
@@ -136,6 +157,12 @@ export function useMicrophone(): Microphone {
     chooseDevice: (id) => {
       saveDeviceId(id)
       setDeviceId(id)
+    },
+    outputs,
+    outputId: playingOn ?? null,
+    chooseOutput: (id) => {
+      saveDeviceId(id, SAVED_OUTPUT_KEY)
+      setOutputId(id)
     },
     retryAccess: enable,
     setPaused,
