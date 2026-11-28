@@ -44,7 +44,7 @@ export type ExportState =
       /** How long encoding has left, once there's enough progress to tell. */
       timeLeft?: TimeLeft | null
     }
-  | { status: 'done'; filePath: string }
+  | { status: 'done'; filePath: string; id: string }
   | { status: 'failed'; songName: string }
 
 export interface Exporter {
@@ -87,8 +87,8 @@ export function useExport(song: Song, parts: ChordPart[], watching: () => boolea
           setState({ status: 'working', stage, timeLeft: timeLeft(stage.progress, elapsedSec) })
         })
         setState({ status: 'working', stage: { stage: 'saving' } })
-        await window.api.exports.write(filePath, bytes)
-        setState({ status: 'done', filePath })
+        const id = await window.api.exports.write(filePath, bytes)
+        setState({ status: 'done', filePath, id })
         if (!watching()) showSnack(t('export.doneSnack', { name: fileName(filePath) }))
       } catch {
         setState({ status: 'failed', songName: open.data.name })

@@ -192,24 +192,27 @@ contract is `src/shared/songs/voice.ts`.
   `VOICE_UNLOCK_SEC` (3 minutes) of sung notes are heard. The charts live in
   `components/VoiceProfile/` and draw at their measured width, so labels keep their size.
 
-## Exports: saved to the Exports folder, listed from it
+## Exports: saved anywhere, followed by the Playlist
 
 Exporting asks where to save, opening in the Exports folder (Settings ▸ Folders, by
 default `~/Music/Rove Exports`); the singer can save anywhere. The Playlist (a Songbook
-view) lists what's in the Exports folder, so there's no separate record of exports to go
-stale. The contract is `src/shared/exportFormats.ts`; the main process side is
-`ipc/songs/export.ts` and `exportsLibrary.ts`.
+view) is Rove's own list of what it exported, `userData/exports.json`, so it shows only
+Rove's exports, wherever they were saved. The contract is `src/shared/exportFormats.ts`;
+the main process side is `ipc/songs/export.ts`, `exportsLibrary.ts` and `exportTag.ts`.
 
 - `export:choose` shows the save dialog; `export:write` writes only to the path just
-  chosen, once. The export carries on if the dialog closes, and a snackbar says when it's
-  done (`state/song/useExport.ts`).
-- `export:list` lists the export files directly inside the Exports folder, newest first.
-- Exports play from `rove-media://export/?path=…` (`mediaProtocol.ts`), which streams
-  the file with byte ranges so videos seek without loading into memory. It serves only a
-  file this run exported or one with an export's extension directly inside the Exports
-  folder (`resolveExport`). The page's CSP allows media from it and nothing else.
-- Share, Show in Finder and Delete take the same path and go through the
-  same check. Delete moves the file to the Trash.
+  chosen, once, adds it to the list and resolves to its id. The export carries on if the
+  dialog closes, and a snackbar says when it's done (`state/song/useExport.ts`).
+- Each export gets a hidden "where from" tag (`kMDItemWhereFroms`, as macOS gives a
+  download) naming its id. When `export:list` finds a file gone from where it was, it
+  asks Spotlight (`mdfind`) for the tag, and follows a file moved or renamed in Finder.
+  One Spotlight can't find shows as missing, with **Find it…** (`export:find`, which
+  tags the file it's pointed at) and **Remove from playlist** (`export:forget`).
+- The window names exports only by id. They play from `rove-media://export/?id=…`
+  (`mediaProtocol.ts`), which streams the file with byte ranges so videos seek without
+  loading into memory, and serves only files on the list. Share, Show in Finder, Save a
+  copy… and Delete go through the same lookup; Delete moves the file to the Trash.
+- Clear all data keeps the list, as it keeps the songs.
 
 ## Auto polish learns the singer's taste from finished songs
 

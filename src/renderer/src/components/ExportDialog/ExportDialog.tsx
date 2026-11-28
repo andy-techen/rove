@@ -139,13 +139,13 @@ export function ExportDialog({
                 icon="share"
                 iconSize="secondary"
                 label={t('export.share')}
-                onClick={() => void window.api.exports.share(state.filePath)}
+                onClick={() => void window.api.exports.share(state.id)}
               />
               <IconButton
                 icon="folder"
                 iconSize="secondary"
                 label={t('export.reveal')}
-                onClick={() => void window.api.exports.reveal(state.filePath)}
+                onClick={() => void window.api.exports.reveal(state.id)}
               />
             </>
           )

@@ -6,12 +6,13 @@ import type { ExportItem } from '@shared/exportFormats'
 import { formatSize } from '../../state/ui/format'
 import { SongbookDialog } from '.'
 
-const item = (name: string, format: ExportItem['format']): ExportItem => ({
-  path: `/Users/sam/Music/Rove Exports/${name}.${format}`,
+const item = (name: string, format: ExportItem['format'], missing = false): ExportItem => ({
+  id: `id-${name}`,
   name,
   format,
-  sizeBytes: 2_000_000,
-  modifiedAt: Date.now()
+  sizeBytes: missing ? null : 2_000_000,
+  exportedAt: Date.now(),
+  missing
 })
 
 const moon = item('Moon River', 'mp4')
@@ -82,7 +83,7 @@ describe('Songbook exports', () => {
   ] as const)('%s acts on that export', async (label, call) => {
     renderExports()
     await userEvent.click((await card('Moon River')).getByRole('button', { name: t(label) }))
-    expect(window.api.exports[call]).toHaveBeenCalledWith(moon.path)
+    expect(window.api.exports[call]).toHaveBeenCalledWith(moon.id)
   })
 
   it('says so when an export has been moved away', async () => {
@@ -101,8 +102,19 @@ describe('Songbook exports', () => {
     expect(window.api.exports.trash).not.toHaveBeenCalled()
     const confirm = screen.getByRole('dialog', { name: t('exports.deleteTitle') })
     await userEvent.click(within(confirm).getByRole('button', { name: t('exports.delete') }))
-    expect(window.api.exports.trash).toHaveBeenCalledWith(moon.path)
+    expect(window.api.exports.trash).toHaveBeenCalledWith(moon.id)
     expect(screen.queryByText('Moon River')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['exports.find', 'find'],
+    ['exports.forget', 'forget']
+  ] as const)('offers %s for an export it can’t find', async (label, call) => {
+    vi.mocked(window.api.exports.list).mockResolvedValue([item('Gone', 'mp3', true)])
+    renderExports()
+    expect(await screen.findByText(t('exports.missing'))).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: t(label) }))
+    expect(window.api.exports[call]).toHaveBeenCalledWith('id-Gone')
   })
 
   it('says where exports will show up before there are any', async () => {

@@ -80,12 +80,14 @@ export function createFakeApi(): FakeApi {
         async (name: string, format: string): Promise<string | null> =>
           `/Users/singer/Music/Rove Exports/${name}.${format}`
       ),
-      write: vi.fn(async () => {}),
+      write: vi.fn(async () => 'export-1'),
       list: vi.fn(async (): Promise<ExportItem[]> => []),
       reveal: vi.fn(async () => {}),
       share: vi.fn(async () => {}),
       saveCopy: vi.fn(async () => true),
-      trash: vi.fn(async () => {})
+      trash: vi.fn(async () => {}),
+      find: vi.fn(async () => true),
+      forget: vi.fn(async () => {})
     },
     searchLyrics: vi.fn(async (): Promise<LyricsResult[]> => []),
     setTheme: vi.fn(async (theme: Theme) => theme),

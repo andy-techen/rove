@@ -92,3 +92,10 @@
   font-size: var(--font-size-caption);
   font-variant-numeric: tabular-nums;
 }
+
+/* Full screen is off (Play bigger opens a dialog instead), but Chromium still draws its
+   button, dimmed; hide it. */
+.export-player-video::-webkit-media-controls-fullscreen-button,
+.export-player-large-video::-webkit-media-controls-fullscreen-button {
+  display: none;
+}

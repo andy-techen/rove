@@ -477,7 +477,7 @@
     "cacheCleared": "Cleared.",
     "clearAll": "Clear all data…",
     "clearAllTitle": "Clear all data?",
-    "clearAllWarning": "Rove will forget your shortcuts, look, wishlist, sound check and layout, then restart like new. Your songs, recordings, folders and Premium stay.",
+    "clearAllWarning": "Rove will forget your shortcuts, look, wishlist, sound check and layout, then restart like new. Your songs, recordings, exports, folders and Premium stay.",
     "clearAllConfirm": "Clear and restart"
   },
   "newSong": {
@@ -951,6 +951,12 @@
     "deleteMessage": "{name} goes to the Trash. Your song and recordings stay as they are.",
     "deleteFailed": "Couldn't delete that export.",
     "saveCopyTitle": "Save a Copy",
+    "missing": "Can't find this file. It may have been moved or deleted.",
+    "find": "Find it…",
+    "findTitle": "Find This Export",
+    "forget": "Remove from playlist",
+    "searchLabel": "Search your exports",
+    "searchPlaceholder": "Search by file name",
     "actionFailed": "Couldn't find that export. It may have been moved.",
     "sizes": {
       "kb": "{count} KB",

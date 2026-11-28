@@ -385,6 +385,26 @@
   gap: var(--space-1);
 }
 
+/* Where the picture would be: what's wrong, and the two ways forward. */
+.exports-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  aspect-ratio: 9 / 16;
+  padding: var(--space-4);
+  border: var(--size-hairline) dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-ui);
+  text-align: center;
+}
+
+.exports-missing p {
+  margin: 0;
+}
+
 .exports-card-delete {
   margin-left: auto;
 }

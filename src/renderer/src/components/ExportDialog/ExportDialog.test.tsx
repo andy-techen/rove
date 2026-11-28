@@ -34,7 +34,11 @@ const renderDialog = (
   return props
 }
 
-const done: ExportState = { status: 'done', filePath: '/Users/sam/Music/Rove Exports/My Song.wav' }
+const done: ExportState = {
+  status: 'done',
+  filePath: '/Users/sam/Music/Rove Exports/My Song.wav',
+  id: 'export-1'
+}
 
 const timedLyrics = (): SongLyrics => ({
   title: 'Song',
@@ -112,7 +116,7 @@ describe('ExportDialog', () => {
   ] as const)('offers %s for the saved file', async (label, call) => {
     renderDialog(done)
     await userEvent.click(screen.getByRole('button', { name: t(label) }))
-    expect(window.api.exports[call]).toHaveBeenCalledWith(done.filePath)
+    expect(window.api.exports[call]).toHaveBeenCalledWith(done.id)
   })
 
   it('opens the library of exports from a finished export', async () => {

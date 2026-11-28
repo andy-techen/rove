@@ -135,10 +135,12 @@ const api: RoveApi = {
     choose: (songName, format) => ipcRenderer.invoke(EXPORT_CHANNELS.choose, songName, format),
     write: (filePath, bytes) => ipcRenderer.invoke(EXPORT_CHANNELS.write, filePath, bytes),
     list: () => ipcRenderer.invoke(EXPORT_CHANNELS.list),
-    reveal: (filePath) => ipcRenderer.invoke(EXPORT_CHANNELS.reveal, filePath),
-    share: (filePath) => ipcRenderer.invoke(EXPORT_CHANNELS.share, filePath),
-    saveCopy: (filePath) => ipcRenderer.invoke(EXPORT_CHANNELS.saveCopy, filePath),
-    trash: (filePath) => ipcRenderer.invoke(EXPORT_CHANNELS.trash, filePath)
+    reveal: (id) => ipcRenderer.invoke(EXPORT_CHANNELS.reveal, id),
+    share: (id) => ipcRenderer.invoke(EXPORT_CHANNELS.share, id),
+    saveCopy: (id) => ipcRenderer.invoke(EXPORT_CHANNELS.saveCopy, id),
+    trash: (id) => ipcRenderer.invoke(EXPORT_CHANNELS.trash, id),
+    find: (id) => ipcRenderer.invoke(EXPORT_CHANNELS.find, id),
+    forget: (id) => ipcRenderer.invoke(EXPORT_CHANNELS.forget, id)
   },
   searchLyrics: (query) => ipcRenderer.invoke(LYRICS_CHANNELS.search, query),
   readSeparationModel: () => ipcRenderer.invoke(SEPARATION_MODEL_CHANNEL),

@@ -30,10 +30,15 @@ describe('clearUserDataFiles', () => {
     expect(await left()).toContain(USER_DATA_FILES.keymap.name)
   })
 
-  it('keeps the license, the folder settings and any songs when clearing all', async () => {
+  it('keeps the license, the folder settings, the exports and any songs when clearing all', async () => {
     await clearUserDataFiles('all')
     expect(await left()).toEqual(
-      [USER_DATA_FILES.license.name, USER_DATA_FILES.settings.name, SONG].sort()
+      [
+        USER_DATA_FILES.license.name,
+        USER_DATA_FILES.settings.name,
+        USER_DATA_FILES.exports.name,
+        SONG
+      ].sort()
     )
     expect(await readdir(path.join(userData, SONG, 'audio'))).toEqual(['take-1.wav'])
   })

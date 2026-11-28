@@ -19,6 +19,8 @@ export const USER_DATA_FILES = {
   wishlist: { name: 'wishlist.json', clears: 'data' },
   window: { name: 'window.json', clears: 'data' },
   openSongs: { name: 'state.json', clears: 'data' },
+  // The singer's exports, like their songs, stay when they start fresh.
+  exports: { name: 'exports.json', clears: 'kept' },
   // Summaries of each take; Rove listens to the takes again when it next needs them.
   voice: { name: 'voice.json', clears: 'cache' }
 } as const satisfies Record<string, { name: string; clears: Clears }>

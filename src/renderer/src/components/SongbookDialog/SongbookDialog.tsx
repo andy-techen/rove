@@ -79,8 +79,10 @@ export function SongbookDialog({
         {view !== 'explore' && (
           <SearchField
             className="songbook-search"
-            label={t('songbook.searchLabel')}
-            placeholder={t('songbook.searchPlaceholder')}
+            label={t(view === 'exports' ? 'exports.searchLabel' : 'songbook.searchLabel')}
+            placeholder={t(
+              view === 'exports' ? 'exports.searchPlaceholder' : 'songbook.searchPlaceholder'
+            )}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

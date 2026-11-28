@@ -1,5 +1,5 @@
 // What both processes need to agree on for exporting a mix (mp4: the mix as a video, with
-// a picture) and for the Playlist, which shows what's in the Exports folder.
+// a picture) and for the Playlist, Rove's list of what the singer exported.
 
 export const EXPORT_FORMATS = ['wav', 'mp3', 'mp4'] as const
 export type ExportFormat = (typeof EXPORT_FORMATS)[number]
@@ -14,40 +14,48 @@ export const EXPORT_CHANNELS = {
   reveal: 'export:reveal',
   share: 'export:share',
   saveCopy: 'export:saveCopy',
-  trash: 'export:trash'
+  trash: 'export:trash',
+  find: 'export:find',
+  forget: 'export:forget'
 } as const
 
-/** An export as the Playlist lists it. */
+/** An export as the Playlist lists it. The window names exports only by `id`. */
 export interface ExportItem {
-  /** Where the file is; what every action on it is given. */
-  path: string
-  /** Its file name without the extension, as the singer named it. */
+  id: string
+  /** Its file name without the extension, as it's called now. */
   name: string
   format: ExportFormat
-  sizeBytes: number
-  modifiedAt: number
+  /** Null when the file can't be found. */
+  sizeBytes: number | null
+  exportedAt: number
+  /** Moved somewhere Rove can't find, or deleted outside Rove. */
+  missing: boolean
 }
 
-/** Plays export files in the window, from the Exports folder or ones just exported. */
+/** Plays export files in the window, from the Playlist's own list only. */
 export const MEDIA_SCHEME = 'rove-media'
 
 /** Where the window plays an export from. */
-export const exportMediaUrl = (filePath: string): string =>
-  `${MEDIA_SCHEME}://export/?${new URLSearchParams({ path: filePath })}`
+export const exportMediaUrl = (id: string): string =>
+  `${MEDIA_SCHEME}://export/?${new URLSearchParams({ id })}`
 
-/** The window's side of exports (window.api.exports). Files are named by their path. */
+/** The window's side of exports (window.api.exports). */
 export interface ExportsApi {
   /** Asks where to save an export, starting in the Exports folder; null if cancelled. */
   choose(songName: string, format: ExportFormat): Promise<string | null>
-  /** Writes an export to the path just chosen (and only that path). */
-  write(filePath: string, bytes: Uint8Array): Promise<void>
-  /** Every export in the Exports folder, newest first. */
+  /** Writes an export to the path just chosen (and only that path); resolves to its id. */
+  write(filePath: string, bytes: Uint8Array): Promise<string>
+  /** Everything exported, newest first, each found again if it was moved. */
   list(): Promise<ExportItem[]>
-  reveal(filePath: string): Promise<void>
+  reveal(id: string): Promise<void>
   /** Opens the Mac's share menu (AirDrop, Messages, Mail…) for an export. */
-  share(filePath: string): Promise<void>
+  share(id: string): Promise<void>
   /** Asks where to save a copy and writes it; false if cancelled. */
-  saveCopy(filePath: string): Promise<boolean>
-  /** Moves an export to the Trash. */
-  trash(filePath: string): Promise<void>
+  saveCopy(id: string): Promise<boolean>
+  /** Moves an export to the Trash and off the Playlist. */
+  trash(id: string): Promise<void>
+  /** Asks where a missing export is now; false if cancelled. */
+  find(id: string): Promise<boolean>
+  /** Takes an export off the Playlist, leaving any file alone. */
+  forget(id: string): Promise<void>
 }

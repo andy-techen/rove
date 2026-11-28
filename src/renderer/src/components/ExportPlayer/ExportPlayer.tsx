@@ -9,7 +9,7 @@ import { Slider } from '../ui/Slider'
 import './ExportPlayer.css'
 
 interface Props {
-  path: string
+  id: string
   format: ExportFormat
   /** The export's name, for the controls' accessible names. */
   name: string
@@ -35,8 +35,8 @@ function pauseOthers(e: SyntheticEvent<HTMLMediaElement>): void {
  * An export, playing in place on a tall tile. Videos and audio share the shape, so the
  * library lines up; each says which it is, and audio shows a note, never a picture.
  */
-export function ExportPlayer({ path, format, name }: Props): React.JSX.Element {
-  const src = exportMediaUrl(path)
+export function ExportPlayer({ id, format, name }: Props): React.JSX.Element {
+  const src = exportMediaUrl(id)
   return format === 'mp4' ? (
     <VideoTile src={src} name={name} />
   ) : (

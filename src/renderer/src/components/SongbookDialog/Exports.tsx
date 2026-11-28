@@ -26,6 +26,9 @@ export function Exports({ query }: Props): React.JSX.Element {
   const [kind, setKind] = useState<Kind>('all')
   const [deleting, setDeleting] = useState<ExportItem | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Bumped to read the list again, after a missing export is found or removed.
+  const [version, setVersion] = useState(0)
+  const reload = (): void => setVersion((v) => v + 1)
 
   useEffect(() => {
     let cancelled = false
@@ -36,7 +39,7 @@ export function Exports({ query }: Props): React.JSX.Element {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [version])
 
   // A file moved or deleted in Finder since the list was read can't be acted on.
   const act = (run: () => Promise<unknown>): void => {
@@ -47,10 +50,10 @@ export function Exports({ query }: Props): React.JSX.Element {
   const remove = async (item: ExportItem): Promise<void> => {
     setDeleting(null)
     try {
-      await window.api.exports.trash(item.path)
+      await window.api.exports.trash(item.id)
       setState((prev) =>
         prev.kind === 'ready'
-          ? { kind: 'ready', items: prev.items.filter((other) => other.path !== item.path) }
+          ? { kind: 'ready', items: prev.items.filter((other) => other.id !== item.id) }
           : prev
       )
       setError(null)
@@ -68,7 +71,7 @@ export function Exports({ query }: Props): React.JSX.Element {
   const shown = state.items.filter(
     (item) => ofKind(item, kind) && matchesSearch({ name: item.name }, query)
   )
-  const size = formatSize(state.items.reduce((sum, item) => sum + item.sizeBytes, 0))
+  const size = formatSize(state.items.reduce((sum, item) => sum + (item.sizeBytes ?? 0), 0))
   const count = state.items.length
 
   return (
@@ -91,12 +94,14 @@ export function Exports({ query }: Props): React.JSX.Element {
         <ul className="exports-grid">
           {shown.map((item) => (
             <ExportCard
-              key={item.path}
+              key={item.id}
               item={item}
-              onShare={() => act(() => window.api.exports.share(item.path))}
-              onReveal={() => act(() => window.api.exports.reveal(item.path))}
-              onSaveCopy={() => act(() => window.api.exports.saveCopy(item.path))}
+              onShare={() => act(() => window.api.exports.share(item.id))}
+              onReveal={() => act(() => window.api.exports.reveal(item.id))}
+              onSaveCopy={() => act(() => window.api.exports.saveCopy(item.id))}
               onDelete={() => setDeleting(item)}
+              onFind={() => act(() => window.api.exports.find(item.id).then(reload))}
+              onForget={() => act(() => window.api.exports.forget(item.id).then(reload))}
             />
           ))}
         </ul>
