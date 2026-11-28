@@ -147,12 +147,6 @@ export function ExportDialog({
                 label={t('export.reveal')}
                 onClick={() => void window.api.exports.reveal(state.filePath)}
               />
-              <IconButton
-                icon="save"
-                iconSize="secondary"
-                label={t('export.saveCopy')}
-                onClick={() => void window.api.exports.saveCopy(state.filePath)}
-              />
             </>
           )
         }

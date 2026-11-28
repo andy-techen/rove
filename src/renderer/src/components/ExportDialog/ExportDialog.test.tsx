@@ -108,8 +108,7 @@ describe('ExportDialog', () => {
 
   it.each([
     ['export.share', 'share'],
-    ['export.reveal', 'reveal'],
-    ['export.saveCopy', 'saveCopy']
+    ['export.reveal', 'reveal']
   ] as const)('offers %s for the saved file', async (label, call) => {
     renderDialog(done)
     await userEvent.click(screen.getByRole('button', { name: t(label) }))

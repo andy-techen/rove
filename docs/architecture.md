@@ -208,7 +208,7 @@ stale. The contract is `src/shared/exportFormats.ts`; the main process side is
   the file with byte ranges so videos seek without loading into memory. It serves only a
   file this run exported or one with an export's extension directly inside the Exports
   folder (`resolveExport`). The page's CSP allows media from it and nothing else.
-- Share, Show in Finder, Save a copy… and Delete take the same path and go through the
+- Share, Show in Finder and Delete take the same path and go through the
   same check. Delete moves the file to the Trash.
 
 ## Auto polish learns the singer's taste from finished songs

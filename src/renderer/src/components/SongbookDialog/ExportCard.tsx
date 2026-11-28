@@ -3,7 +3,6 @@ import type { ExportItem } from '@shared/exportFormats'
 import { formatSize, relativeTime } from '../../state/ui/format'
 import { ExportPlayer } from '../ExportPlayer'
 import { IconButton } from '../ui/IconButton'
-import { ExportMenu } from './ExportMenu'
 
 interface Props {
   item: ExportItem
@@ -42,11 +41,19 @@ export function ExportCard({
           label={t('exports.reveal')}
           onClick={onReveal}
         />
-        <ExportMenu
-          items={[
-            { label: t('exports.saveCopy'), onSelect: onSaveCopy },
-            { label: t('exports.delete'), onSelect: onDelete, danger: true }
-          ]}
+        <IconButton
+          icon="save"
+          iconSize="secondary"
+          label={t('exports.saveCopy')}
+          onClick={onSaveCopy}
+        />
+        {/* Apart from the rest, so it isn't hit by accident; it asks first anyway. */}
+        <IconButton
+          icon="delete"
+          iconSize="secondary"
+          className="exports-card-delete"
+          label={t('exports.delete')}
+          onClick={onDelete}
         />
       </div>
     </li>

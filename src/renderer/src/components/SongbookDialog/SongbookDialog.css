@@ -385,41 +385,6 @@
   gap: var(--space-1);
 }
 
-.exports-menu-wrapper {
-  position: relative;
+.exports-card-delete {
   margin-left: auto;
-}
-
-.exports-menu {
-  position: absolute;
-  /* Below the button: the list scrolls further to show it, never cuts it off. */
-  top: 100%;
-  right: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  min-width: max-content;
-  padding: var(--space-1);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-raised);
-}
-
-.exports-menu-item {
-  padding: var(--space-2) var(--space-4);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: var(--font-size-ui);
-  text-align: left;
-}
-
-.exports-menu-item:hover,
-.exports-menu-item:focus-visible {
-  background: var(--hover-fill);
-}
-
-.exports-menu-item.danger {
-  color: var(--color-danger);
 }

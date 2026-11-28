@@ -917,7 +917,6 @@
     "failedSnack": "Couldn't export {name}. Try again.",
     "reveal": "Show in Finder",
     "share": "Share…",
-    "saveCopy": "Save a copy…",
     "seeAll": "See your playlist",
     "close": "Done",
     "failed": "Couldn't export the song. Try again."
@@ -945,7 +944,6 @@
     "fullScreen": "Full screen",
     "share": "Share",
     "reveal": "Show in Finder",
-    "more": "More",
     "saveCopy": "Save a copy…",
     "delete": "Delete",
     "deleteTitle": "Delete this export?",

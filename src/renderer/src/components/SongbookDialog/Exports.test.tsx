@@ -79,7 +79,8 @@ describe('Songbook exports', () => {
 
   it.each([
     ['exports.share', 'share'],
-    ['exports.reveal', 'reveal']
+    ['exports.reveal', 'reveal'],
+    ['exports.saveCopy', 'saveCopy']
   ] as const)('%s acts on that export', async (label, call) => {
     renderExports()
     await userEvent.click((await card('Moon River')).getByRole('button', { name: t(label) }))
@@ -98,10 +99,10 @@ describe('Songbook exports', () => {
   it('asks before deleting, then moves the export to the Trash', async () => {
     renderExports()
     const row = await card('Moon River')
-    await userEvent.click(row.getByRole('button', { name: t('exports.more') }))
-    await userEvent.click(screen.getByRole('menuitem', { name: t('exports.delete') }))
+    await userEvent.click(row.getByRole('button', { name: t('exports.delete') }))
     expect(window.api.exports.trash).not.toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: t('exports.delete') }))
+    const confirm = screen.getByRole('dialog', { name: t('exports.deleteTitle') })
+    await userEvent.click(within(confirm).getByRole('button', { name: t('exports.delete') }))
     expect(window.api.exports.trash).toHaveBeenCalledWith(moon.path)
     expect(screen.queryByText('Moon River')).not.toBeInTheDocument()
   })
