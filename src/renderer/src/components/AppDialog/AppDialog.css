@@ -169,20 +169,22 @@ button.keymap-keys:hover {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
-  row-gap: var(--space-7);
   font-size: var(--font-size-ui);
 }
 
-/* Each group is its own card, so where one ends and the next begins is plain. */
 .settings-group {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
   align-items: center;
   gap: var(--space-5) var(--space-6);
-  padding: var(--space-7);
-  border: var(--size-hairline) solid var(--color-border);
-  border-radius: var(--radius-lg);
+}
+
+/* One thin rule and some room between groups, so each starts plainly. */
+.settings-group + .settings-group {
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: var(--size-hairline) solid var(--color-border);
 }
 
 .settings-heading {
@@ -192,9 +194,9 @@ button.keymap-keys:hover {
   font-weight: var(--font-weight-semibold);
 }
 
-/* A red edge, so its steps are never taken by accident. */
-.settings-group-danger {
-  border-color: var(--color-danger-wash);
+/* Its heading is red, so its steps are never taken by accident. */
+.settings-group-danger .settings-heading {
+  color: var(--color-danger-text);
 }
 
 .settings .segmented {

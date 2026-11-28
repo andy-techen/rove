@@ -57,8 +57,8 @@ hears.
   time. Add the next step when there is one ("Sing it again to hear yourself in the new
   key."). Direct changes (turning a knob, dragging a clip) don't get one: the control
   already shows the change.
-- **Settings come in titled groups** (Recording, Folders, Look), each on its own card.
-  Steps that can't be undone go last, in the Danger zone, as `danger` buttons.
+- **Settings come in titled groups** (Recording, Folders, Look), with a thin rule between
+  them. Steps that can't be undone go last, in the Danger zone, as `danger` buttons.
 - **Plain language.** Name controls by what the singer hears ("Space", "Smoothness");
   real parameters live behind Advanced. Tone of voice is in `docs/brand.md`.
 
