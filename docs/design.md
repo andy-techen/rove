@@ -57,8 +57,9 @@ hears.
   time. Add the next step when there is one ("Sing it again to hear yourself in the new
   key."). Direct changes (turning a knob, dragging a clip) don't get one: the control
   already shows the change.
-- **Settings come in titled groups** (Recording, Folders, Look), with a thin rule between
-  them. Steps that can't be undone go last, in the Danger zone, as `danger` buttons.
+- **Settings come in titled groups** (Recording, Folders, Look), each on a soft card with no
+  border, like Your voice. Steps that can't be undone go last, in the Danger zone (a
+  faintly red card), as `danger` buttons.
 - **Plain language.** Name controls by what the singer hears ("Space", "Smoothness");
   real parameters live behind Advanced. Tone of voice is in `docs/brand.md`.
 
@@ -81,6 +82,7 @@ hears.
   | `--color-wave-vocal`  | The singer's voice on the timeline                                    |
   | `--color-danger`      | Recording, clipping, errors, the playhead, steps that can't be undone |
   | `--color-danger-text` | Red words: a danger button at rest (readable on both grounds)         |
+  | `--color-danger-tint` | A barely red surface: the Danger zone                                 |
   | `--color-good`        | A healthy level, and the notch marking our suggested setting          |
   | `--color-warning`     | Getting too loud; always with words or an icon                        |
 

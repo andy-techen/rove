@@ -169,22 +169,24 @@ button.keymap-keys:hover {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
+  /* Generous, so each card reads as its own group, as on Your voice. */
+  row-gap: var(--space-7);
   font-size: var(--font-size-ui);
 }
 
+/* Each group on a soft card, no border. Its quiet buttons step their fills off the
+   card, as on a raised surface, so they still read as buttons. */
 .settings-group {
+  --hover-fill: var(--color-highlight);
+  --quiet-fill: var(--color-surface);
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
   align-items: center;
   gap: var(--space-5) var(--space-6);
-}
-
-/* One thin rule and some room between groups, so each starts plainly. */
-.settings-group + .settings-group {
-  margin-top: var(--space-8);
-  padding-top: var(--space-8);
-  border-top: var(--size-hairline) solid var(--color-border);
+  padding: var(--space-7);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
 }
 
 .settings-heading {
@@ -194,7 +196,11 @@ button.keymap-keys:hover {
   font-weight: var(--font-weight-semibold);
 }
 
-/* Its heading is red, so its steps are never taken by accident. */
+/* A faint red card and a red heading, so its steps are never taken by accident. */
+.settings-group-danger {
+  background: var(--color-danger-tint);
+}
+
 .settings-group-danger .settings-heading {
   color: var(--color-danger-text);
 }
