@@ -911,7 +911,7 @@
     "reveal": "Show in Finder",
     "share": "Share…",
     "saveCopy": "Save a copy…",
-    "seeAll": "See all exports",
+    "seeAll": "See your playlist",
     "close": "Done",
     "failed": "Couldn't export the song. Try again."
   },
@@ -919,9 +919,9 @@
     "cancel": "Cancel"
   },
   "exports": {
-    "loading": "Looking for your exports…",
-    "error": "Couldn't read your exports.",
-    "empty": "Songs you export show up here.",
+    "loading": "Getting your playlist…",
+    "error": "Couldn't read your playlist.",
+    "empty": "Songs you export land in your playlist.",
     "kindsLabel": "Show",
     "kinds": {
       "all": "All",
@@ -974,7 +974,7 @@
       "songs": "Your songs",
       "explore": "Explore",
       "wishlist": "Wishlist",
-      "exports": "Exports"
+      "exports": "Playlist"
     },
     "explore": {
       "searchLabel": "Search the catalog",

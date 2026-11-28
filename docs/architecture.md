@@ -195,7 +195,7 @@ contract is `src/shared/songs/voice.ts`.
 ## Exports: kept in the song, listed from the song folders
 
 Exporting writes straight into the song's own folder, `<Song>/exports/`, with no save
-dialog. There's no separate record of exports: the library (the Songbook's Exports view)
+dialog. There's no separate record of exports: the library (the Songbook's Playlist view)
 scans the song folders, as the Songbook scans for songs, so moving, renaming or removing
 a song takes its exports with it. The contract is `src/shared/exportFormats.ts`; the
 main process side is `ipc/songs/export.ts` and `exportsLibrary.ts`.
