@@ -239,7 +239,7 @@ export function Explore(): React.JSX.Element {
           <p className="songbook-note songbook-error">{t('songbook.explore.error')}</p>
         )}
         {state.kind === 'ready' && state.items.length === 0 && (
-          <p className="songbook-note">{t('songbook.explore.noMatches')}</p>
+          <p className="songbook-note">{t('songbook.noMatches')}</p>
         )}
 
         {state.kind === 'ready' && state.items.length > 0 && (
