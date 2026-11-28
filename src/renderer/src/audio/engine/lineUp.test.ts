@@ -41,6 +41,17 @@ describe('takeLag', () => {
     expect(Math.abs(lag ?? 1)).toBeLessThan(0.02)
   })
 
+  it('looks only as far as it is told', async () => {
+    const late = source(
+      hits(
+        beats.map((t) => t + 0.25),
+        2
+      )
+    )
+    const lag = await takeLag(late, source(hits(beats)), { earliestSec: -0.12, latestSec: 0.12 })
+    expect(lag).not.toBeCloseTo(0.25, 1)
+  })
+
   it('makes no guess when the singing has nothing to do with the music', async () => {
     expect(await takeLag(source(new Float32Array(SONG_SEC * RATE)), source(hits(beats)))).toBeNull()
   })

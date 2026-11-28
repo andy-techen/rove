@@ -5,16 +5,31 @@ export const SAMPLE_RATE = 48000
 export const METER_FFT_SIZE = 2048
 
 // Latency
-// Bluetooth headphones can add a quarter of a second or more that macOS doesn't report;
-// anything past these is more likely a misheard take than a real delay.
-export const LEARNED_MIN_SEC = -0.1
-export const LEARNED_MAX_SEC = 0.5
+// What the round trip takes beyond what Chromium reports, by kind of setup. Chromium
+// passes on the output's delay but puts a mic at a few milliseconds (macOS says ~60 ms
+// for a MacBook's), so a typical mic delay stands in for it and these cover the rest.
+// Measured on a MacBook Pro with AirPods Pro 2: by loopback (the MacBook's mic hearing
+// the beat straight from the output), and for AirPods with their own mic by lining up a
+// take. Other headphones differ; lining up takes tunes each pair from here.
+export const ALLOWANCE_SEC = {
+  builtIn: 0.015,
+  wired: 0.015,
+  bluetooth: 0.08,
+  // Opening their mic switches Bluetooth headphones to a call link: quicker out, slow in.
+  bluetoothMic: 0.12
+} as const
+export const TYPICAL_INPUT_SEC = 0.06
+// How far a take is lined up on its own, and how far learning may move the delay from
+// that start: wide enough for how headphones differ, too narrow to match the beat before
+// or after (a beat at 240 BPM is 250 ms).
+export const AUTO_LINE_UP_SEC = 0.12
 
 // Lining a take up with the music
 // A take's first minute and a half is plenty: the delay stays the same all the way.
 export const ANALYSIS_SEC = 90
-// How far to look. Singers are rarely early by much; a late take can be late by a
-// Bluetooth headphone's quarter second. Wider would start matching the beat before.
+// How far to look when the singer asks to line up a take sung on any setup. Singers are
+// rarely early by much; a late take can be late by a Bluetooth headphone's quarter
+// second. Wider would start matching the beat before.
 export const EARLIEST_SEC = -0.1
 export const LATEST_SEC = 0.3
 // How clearly the voice's starts must follow the music's at the best lag, as a

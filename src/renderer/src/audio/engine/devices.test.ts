@@ -11,7 +11,8 @@ import {
   playsOutLoud,
   saveHearSelf,
   saveLearnedLatency,
-  setupKey
+  setupKey,
+  setupKind
 } from './devices'
 
 const device = (deviceId: string): MediaDeviceInfo => ({ deviceId }) as MediaDeviceInfo
@@ -149,5 +150,17 @@ describe('hear yourself', () => {
     saveHearSelf('rode|Headphones', false)
     expect(loadHearSelf('rode|Headphones')).toBe(false)
     expect(loadHearSelf('rode|AirPods')).toBeNull()
+  })
+})
+
+describe('setupKind', () => {
+  const device = (label: string) => ({ label }) as MediaDeviceInfo
+  it.each([
+    ['AirPods (Bluetooth)', 'AirPods (Bluetooth)', 'bluetoothMic'],
+    ['MacBook Pro Microphone (Built-in)', 'AirPods (Bluetooth)', 'bluetooth'],
+    ['MacBook Pro Microphone (Built-in)', 'MacBook Pro Speakers (Built-in)', 'builtIn'],
+    ['Scarlett 2i2 USB', 'Scarlett 2i2 USB', 'wired']
+  ])('files %s into %s as %s', (input, output, kind) => {
+    expect(setupKind(device(input), device(output))).toBe(kind)
   })
 })

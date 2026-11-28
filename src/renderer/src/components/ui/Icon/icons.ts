@@ -32,7 +32,6 @@ export const STROKE_ICONS = {
     'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16',
   reset: 'M4 4v5h5M5.1 15a7.5 7.5 0 1 0 1.6-7.8L4 9',
   // An arrow meeting a line: move the take onto the beat.
-  lineUp: 'M5 4v16M19 12H9M13 8l-4 4 4 4',
   // Two voices starting together at one line: a harmony synced to the lead.
   syncHarmony: 'M5 4v16M9 8h10M9 16h6',
   // Going round again, with the record dot inside: sing this take again.

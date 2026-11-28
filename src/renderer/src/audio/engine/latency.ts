@@ -1,4 +1,7 @@
-import { LEARNED_MIN_SEC, LEARNED_MAX_SEC } from './constants'
+import { ALLOWANCE_SEC, AUTO_LINE_UP_SEC, TYPICAL_INPUT_SEC } from './constants'
+
+export type SetupKind = keyof typeof ALLOWANCE_SEC
+
 /** Where a take belongs on the timeline once the round-trip delay is removed. */
 export function alignTake(
   fromSec: number,
@@ -13,12 +16,17 @@ export function alignTake(
 }
 
 /**
- * The round-trip delay as far as the system reports it: the music's way out to the
- * singer's ears plus the voice's way in from the mic. Takes are shifted earlier by this
- * so they line up with the music they were sung to.
+ * The round trip: the music's way out to the singer's ears plus the voice's way in from
+ * the mic. Takes are shifted earlier by this so they line up with the music they were
+ * sung to.
  */
-export function estimatedLatency(ctx: AudioContext, inputSec = 0): number {
-  return (ctx.outputLatency || 0) + (ctx.baseLatency || 0) + inputSec
+export function estimatedLatency(
+  ctx: Pick<AudioContext, 'outputLatency' | 'baseLatency'>,
+  reportedInputSec: number,
+  kind: SetupKind
+): number {
+  const input = Math.max(reportedInputSec, TYPICAL_INPUT_SEC)
+  return (ctx.outputLatency || 0) + (ctx.baseLatency || 0) + input + ALLOWANCE_SEC[kind]
 }
 
 /**
@@ -26,5 +34,5 @@ export function estimatedLatency(ctx: AudioContext, inputSec = 0): number {
  * a take up by `linedUpBySec`: the next take lands in time without asking.
  */
 export function learnLatency(previousSec: number, linedUpBySec: number): number {
-  return Math.min(LEARNED_MAX_SEC, Math.max(LEARNED_MIN_SEC, previousSec + linedUpBySec))
+  return Math.min(AUTO_LINE_UP_SEC, Math.max(-AUTO_LINE_UP_SEC, previousSec + linedUpBySec))
 }

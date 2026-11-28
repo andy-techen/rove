@@ -15,19 +15,25 @@ describe('alignTake', () => {
 })
 
 describe('estimatedLatency', () => {
-  it('counts the mic’s delay as well as the output’s', () => {
-    const ctx = { outputLatency: 0.01, baseLatency: 0.005 } as AudioContext
-    expect(estimatedLatency(ctx, 0.008)).toBeCloseTo(0.023)
+  // The round trip each setup really took (loopback, or a lined-up take for AirPods
+  // with their own mic), against Chromium's output delay and mic figure for it.
+  it.each([
+    ['MacBook speakers', 0.028, 'builtIn', 0.111],
+    ['AirPods with the MacBook’s mic', 0.171, 'bluetooth', 0.317],
+    ['AirPods with their own mic', 0.021, 'bluetoothMic', 0.204]
+  ] as const)('comes within 10 ms of the real round trip on %s', (_, out, kind, measured) => {
+    const ctx = { outputLatency: out, baseLatency: 0.0053 } as AudioContext
+    expect(Math.abs(estimatedLatency(ctx, 0.0027, kind) - measured)).toBeLessThan(0.01)
   })
 })
 
 describe('learnLatency', () => {
   it('adds a lined-up take’s lag to what was learned', () => {
-    expect(learnLatency(0.1, 0.03)).toBeCloseTo(0.13)
+    expect(learnLatency(0.05, 0.03)).toBeCloseTo(0.08)
   })
 
-  it('never learns an implausible delay', () => {
-    expect(learnLatency(0.4, 0.3)).toBe(0.5)
-    expect(learnLatency(0, -0.3)).toBe(-0.1)
+  it('stays near the starting delay, so a beat off can’t be learned', () => {
+    expect(learnLatency(0.1, 0.1)).toBe(0.12)
+    expect(learnLatency(0, -0.3)).toBe(-0.12)
   })
 })

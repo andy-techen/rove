@@ -95,10 +95,7 @@
     "balanced": "Set the music under your voice. Change it any time with the track's volume.",
     "keepTake": "Keep this take as it is",
     "lineUp": {
-      "apply": "Line up",
-      "late": "A little behind the music: line it up",
-      "early": "A little ahead of the music: line it up",
-      "done": "Lined up. Your next takes will land in time too.",
+      "done": "Lined up your take with the music. The next ones will land in time too.",
       "doneOne": "Lined up with the music.",
       "inTime": "Already in time with the music.",
       "unclear": "Couldn't hear the beat clearly, so it stays as it is."

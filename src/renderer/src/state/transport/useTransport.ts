@@ -3,7 +3,7 @@ import { t } from '@shared/copy'
 import { Recorder, createRecorder, getAudioContext, loadWorklets } from '../../audio/engine/engine'
 import { alignTake } from '../../audio/engine/latency'
 import { musicUnder, takeLag } from '../../audio/engine/lineUp'
-import { MIN_LINE_UP_SEC } from '../../audio/engine/constants'
+import { AUTO_LINE_UP_SEC, MIN_LINE_UP_SEC } from '../../audio/engine/constants'
 import { PhraseTiming, harmonyTiming } from '../../audio/engine/harmonySync'
 import { balancedHarmonyVolume, balancedMusicVolume } from '../../audio/mix/balance'
 import { Mixer } from '../../audio/mix/mixer'
@@ -80,14 +80,19 @@ export interface Metronome {
 }
 
 /**
- * A just-recorded take whose timing Rove can fix: one off the beat, by how far (seconds;
- * positive is late), or a harmony whose phrases land apart from the lead's.
+ * A just-recorded harmony Rove can sync with the lead: what's off against it, the
+ * phrases' timing, the volume, or both (never neither).
  */
-export type TakeOffer = { trackId: string; clipId: string } & (
-  | { kind: 'lineUp'; bySec: number }
-  /** What's off against the lead: the phrases' timing, the volume, or both (never neither). */
-  | { kind: 'syncHarmony'; phrases: PhraseTiming[] | null; volume: number | null }
-)
+export interface TakeOffer {
+  kind: 'syncHarmony'
+  trackId: string
+  clipId: string
+  phrases: PhraseTiming[] | null
+  volume: number | null
+}
+
+/** A fix to a take's timing: lining it up with the music (seconds; positive is late). */
+type TimingFix = TakeOffer | { kind: 'lineUp'; trackId: string; clipId: string; bySec: number }
 
 export interface Transport {
   mode: Mode
@@ -114,17 +119,14 @@ export interface Transport {
   stop(): Promise<void>
   /** Drops the take being recorded, unsaved, and starts it again from the same place. */
   restartTake(): Promise<void>
-  /** The last take sits off the music or the lead; null when it's in time or unclear. */
+  /** The last take is a harmony off the lead; null when it's in sync or unclear. */
   offer: TakeOffer | null
-  /**
-   * Moves that take into time (lining up also teaches the delay to later takes), or
-   * syncs the harmony's phrases with the lead.
-   */
+  /** Syncs that harmony's phrases and volume with the lead. */
   applyOffer(): void
   /** Leaves that take where it is; the offer goes. */
   dismissOffer(): void
   /** Lines up or syncs a take already on the timeline, straight away. */
-  fixTiming(kind: TakeOffer['kind'], trackId: string, clipId: string): Promise<void>
+  fixTiming(kind: TimingFix['kind'], trackId: string, clipId: string): Promise<void>
   retrySave(): Promise<void>
   discardPending(): void
 }
@@ -405,21 +407,27 @@ export function useTransport(
     return { phrases, volume }
   }
 
-  /** How late a take sits behind the music (negative when early); null when unclear. */
+  /**
+   * How late a take sits behind the music (negative when early); null when unclear.
+   * `nearSec` looks only that close to where it is, for a take just placed by the delay.
+   */
   const musicLag = async (
     trackId: string,
     clip: Pick<Clip, 'start' | 'offset' | 'duration'>,
-    audio: AudioBuffer
+    audio: AudioBuffer,
+    nearSec?: number
   ): Promise<number | null> => {
     const heard = takeAndMusic(trackId, clip, audio, ['backing', 'chords'])
     if (!heard) return null
     const { voice, music, sampleRate } = heard
-    return takeLag({ channels: [voice], sampleRate }, { channels: [music], sampleRate })
+    const range = nearSec === undefined ? undefined : { earliestSec: -nearSec, latestSec: nearSec }
+    return takeLag({ channels: [voice], sampleRate }, { channels: [music], sampleRate }, range)
   }
 
   /**
-   * Checks a new take against what it was sung to, and offers to fix its timing if it's
-   * off: a harmony against the lead, anything else against the music.
+   * Checks a new take against what it was sung to: a harmony off the lead gets an offer
+   * to sync; anything else a little off the music is lined up straight away, and the
+   * delay learned so later takes land in time.
    */
   const checkTiming = async (
     trackId: string,
@@ -435,9 +443,9 @@ export function useTransport(
       }
       return
     }
-    const lag = await musicLag(trackId, clip, audio)
+    const lag = await musicLag(trackId, clip, audio, AUTO_LINE_UP_SEC)
     if (lag !== null && Math.abs(lag) >= MIN_LINE_UP_SEC) {
-      setOffer({ kind: 'lineUp', trackId, clipId: clip.id, bySec: lag })
+      applyFix({ kind: 'lineUp', trackId, clipId: clip.id, bySec: lag }, true)
     }
   }
 
@@ -452,7 +460,7 @@ export function useTransport(
    * Fixes a take's timing. Lining up a just-recorded take also teaches the delay to later
    * takes; an older take may have been sung on another setup, so it doesn't.
    */
-  const applyFix = (fix: TakeOffer, justRecorded: boolean): void => {
+  const applyFix = (fix: TimingFix, justRecorded: boolean): void => {
     const now = latest.current
     if (!now || !findClip(now, fix.trackId, fix.clipId)) return
     if (fix.kind === 'lineUp') {
@@ -469,7 +477,7 @@ export function useTransport(
 
   /** Checks a take on the timeline and fixes it straight away (the right-click menu). */
   const fixTiming = async (
-    kind: TakeOffer['kind'],
+    kind: TimingFix['kind'],
     trackId: string,
     clipId: string
   ): Promise<void> => {

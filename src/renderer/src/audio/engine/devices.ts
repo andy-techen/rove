@@ -1,4 +1,5 @@
 import { t } from '@shared/copy'
+import type { SetupKind } from './latency'
 
 const SAVED_DEVICE_KEY = 'rove.inputDeviceId'
 // Chromium's id for "whatever the system's input is set to".
@@ -69,6 +70,17 @@ export function monitorsItself(
 // Chromium names Bluetooth devices with this suffix: "AirPods (Bluetooth)".
 const BLUETOOTH = /\(bluetooth/i
 
+/** The kind of setup, for the delay Chromium doesn't report, from the devices' names. */
+export function setupKind(
+  input: MediaDeviceInfo | undefined,
+  output: MediaDeviceInfo | undefined
+): SetupKind {
+  if (output && BLUETOOTH.test(output.label)) {
+    return input && BLUETOOTH.test(input.label) ? 'bluetoothMic' : 'bluetooth'
+  }
+  return output && BUILT_IN.test(output.label) ? 'builtIn' : 'wired'
+}
+
 export type HearSelfOff = 'ownMonitoring' | 'bluetooth'
 
 /**
@@ -104,7 +116,9 @@ export function saveDeviceId(deviceId: string, key = SAVED_DEVICE_KEY): void {
 
 export const SAVED_OUTPUT_KEY = 'rove.outputDeviceId'
 
-const LEARNED_LATENCY_KEY = 'rove.learnedLatency'
+// Delays learned before Rove started from a delay per kind of setup made up for a
+// different start, so learning begins again under a new key.
+const LEARNED_LATENCY_KEY = 'rove.learnedDelay'
 
 /**
  * Names a recording setup: this mic with this output. The unreported delay belongs to

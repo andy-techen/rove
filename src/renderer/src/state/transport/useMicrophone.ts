@@ -20,7 +20,8 @@ import {
   saveDeviceId,
   saveHearSelf,
   saveLearnedLatency,
-  setupKey
+  setupKey,
+  setupKind
 } from '../../audio/engine/devices'
 import { estimatedLatency, learnLatency } from '../../audio/engine/latency'
 import { useMicInput } from '../../audio/engine/useMicInput'
@@ -149,7 +150,15 @@ export function useMicrophone(): Microphone {
     deviceLabel: devices.find((d) => d.deviceId === deviceId)?.label || t('micCheck.microphone'),
     source,
     inputError,
-    latencySec: estimatedLatency(getAudioContext(), inputLatencySec) + learnedSec,
+    latencySec:
+      estimatedLatency(
+        getAudioContext(),
+        inputLatencySec,
+        setupKind(
+          devices.find((d) => d.deviceId === deviceId),
+          output
+        )
+      ) + learnedSec,
     outLoud,
     hearSelf: hearSelf && !outLoud,
     hearSelfOff,

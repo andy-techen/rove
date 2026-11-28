@@ -408,31 +408,20 @@ describe('Timeline', () => {
 
   const take = clip({ start: 10, duration: 30 })
 
-  it('offers to line up a late take on its clip, or leave it', async () => {
+  it('offers to sync a harmony take with the lead, or leave it', async () => {
     const onApplyOffer = vi.fn()
     const onDismissOffer = vi.fn()
-    renderTimeline({
-      tracks: [lane({ clips: [take] })],
-      offer: { kind: 'lineUp', trackId: 'v1', clipId: 'c1', bySec: 0.14 },
-      onApplyOffer,
-      onDismissOffer
-    })
-    await userEvent.click(screen.getByRole('button', { name: t('transport.lineUp.apply') }))
-    expect(onApplyOffer).toHaveBeenCalled()
-    await userEvent.click(screen.getByRole('button', { name: t('transport.keepTake') }))
-    expect(onDismissOffer).toHaveBeenCalled()
-  })
-
-  it('offers to sync a harmony take with the lead', async () => {
-    const onApplyOffer = vi.fn()
     const phrases = [{ from: 1, to: 3, bySec: 0.1 }]
     renderTimeline({
       tracks: [lane({ clips: [take] })],
       offer: { kind: 'syncHarmony', trackId: 'v1', clipId: 'c1', phrases, volume: null },
-      onApplyOffer
+      onApplyOffer,
+      onDismissOffer
     })
     await userEvent.click(screen.getByRole('button', { name: t('transport.harmonySync.apply') }))
     expect(onApplyOffer).toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: t('transport.keepTake') }))
+    expect(onDismissOffer).toHaveBeenCalled()
   })
 
   it.each([

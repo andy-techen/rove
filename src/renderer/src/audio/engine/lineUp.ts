@@ -55,7 +55,14 @@ const deviation = (x: Float32Array): number =>
  * early), found by matching where notes and words start against where the music's
  * hits do. Null when the match isn't clear enough to trust.
  */
-export async function takeLag(take: AudioSource, music: AudioSource): Promise<number | null> {
+export async function takeLag(
+  take: AudioSource,
+  music: AudioSource,
+  range: { earliestSec: number; latestSec: number } = {
+    earliestSec: EARLIEST_SEC,
+    latestSec: LATEST_SEC
+  }
+): Promise<number | null> {
   const voice = await onsetStrength(take, ANALYSIS_SEC)
   const band = await onsetStrength(music, ANALYSIS_SEC)
   const n = Math.min(voice.envelope.length, band.envelope.length)
@@ -70,8 +77,8 @@ export async function takeLag(take: AudioSource, music: AudioSource): Promise<nu
     for (let i = Math.max(0, lag); i < n + Math.min(0, lag); i++) sum += v[i] * m[i - lag]
     return sum / ((n - Math.abs(lag)) * scale)
   }
-  const first = Math.round(EARLIEST_SEC * voice.rate)
-  const last = Math.round(LATEST_SEC * voice.rate)
+  const first = Math.round(range.earliestSec * voice.rate)
+  const last = Math.round(range.latestSec * voice.rate)
   const scores: number[] = []
   for (let lag = first; lag <= last; lag++) scores.push(score(lag))
   const best = scores.indexOf(Math.max(...scores))
