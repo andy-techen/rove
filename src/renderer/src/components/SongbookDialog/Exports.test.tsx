@@ -48,16 +48,14 @@ describe('Songbook exports', () => {
     expect(row.getByRole('button', { name: t('exports.play', { name: 'Fly Away' }) })).toBeEnabled()
   })
 
-  it('marks which tiles are audio, and plays a video full screen', async () => {
-    const requestFullscreen = vi.fn(async () => {})
-    HTMLElement.prototype.requestFullscreen = requestFullscreen
+  it('marks which tiles are audio, and plays a video bigger', async () => {
     renderExports()
     const audio = await card('Fly Away')
     expect(audio.getByText(t('exports.kindAudio', { format: 'MP3' }))).toBeInTheDocument()
-    expect(audio.queryByRole('button', { name: t('exports.fullScreen') })).not.toBeInTheDocument()
+    expect(audio.queryByRole('button', { name: t('exports.enlarge') })).not.toBeInTheDocument()
     const video = await card('Moon River')
-    await userEvent.click(video.getByRole('button', { name: t('exports.fullScreen') }))
-    expect(requestFullscreen).toHaveBeenCalled()
+    await userEvent.click(video.getByRole('button', { name: t('exports.enlarge') }))
+    expect(screen.getByRole('dialog', { name: 'Moon River' })).toBeInTheDocument()
   })
 
   it('shows only videos or only audio when asked', async () => {

@@ -25,10 +25,31 @@
   font-size: var(--font-size-caption);
 }
 
-.export-player-full-screen {
+.export-player-enlarge {
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
+}
+
+/* On a picture the usual see-through hover fill would let the video show through the
+   button; it turns solid instead. */
+.export-player-enlarge.icon-button:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+
+.export-player-large {
+  --dialog-default-width: var(--layout-picture-editor);
+  --dialog-default-height: var(--layout-picture-editor-height);
+}
+
+/* Fills the dialog at its own shape, however the dialog is dragged. */
+.export-player-large-video {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  object-fit: contain;
 }
 
 /* Audio: a warm wash and a note instead of a picture, with its controls along the foot. */

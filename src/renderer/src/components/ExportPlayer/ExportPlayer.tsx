@@ -3,6 +3,7 @@ import { t } from '@shared/copy'
 import { ExportFormat, exportMediaUrl } from '@shared/exportFormats'
 import { formatDuration } from '../../state/ui/format'
 import { Icon } from '../ui/Icon'
+import { Dialog } from '../ui/Dialog'
 import { IconButton } from '../ui/IconButton'
 import { Slider } from '../ui/Slider'
 import './ExportPlayer.css'
@@ -13,6 +14,15 @@ interface Props {
   /** The export's name, for the controls' accessible names. */
   name: string
 }
+
+// Chromium's ⋯ menu (download, speed, picture in picture, full screen) has nothing a
+// singer needs here; with every item off, the menu goes too.
+const PLAIN_CONTROLS = {
+  controls: true,
+  controlsList: 'nodownload noplaybackrate nofullscreen noremoteplayback',
+  disablePictureInPicture: true,
+  disableRemotePlayback: true
+} as const
 
 /** One export plays at a time: starting one pauses any other on screen. */
 function pauseOthers(e: SyntheticEvent<HTMLMediaElement>): void {
@@ -36,6 +46,7 @@ export function ExportPlayer({ path, format, name }: Props): React.JSX.Element {
 
 function VideoTile({ src, name }: { src: string; name: string }): React.JSX.Element {
   const video = useRef<HTMLVideoElement>(null)
+  const [large, setLarge] = useState(false)
   return (
     <div className="export-player-tile">
       {/* Shows its first frame as the poster; the picture is the video's own. */}
@@ -43,20 +54,35 @@ function VideoTile({ src, name }: { src: string; name: string }): React.JSX.Elem
         ref={video}
         className="export-player-video"
         src={src}
-        controls
+        {...PLAIN_CONTROLS}
         preload="metadata"
         aria-label={name}
         onPlay={pauseOthers}
       />
       <span className="export-player-kind raised">{t('exports.kindVideo')}</span>
-      {/* The video's own full-screen control hides in a menu at this width. */}
+      {/* Room to watch it properly, in a dialog that resizes, rather than the whole screen. */}
       <IconButton
         icon="expand"
         iconSize="secondary"
-        className="export-player-full-screen raised"
-        label={t('exports.fullScreen')}
-        onClick={() => void video.current?.requestFullscreen()}
+        className="export-player-enlarge raised"
+        label={t('exports.enlarge')}
+        onClick={() => {
+          video.current?.pause()
+          setLarge(true)
+        }}
       />
+      {large && (
+        <Dialog
+          title={name}
+          closeLabel={t('exports.closeLarge')}
+          sizeKey="exportVideo"
+          className="export-player-large"
+          fill
+          onClose={() => setLarge(false)}
+        >
+          <video className="export-player-large-video" src={src} {...PLAIN_CONTROLS} autoPlay />
+        </Dialog>
+      )}
     </div>
   )
 }
