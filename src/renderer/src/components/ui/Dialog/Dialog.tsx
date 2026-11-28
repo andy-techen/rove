@@ -20,8 +20,6 @@ interface Props {
   /** A field to start in, for a dialog that's there to be typed into. */
   initialFocus?: RefObject<HTMLElement | null>
   className?: string
-  /** Lays the content out as a column, so a part of it (a list, a picture) can grow with the dialog. */
-  fill?: boolean
   /** Geometry worked out at run time, as CSS custom properties. */
   style?: CSSProperties
   /** The dialog element, for a caller that measures it. */
@@ -37,7 +35,6 @@ export function Dialog({
   children,
   initialFocus,
   className,
-  fill,
   style,
   dialogRef
 }: Props): React.JSX.Element {
@@ -61,7 +58,7 @@ export function Dialog({
         dialog.current = el
         if (dialogRef) dialogRef.current = el
       }}
-      className={cx('dialog', fill && 'dialog-fill', className)}
+      className={cx('dialog', className)}
       style={{ ...dialogSizeStyle(size, 'dialog'), ...style }}
       aria-label={title}
       tabIndex={-1}
@@ -76,4 +73,15 @@ export function Dialog({
       {children}
     </dialog>
   )
+}
+
+/** A dialog's buttons, kept at its bottom however tall it's dragged. */
+export function DialogActions({
+  children,
+  className
+}: {
+  children: ReactNode
+  className?: string
+}): React.JSX.Element {
+  return <footer className={cx('dialog-actions', className)}>{children}</footer>
 }

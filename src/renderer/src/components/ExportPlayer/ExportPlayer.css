@@ -40,6 +40,8 @@
 .export-player-large {
   --dialog-default-width: var(--layout-picture-editor);
   --dialog-default-height: var(--layout-picture-editor-height);
+  /* The video shrinks to fit, so the dialog can't go by its content's height. */
+  min-height: var(--layout-dialog-min-height);
 }
 
 /* Fills the dialog at its own shape, however the dialog is dragged. */

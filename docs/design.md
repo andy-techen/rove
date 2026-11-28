@@ -42,7 +42,10 @@ hears.
   `sizeKey` (where the size is remembered) and set its starting size in its stylesheet
   with `--dialog-default-width` and `--dialog-default-height`, never `width` or
   `height`, which would undo the drag. Lay its content out to grow with it (a list or
-  picture fills the space; nothing is pinned to the starting size).
+  picture fills the space; nothing is pinned to the starting size). Its buttons go in
+  `DialogActions`, so they stay at the bottom rather than floating above empty space.
+  A dialog can't be dragged shorter than its content, so nothing gets cut off; one
+  with a part that shrinks to fit (a list, a picture) sets its own `min-height`.
 - **Room to work.** When a task needs space to see and place things (arranging words on
   a picture), open a larger dialog for it rather than working in a small preview.
 - **Instructions hide behind help.** How-to text goes behind a `HelpTip` (a small "?"
@@ -127,7 +130,8 @@ Reach for these before writing new markup:
 | `Slider`        | Range inputs (lane volume and position, Advanced). `centre` for two-way ones.                                                                                                   |
 | `Knob`          | A turnable control. `centre` for ones that go both ways (speed, key).                                                                                                           |
 | `KnobControl`   | A knob with its name, help and value, as panels show it; lay out in a `KnobRow`. `setBy` marks one Rove turned (why, on hover).                                                 |
-| `Dialog`        | Every popup: title, close button, Esc to close, resizable from any edge or corner (`sizeKey` remembers the size); `fill` lays content out to grow.                              |
+| `Dialog`        | Every popup: title, close button, Esc to close, resizable from any edge or corner (`sizeKey` remembers the size); its content is a column that can grow.                        |
+| `DialogActions` | A dialog's buttons, kept at its bottom however tall it's dragged.                                                                                                               |
 | `ConfirmDialog` | Asking before a step that's hard to undo: a message, Cancel and a confirm button; `danger` makes it red.                                                                        |
 | `Panel`         | A titled panel under the timeline (Polish, Music), with header actions.                                                                                                         |
 | `Splitter`      | A draggable edge between areas (side panel width, the lyrics/chords split).                                                                                                     |

@@ -169,6 +169,8 @@
   /* The picture editor: room for a tall picture, its tools beside it. */
   --layout-picture-editor: 560px;
   --layout-picture-editor-height: 760px;
+  /* Its smallest: the picture still big enough to place words on, beside its tools. */
+  --layout-picture-editor-min-height: 420px;
   --layout-picture-font-button: 96px; /* fits "Handwritten" in any of the fonts */
   /* The app dialog: a section sidebar beside the two-column shortcuts table. */
   --layout-app-dialog: 820px;

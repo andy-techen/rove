@@ -3,6 +3,8 @@
 .picture-editor {
   --dialog-default-width: var(--layout-picture-editor);
   --dialog-default-height: var(--layout-picture-editor-height);
+  /* The picture shrinks to fit, so the dialog can't go by its content's height. */
+  min-height: var(--layout-picture-editor-min-height);
   overflow: hidden;
 }
 
@@ -352,10 +354,4 @@
 .picture-swatch-add:hover {
   background: var(--hover-fill, var(--color-highlight));
   color: var(--color-text);
-}
-
-.picture-editor-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: var(--space-7);
 }

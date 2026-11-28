@@ -63,10 +63,13 @@ describe('autoVolume', () => {
     expect(volume).toBeCloseTo(dbToGain(6 - HARMONY_UNDER_LEAD_DB), 1)
   })
 
-  it('leaves a voice whose volume the singer set', () => {
+  it('sets a voice whose volume the singer moved, since they asked', () => {
     const p = overMusic()
-    const moved = withTrackChanges(p, p.tracks[0].id, { volume: 0.3 })
-    expect(autoVolume(moved, p.tracks[0].id, audio, plain)).toBeNull()
+    const moved = withTrackChanges(p, p.tracks[0].id, { volume: 0.02 })
+    expect(autoVolume(moved, p.tracks[0].id, audio, plain)).toBeCloseTo(
+      dbToGain(VOICE_OVER_MUSIC_DB),
+      1
+    )
   })
 
   it('leaves the volume when nothing plays under the voice', () => {

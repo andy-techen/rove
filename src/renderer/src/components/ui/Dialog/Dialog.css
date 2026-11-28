@@ -26,7 +26,13 @@
   max-width: calc(100vw - var(--space-12));
   max-height: calc(100vh - var(--space-12));
   min-width: var(--layout-dialog-min-width);
-  min-height: var(--layout-dialog-min-height);
+  /* Never dragged shorter than its content, so its buttons can't be cut off; a tall dialog
+     in a small window scrolls instead. A dialog with a part that scrolls (a list, a
+     video) sets its own min-height, as its content has no fixed height. */
+  min-height: calc-size(
+    fit-content,
+    min(max(size, var(--layout-dialog-min-height)), 100vh - var(--space-12))
+  );
   overflow-y: auto;
   width: var(--dialog-width, var(--dialog-default-width, var(--layout-dialog)));
   height: var(--dialog-height, var(--dialog-default-height, fit-content));
@@ -39,9 +45,9 @@
   box-shadow: var(--shadow-raised-hover);
 }
 
-/* A dialog whose content fills it as it's resized lays out as a column, but only while
-   open: a closed <dialog> must stay display: none. */
-.dialog-fill[open] {
+/* A column, so a part of the content (a list, a picture) can grow with the dialog and its
+   buttons stay at the bottom. Only while open: a closed <dialog> must stay display: none. */
+.dialog[open] {
   display: flex;
   flex-direction: column;
 }
@@ -79,4 +85,16 @@
 .dialog-header h2 {
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-semibold);
+}
+
+/* margin-top: auto keeps the buttons at the bottom when the dialog is dragged taller than
+   its content; the padding is the least room above them. */
+.dialog-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-7);
 }

@@ -6,7 +6,7 @@ import { DEFAULT_LYRICS_STYLE, VideoOptions } from '../../audio/export/videoFram
 import { SongLyrics } from '../../state/lyrics/lyrics'
 import { ExportOptions, ExportState } from '../../state/song/useExport'
 import { Button } from '../ui/Button'
-import { Dialog } from '../ui/Dialog'
+import { Dialog, DialogActions } from '../ui/Dialog'
 import { HelpTip } from '../ui/HelpTip'
 import { IconButton } from '../ui/IconButton'
 import { VideoPicture } from './VideoPicture'
@@ -152,7 +152,7 @@ export function ExportDialog({
         }
       />
 
-      <footer className="export-actions">
+      <DialogActions>
         {state.status === 'done' ? (
           <>
             <Button variant="quiet" className="export-see-all" onClick={onShowExports}>
@@ -177,7 +177,7 @@ export function ExportDialog({
             </Button>
           </>
         )}
-      </footer>
+      </DialogActions>
     </Dialog>
   )
 }

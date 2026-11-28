@@ -1,6 +1,6 @@
 import { t } from '@shared/copy'
 import { Button } from '../Button'
-import { Dialog } from '../Dialog'
+import { Dialog, DialogActions } from '../Dialog'
 import './ConfirmDialog.css'
 
 interface Props {
@@ -35,14 +35,14 @@ export function ConfirmDialog({
       className="confirm-dialog"
     >
       <p className="confirm-dialog-message">{message}</p>
-      <div className="confirm-dialog-actions">
+      <DialogActions>
         <Button variant="quiet" onClick={onCancel}>
           {t('confirm.cancel')}
         </Button>
         <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm}>
           {confirmLabel}
         </Button>
-      </div>
+      </DialogActions>
     </Dialog>
   )
 }

@@ -21,7 +21,7 @@ import {
   undoHistory
 } from '../../state/song/history'
 import { Button } from '../ui/Button'
-import { Dialog } from '../ui/Dialog'
+import { Dialog, DialogActions } from '../ui/Dialog'
 import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { Tooltip } from '../ui/Tooltip'
@@ -157,7 +157,6 @@ export function PictureEditor({
       closeLabel={t('export.video.closeEditor')}
       sizeKey="pictureEditor"
       className="picture-editor"
-      fill
       onClose={onClose}
     >
       <div
@@ -297,9 +296,9 @@ export function PictureEditor({
         </fieldset>
       </div>
 
-      <footer className="picture-editor-actions">
+      <DialogActions>
         <Button onClick={onClose}>{t('export.video.done')}</Button>
-      </footer>
+      </DialogActions>
     </Dialog>
   )
 }

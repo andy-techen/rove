@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { t } from '@shared/copy'
 import { Button } from '../ui/Button'
-import { Dialog } from '../ui/Dialog'
+import { Dialog, DialogActions } from '../ui/Dialog'
 import { SearchField } from '../ui/SearchField'
 import { Segmented } from '../ui/Segmented'
 import { cx } from '../ui/cx'
@@ -64,7 +64,6 @@ export function SongbookDialog({
       closeLabel={t('songbook.close')}
       onClose={onClose}
       className="songbook"
-      fill
       sizeKey="songbook"
     >
       <Segmented
@@ -96,22 +95,22 @@ export function SongbookDialog({
           {view === 'exports' && <Exports query={query} />}
         </div>
         {view === 'songs' && (
-          <div className="songbook-footer">
+          <DialogActions>
             <Button variant="quiet" onClick={onImport}>
               {t('songFile.import')}
             </Button>
             <Button icon="plus" onClick={onNew}>
               {t('songbook.newSong')}
             </Button>
-          </div>
+          </DialogActions>
         )}
         {view === 'wishlist' && (
-          <div className="songbook-footer">
+          <DialogActions>
             {addError && <p className="songbook-note songbook-error">{addError}</p>}
             <Button icon="plus" onClick={() => setAddingWish(true)}>
               {t('songbook.addToWishlistButton')}
             </Button>
-          </div>
+          </DialogActions>
         )}
       </div>
       {addingWish && (

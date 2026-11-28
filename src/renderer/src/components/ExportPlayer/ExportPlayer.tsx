@@ -77,7 +77,6 @@ function VideoTile({ src, name }: { src: string; name: string }): React.JSX.Elem
           closeLabel={t('exports.closeLarge')}
           sizeKey="exportVideo"
           className="export-player-large"
-          fill
           onClose={() => setLarge(false)}
         >
           <video className="export-player-large-video" src={src} {...PLAIN_CONTROLS} autoPlay />

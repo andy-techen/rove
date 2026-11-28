@@ -11,6 +11,12 @@
   border: none;
 }
 
+/* Margins don't merge in the dialog's column, so the first choice leaves the header's
+   margin as part of its own. */
+.export-choice:first-of-type {
+  margin-top: var(--space-4);
+}
+
 .export-choice legend {
   display: flex;
   align-items: center;
@@ -200,14 +206,6 @@
     opacity: var(--opacity-dimmed);
     animation: none;
   }
-}
-
-.export-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-4);
-  margin-top: var(--space-7);
 }
 
 /* Going to the library is a step away from this export, so it sits apart. */

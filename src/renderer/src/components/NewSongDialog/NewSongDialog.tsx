@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { SONG_NAME_MAX_LENGTH, SONG_NOTE_MAX_LENGTH } from '@shared/constants'
 import { t } from '@shared/copy'
 import { Button } from '../ui/Button'
-import { Dialog } from '../ui/Dialog'
+import { Dialog, DialogActions } from '../ui/Dialog'
 import './NewSongDialog.css'
 
 interface Props {
@@ -75,14 +75,14 @@ export function NewSongDialog({
           maxLength={SONG_NOTE_MAX_LENGTH}
           onChange={(e) => setNote(e.target.value)}
         />
-        <div className="new-song-actions">
+        <DialogActions className="new-song-actions">
           <Button variant="quiet" onClick={onClose}>
             {t('newSong.cancel')}
           </Button>
           <Button type="submit" disabled={!trimmedName}>
             {submitLabel ?? (editing ? t('newSong.save') : t('newSong.create'))}
           </Button>
-        </div>
+        </DialogActions>
       </form>
     </Dialog>
   )

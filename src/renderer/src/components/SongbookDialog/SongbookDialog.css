@@ -147,13 +147,6 @@
   white-space: nowrap;
 }
 
-.songbook-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-4);
-  margin-top: var(--space-7);
-}
-
 .songbook-search {
   display: flex;
   width: 100%;

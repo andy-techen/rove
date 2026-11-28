@@ -58,7 +58,6 @@ export function AppDialog({ section, onSection, onClose, onMicCheck }: Props): R
       closeLabel={t('appDialog.close')}
       onClose={onClose}
       className="app-dialog"
-      fill
       sizeKey="appDialog"
     >
       <div className="app-dialog-body">
