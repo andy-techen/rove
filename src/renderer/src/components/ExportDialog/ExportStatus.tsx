@@ -9,9 +9,7 @@ const nameOf = (path: string): string => path.split(/[\\/]/).pop() ?? path
 const folderOf = (path: string): string => nameOf(path.split(/[\\/]/).slice(0, -1).join('/'))
 
 function timeLeftText(left: TimeLeft): string {
-  return left.kind === 'soon'
-    ? t('export.timeLeft.soon')
-    : t(`export.timeLeft.${left.kind}`, { count: left.count })
+  return t(`export.timeLeft.${left.kind}`, { count: left.count })
 }
 
 /**

@@ -907,7 +907,6 @@
       "saving": "Saving…"
     },
     "timeLeft": {
-      "soon": "Almost done",
       "sec": "About {count} sec left",
       "min": "About {count} min left"
     },
@@ -917,7 +916,7 @@
     "failedSnack": "Couldn't export {name}. Try again.",
     "reveal": "Show in Finder",
     "share": "Share…",
-    "seeAll": "See your playlist",
+    "seeAll": "Open playlist",
     "close": "Done",
     "failed": "Couldn't export the song. Try again."
   },

@@ -22,7 +22,5 @@ export const MIN_EXPORT_TAIL_SEC = 0.5
 // and time before saying how long is left.
 export const TIME_LEFT_MIN_PROGRESS = 0.05
 export const TIME_LEFT_MIN_ELAPSED_SEC = 1
-// Under this, "almost done" beats a countdown that keeps changing.
-export const ALMOST_DONE_SEC = 10
 // Seconds left are counted in steps this big, so the number doesn't flicker.
 export const TIME_LEFT_STEP_SEC = 5

@@ -78,8 +78,11 @@ select {
   height: var(--size-scrollbar);
 }
 
+/* The resize corner of a dialog too: once scroll bars are styled, Chromium draws it as a
+   plain box, which reads as a stray focus ring. The corner still drags. */
 ::-webkit-scrollbar-track,
-::-webkit-scrollbar-corner {
+::-webkit-scrollbar-corner,
+::-webkit-resizer {
   background: transparent;
 }
 
