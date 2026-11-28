@@ -25,7 +25,7 @@ const mic = (overrides: Partial<Microphone>): Microphone => ({
   latencySec: 0.02,
   outLoud: false,
   hearSelf: true,
-  ownMonitoring: false,
+  hearSelfOff: null,
   setHearSelf: vi.fn(),
   paused: false,
   chooseDevice: vi.fn(),
@@ -117,11 +117,14 @@ describe('MicCheck', () => {
     expect(m.setHearSelf).toHaveBeenCalledWith(false)
   })
 
-  it('explains why Rove stays quiet when the mic plays the singer back itself', () => {
-    const m = mic({ hearSelf: false, ownMonitoring: true })
+  it.each([
+    ['the mic plays the singer back itself', 'ownMonitoring', 'micCheck.hearSelfOwnHint'],
+    ['the headphones are Bluetooth', 'bluetooth', 'micCheck.hearSelfBluetoothHint']
+  ] as const)('explains why it starts off when %s', (_, hearSelfOff, hint) => {
+    const m = mic({ hearSelf: false, hearSelfOff })
     render(<MicCheck mic={m} onboarding={false} onDone={vi.fn()} />)
     expect(screen.getByRole('switch', { name: t('micCheck.hearSelf') })).not.toBeChecked()
-    expect(screen.getByRole('button', { name: t('micCheck.hearSelfOwnHint') })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t(hint) })).toBeInTheDocument()
   })
 
   it('hides the choice while sound plays through speakers', () => {

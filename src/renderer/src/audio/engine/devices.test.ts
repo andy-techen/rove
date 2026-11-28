@@ -5,6 +5,7 @@ import {
   isSystemInput,
   loadHearSelf,
   loadLearnedLatency,
+  hearSelfStartsOff,
   monitorsItself,
   pickDevice,
   playsOutLoud,
@@ -122,6 +123,24 @@ describe('monitorsItself', () => {
   it("doesn't count the Mac's own mic and headphone jack", () => {
     const output = dev('audiooutput', 'default', 'mac', 'Default - External Headphones (Built-in)')
     expect(monitorsItself(inputs, 'mbp', output)).toBe(false)
+  })
+})
+
+describe('hearSelfStartsOff', () => {
+  const dev = (kind: MediaDeviceKind, deviceId: string, groupId: string, label: string) =>
+    ({ kind, deviceId, groupId, label }) as MediaDeviceInfo
+  const inputs = [
+    dev('audioinput', 'rode', 'usb', 'RODE NT-USB (19f7:0003)'),
+    dev('audioinput', 'mbp', 'mac', 'MacBook Pro Microphone (Built-in)')
+  ]
+
+  it.each([
+    ['wired headphones', 'mbp', 'External Headphones (Built-in)', null],
+    ['Bluetooth headphones', 'mbp', 'Default - AirPods (Bluetooth)', 'bluetooth'],
+    ['headphones in the mic', 'rode', 'RODE NT-USB (19f7:0003)', 'ownMonitoring']
+  ])('with %s', (_, mic, outputLabel, reason) => {
+    const output = dev('audiooutput', 'out', 'other', outputLabel)
+    expect(hearSelfStartsOff(inputs, mic, output)).toBe(reason)
   })
 })
 

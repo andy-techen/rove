@@ -66,6 +66,26 @@ export function monitorsItself(
   )
 }
 
+// Chromium names Bluetooth devices with this suffix: "AirPods (Bluetooth)".
+const BLUETOOTH = /\(bluetooth/i
+
+export type HearSelfOff = 'ownMonitoring' | 'bluetooth'
+
+/**
+ * Why Rove playing the singer's voice back should start off on this setup, if it
+ * should. Over Bluetooth it arrives a good tenth of a second late and sounds like an
+ * echo; nothing can make it sooner.
+ */
+export function hearSelfStartsOff(
+  inputs: MediaDeviceInfo[],
+  deviceId: string | null,
+  output: MediaDeviceInfo | undefined
+): HearSelfOff | null {
+  if (monitorsItself(inputs, deviceId, output)) return 'ownMonitoring'
+  if (output && BLUETOOTH.test(output.label)) return 'bluetooth'
+  return null
+}
+
 export function loadSavedDeviceId(key = SAVED_DEVICE_KEY): string | null {
   try {
     return localStorage.getItem(key)

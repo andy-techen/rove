@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { t } from '@shared/copy'
 import { Microphone } from '../../state/transport/useMicrophone'
 import { AutoLevelStatus, useAutoLevel } from '../../state/transport/useAutoLevel'
-import { isSystemInput } from '../../audio/engine/devices'
+import { HearSelfOff, isSystemInput } from '../../audio/engine/devices'
 import { DevicePicker } from '../DevicePicker'
 import { InputMeter } from '../InputMeter'
 import { Button } from '../ui/Button'
@@ -16,6 +16,12 @@ const LEVEL_MESSAGE: Partial<Record<AutoLevelStatus, string>> = {
   set: t('micCheck.level.done'),
   alreadyRight: t('micCheck.level.alreadyRight'),
   notHeard: t('micCheck.level.notHeard')
+}
+
+const HEAR_SELF_HINT: Record<HearSelfOff | 'on', string> = {
+  on: t('micCheck.hearSelfHint'),
+  ownMonitoring: t('micCheck.hearSelfOwnHint'),
+  bluetooth: t('micCheck.hearSelfBluetoothHint')
 }
 
 interface Props {
@@ -98,11 +104,7 @@ export function MicCheck({ mic, onboarding, onDone }: Props): React.JSX.Element 
                   onChange={mic.setHearSelf}
                   label={t('micCheck.hearSelf')}
                 />
-                <HelpTip
-                  text={
-                    mic.ownMonitoring ? t('micCheck.hearSelfOwnHint') : t('micCheck.hearSelfHint')
-                  }
-                />
+                <HelpTip text={HEAR_SELF_HINT[mic.hearSelfOff ?? 'on']} />
               </div>
             )}
             <div className="row mic-check-actions">

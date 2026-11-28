@@ -28,6 +28,7 @@
     "outputNumbered": "Speakers or headphones {number}",
     "hearSelf": "Hear yourself while recording",
     "hearSelfHint": "Rove plays your voice in your headphones as you sing, with your sound on it.",
+    "hearSelfBluetoothHint": "Over Bluetooth your voice comes back late, like an echo, so this starts off.",
     "hearSelfOwnHint": "Your headphones are plugged into your mic, which already plays your voice to you. Rove stays quiet so you don't hear an echo.",
     "level": {
       "set": "Set my level",

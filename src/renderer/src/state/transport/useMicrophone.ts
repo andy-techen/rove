@@ -8,12 +8,13 @@ import {
   setOutputDevice
 } from '../../audio/engine/engine'
 import {
+  HearSelfOff,
   SAVED_OUTPUT_KEY,
   currentOutput,
+  hearSelfStartsOff,
   loadHearSelf,
   loadLearnedLatency,
   loadSavedDeviceId,
-  monitorsItself,
   pickDevice,
   playsOutLoud,
   saveDeviceId,
@@ -48,8 +49,11 @@ export interface Microphone {
    * default when the mic plays the singer back itself; otherwise the singer's choice.
    */
   hearSelf: boolean
-  /** The headphones are plugged into the mic itself, which plays the singer back. */
-  ownMonitoring: boolean
+  /**
+   * Why hearing yourself starts off on this setup: headphones plugged into the mic,
+   * which plays the singer back itself, or Bluetooth, which plays it back late.
+   */
+  hearSelfOff: HearSelfOff | null
   setHearSelf(on: boolean): void
   /** True when the singer has paused listening; the mic stream is released until resumed. */
   paused: boolean
@@ -86,14 +90,14 @@ export function useMicrophone(): Microphone {
   // Each mic and output pair keeps its own.
   const stored = setup ? loadLearnedLatency(setup) : 0
   const learnedSec = learned.setup === setup ? learned.sec : stored
-  const ownMonitoring = monitorsItself(devices, deviceId, output)
+  const hearSelfOff = hearSelfStartsOff(devices, deviceId, output)
   const [hearSelfChoice, setHearSelfChoice] = useState<{ setup: string | null; on: boolean }>({
     setup: null,
     on: true
   })
   const storedHearSelf = setup ? loadHearSelf(setup) : null
   const hearSelf =
-    hearSelfChoice.setup === setup ? hearSelfChoice.on : (storedHearSelf ?? !ownMonitoring)
+    hearSelfChoice.setup === setup ? hearSelfChoice.on : (storedHearSelf ?? hearSelfOff === null)
 
   const refreshDevices = useCallback(async (preferredId: string | null) => {
     const { inputs, outputs } = await listDevices()
@@ -148,7 +152,7 @@ export function useMicrophone(): Microphone {
     latencySec: estimatedLatency(getAudioContext(), inputLatencySec) + learnedSec,
     outLoud,
     hearSelf: hearSelf && !outLoud,
-    ownMonitoring,
+    hearSelfOff,
     setHearSelf: (on) => {
       if (setup) saveHearSelf(setup, on)
       setHearSelfChoice({ setup, on })
