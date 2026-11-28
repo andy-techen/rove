@@ -3,9 +3,10 @@ import { KeymapOverrides, effectiveKeymap, parseOverrides } from '@shared/prefer
 import { KEYMAP_CHANNELS, parseContextMenu, MENU_CHANNELS } from '@shared/preferences/menu'
 import { installMenu, showContextMenu } from '../../menu'
 import { jsonStore } from '../files/jsonStore'
+import { USER_DATA_FILES } from '../files/userData'
 
 // With no file, or one we can't read, the defaults stand.
-const store = jsonStore<KeymapOverrides>('keymap.json', parseOverrides, {})
+const store = jsonStore<KeymapOverrides>(USER_DATA_FILES.keymap.name, parseOverrides, {})
 
 let overrides: KeymapOverrides = {}
 

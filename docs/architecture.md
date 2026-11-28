@@ -284,6 +284,15 @@ before anything is tuned for playback or export.
 | `userData/appearance.json`         | Match System, Light or Dark                             |
 | `userData/license.json`            | The license key that unlocks premium on this Mac        |
 | `userData/window.json`             | The window's size and place, and whether it's maximized |
+| `userData/settings.json`           | Where songs and exports are saved                       |
+| `userData/wishlist.json`           | Songs the singer wants to try later                     |
+| `userData/voice.json`              | A summary of each take, so none is analysed twice       |
+
+Settings ▸ Saved data clears these by the kind `USER_DATA_FILES`
+(`main/ipc/files/userData.ts`) gives each: Clear cache removes what Rove rebuilds
+(`voice.json`, Chromium's caches); Clear all data also removes the singer's choices and
+the window's storage (onboarding, the sound check, layout) and restarts Rove. The
+license and folder settings stay, and song folders are never touched.
 
 ## Building and shipping
 

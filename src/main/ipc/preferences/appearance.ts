@@ -9,6 +9,7 @@ import {
 import { refreshMenu } from '../../menu'
 import { jsonStore } from '../files/jsonStore'
 import { TEXT_SIZE_ZOOM } from './constants'
+import { USER_DATA_FILES } from '../files/userData'
 
 interface Appearance {
   theme: Theme
@@ -16,7 +17,7 @@ interface Appearance {
 }
 
 const store = jsonStore<Appearance>(
-  'appearance.json',
+  USER_DATA_FILES.appearance.name,
   (raw) => {
     const r = raw as Partial<Record<keyof Appearance, unknown>> | null
     return { theme: parseTheme(r?.theme), textSize: parseTextSize(r?.textSize) }

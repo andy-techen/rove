@@ -465,7 +465,18 @@
     "soundCheck": "Sound check",
     "exportsFolder": "Exports folder",
     "exportsFolderHint": "Where exports are saved first",
-    "chooseExportsTitle": "Choose where to save exports"
+    "chooseExportsTitle": "Choose where to save exports",
+    "data": "Saved data",
+    "dataHint": "Your songs and recordings are never touched.",
+    "clearCacheHint": "Frees space. Rove rebuilds it as you go",
+    "clearAllTerm": "Clear all data",
+    "clearAllHint": "Forgets your settings and starts Rove over",
+    "clearCache": "Clear cache",
+    "cacheCleared": "Cleared.",
+    "clearAll": "Clear all data…",
+    "clearAllTitle": "Clear all data?",
+    "clearAllWarning": "Rove will forget your shortcuts, look, wishlist, sound check and layout, then restart like new. Your songs, recordings, folders and Premium stay.",
+    "clearAllConfirm": "Clear and restart"
   },
   "newSong": {
     "title": "New song",

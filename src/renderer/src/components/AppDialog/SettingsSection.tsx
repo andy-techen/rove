@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { t } from '@shared/copy'
 import { TEXT_SIZES, THEMES } from '@shared/preferences/appearance'
 import { useTextSize, useTheme } from '../../state/ui/colorScheme'
+import { showSnack } from '../../state/ui/snackbar'
 import { Button } from '../ui/Button'
+import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { HelpTip } from '../ui/HelpTip'
 import { Segmented } from '../ui/Segmented'
 
@@ -47,6 +49,51 @@ function FolderSetting({ label, hint, changeLabel, load, choose }: FolderProps):
           {t('settings.changeFolder')}
         </Button>
       </div>
+    </>
+  )
+}
+
+/** Clearing what Rove keeps outside the songs folder; all data asks first. */
+function ClearData(): React.JSX.Element {
+  const [confirming, setConfirming] = useState(false)
+
+  const clearCache = async (): Promise<void> => {
+    await window.api.clearCache()
+    showSnack(t('settings.cacheCleared'))
+  }
+
+  return (
+    <>
+      <span className="settings-label">
+        {t('settings.data')}
+        <HelpTip
+          lines={[t('settings.dataHint')]}
+          items={[
+            { term: t('settings.clearCache'), text: t('settings.clearCacheHint') },
+            { term: t('settings.clearAllTerm'), text: t('settings.clearAllHint') }
+          ]}
+        />
+      </span>
+      <div className="settings-actions">
+        <Button size="sm" variant="quiet" onClick={() => void clearCache()}>
+          {t('settings.clearCache')}
+        </Button>
+        <Button size="sm" variant="quiet" onClick={() => setConfirming(true)}>
+          {t('settings.clearAll')}
+        </Button>
+      </div>
+      {confirming && (
+        <ConfirmDialog
+          title={t('settings.clearAllTitle')}
+          message={t('settings.clearAllWarning')}
+          confirmLabel={t('settings.clearAllConfirm')}
+          danger
+          sizeKey="clearAllData"
+          // Rove restarts once it's done, so there's nothing to close afterwards.
+          onConfirm={() => void window.api.clearAllData()}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </>
   )
 }
@@ -104,6 +151,8 @@ export function SettingsSection({ onMicCheck }: Props): React.JSX.Element {
         value={textSize}
         onChange={setTextSize}
       />
+
+      <ClearData />
     </div>
   )
 }

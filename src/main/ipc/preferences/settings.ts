@@ -5,8 +5,9 @@ import { SETTINGS_CHANNELS, Settings, parseSettings } from '@shared/preferences/
 import { showOpen } from '../files/dialogs'
 import { jsonStore } from '../files/jsonStore'
 import { DEFAULTS } from './constants'
+import { USER_DATA_FILES } from '../files/userData'
 // With no file, or one we can't read, the defaults stand.
-const store = jsonStore('settings.json', parseSettings, DEFAULTS)
+const store = jsonStore(USER_DATA_FILES.settings.name, parseSettings, DEFAULTS)
 
 let settings = DEFAULTS
 

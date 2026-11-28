@@ -12,13 +12,18 @@ import {
 import { fakeLicenseService } from './licenseService'
 import { jsonStore } from '../files/jsonStore'
 import { MAX_KEY_LENGTH } from './constants'
+import { USER_DATA_FILES } from '../files/userData'
 
 // Lemon Squeezy's page where buyers find their orders and keys again.
 const ORDERS_URL = 'https://app.lemonsqueezy.com/my-orders'
 
 const service = fakeLicenseService()
 // With no license saved, or one we can't read, this Mac is on free.
-const store = jsonStore<StoredLicense | null>('license.json', parseStoredLicense, null)
+const store = jsonStore<StoredLicense | null>(
+  USER_DATA_FILES.license.name,
+  parseStoredLicense,
+  null
+)
 
 let stored: StoredLicense | null = null
 

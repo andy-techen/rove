@@ -17,6 +17,7 @@ import {
   parseLicenseStatus
 } from '@shared/license/license'
 import { SETTINGS_CHANNELS } from '@shared/preferences/settings'
+import { APP_DATA_CHANNELS } from '@shared/preferences/appData'
 import { WISHLIST_CHANNELS } from '@shared/preferences/wishlist'
 import { VOICE_CHANNELS } from '@shared/songs/voice'
 import { TASTE_CHANNELS } from '@shared/preferences/polishTaste'
@@ -151,6 +152,8 @@ const api: RoveApi = {
   chooseSongsFolder: () => ipcRenderer.invoke(SETTINGS_CHANNELS.chooseSongsFolder),
   getExportsFolder: () => ipcRenderer.invoke(SETTINGS_CHANNELS.exportsFolder),
   chooseExportsFolder: () => ipcRenderer.invoke(SETTINGS_CHANNELS.chooseExportsFolder),
+  clearCache: () => ipcRenderer.invoke(APP_DATA_CHANNELS.clearCache),
+  clearAllData: () => ipcRenderer.invoke(APP_DATA_CHANNELS.clearAll),
   setTheme: (next) => ipcRenderer.invoke(APPEARANCE_CHANNELS.set, next),
   onTheme,
   setTextSize: (next) => ipcRenderer.invoke(APPEARANCE_CHANNELS.setTextSize, next),

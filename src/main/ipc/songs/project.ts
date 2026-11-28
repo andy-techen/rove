@@ -18,6 +18,7 @@ import { songsFolder } from '../preferences/settings'
 import { SONG_FILE_EXTENSION, packSong, unpackSong } from './songArchive'
 import { MANIFEST, listSongbook, readManifest, songbookSong } from './songbook'
 import { writeAtomically } from '../files/writeAtomically'
+import { USER_DATA_FILES, userDataFile } from '../files/userData'
 import { refreshDockMenu } from '../../menu'
 import { BACKING_EXTENSIONS } from './constants'
 
@@ -25,7 +26,7 @@ import { BACKING_EXTENSIONS } from './constants'
 // ones the user picked, ones Rove created, or ones it remembered from last time.
 const openProjects = new Set<string>()
 
-const stateFile = (): string => path.join(app.getPath('userData'), 'state.json')
+const stateFile = (): string => userDataFile(USER_DATA_FILES.openSongs.name)
 const songsRoot = songsFolder
 
 interface SavedTabs {

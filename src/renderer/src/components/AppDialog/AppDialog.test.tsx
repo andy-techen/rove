@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { t } from '@shared/copy'
 import { fireMenu } from '../../test/fakeApi'
+import { Snackbar } from '../ui/Snackbar'
 import { AppDialog, Section, useAppDialog } from '.'
 
 /** The dialog as App wires it: closed until a command opens it. */
@@ -107,6 +108,31 @@ describe('AppDialog settings', () => {
     const user = openAt('settings', onMicCheck)
     await user.click(screen.getByRole('button', { name: t('settings.soundCheck') }))
     expect(onMicCheck).toHaveBeenCalled()
+  })
+
+  it('clears the cache at once and says so', async () => {
+    const user = openAt('settings')
+    render(<Snackbar />)
+    await user.click(screen.getByRole('button', { name: t('settings.clearCache') }))
+    expect(window.api.clearCache).toHaveBeenCalled()
+    expect(await screen.findByText(t('settings.cacheCleared'))).toBeInTheDocument()
+  })
+
+  it('clears all data only after the warning is confirmed', async () => {
+    const user = openAt('settings')
+    await user.click(screen.getByRole('button', { name: t('settings.clearAll') }))
+    expect(screen.getByText(t('settings.clearAllWarning'))).toBeInTheDocument()
+    expect(window.api.clearAllData).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: t('settings.clearAllConfirm') }))
+    expect(window.api.clearAllData).toHaveBeenCalled()
+  })
+
+  it('keeps everything when clearing all data is cancelled', async () => {
+    const user = openAt('settings')
+    await user.click(screen.getByRole('button', { name: t('settings.clearAll') }))
+    await user.click(screen.getByText(t('confirm.cancel')))
+    expect(screen.queryByText(t('settings.clearAllWarning'))).not.toBeInTheDocument()
+    expect(window.api.clearAllData).not.toHaveBeenCalled()
   })
 })
 

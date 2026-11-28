@@ -95,6 +95,8 @@ export function createFakeApi(): FakeApi {
     chooseSongsFolder: vi.fn(async (): Promise<string | null> => null),
     getExportsFolder: vi.fn(async () => '/Users/singer/Music'),
     chooseExportsFolder: vi.fn(async (): Promise<string | null> => null),
+    clearCache: vi.fn(async () => {}),
+    clearAllData: vi.fn(async () => {}),
     onTheme: vi.fn((listener: (theme: Theme) => void) => {
       listener('system')
       return () => {}

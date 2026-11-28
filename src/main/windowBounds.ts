@@ -1,6 +1,7 @@
 import type { BrowserWindow, Rectangle } from 'electron'
 import { MIN_VISIBLE_WINDOW, WINDOW } from './constants'
 import { jsonStore } from './ipc/files/jsonStore'
+import { USER_DATA_FILES } from './ipc/files/userData'
 
 export interface WindowBounds {
   x?: number
@@ -37,7 +38,7 @@ export function restoreBounds(saved: unknown, workAreas: Rectangle[]): WindowBou
   return visible ? { ...rect, maximized } : { ...size, maximized }
 }
 
-const store = jsonStore<unknown>('window.json', (raw) => raw, undefined)
+const store = jsonStore<unknown>(USER_DATA_FILES.window.name, (raw) => raw, undefined)
 
 export const loadWindowBounds = (workAreas: Rectangle[]): Promise<WindowBounds> =>
   store.load().then((saved) => restoreBounds(saved, workAreas))

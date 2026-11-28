@@ -9,9 +9,10 @@ import {
   parseWishlist
 } from '@shared/preferences/wishlist'
 import { jsonStore } from '../files/jsonStore'
+import { USER_DATA_FILES } from '../files/userData'
 
 // With no file, or one we can't read, the wishlist starts empty.
-const { load, save } = jsonStore<WishlistItem[]>('wishlist.json', parseWishlist, [])
+const { load, save } = jsonStore<WishlistItem[]>(USER_DATA_FILES.wishlist.name, parseWishlist, [])
 
 /** Newest first, as the Songbook shows them. */
 const newestFirst = (items: WishlistItem[]): WishlistItem[] =>

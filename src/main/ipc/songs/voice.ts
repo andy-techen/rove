@@ -6,10 +6,11 @@ import { songsFolder } from '../preferences/settings'
 import { readManifest, songbookDirs } from './songbook'
 import { resolveTake } from './voiceTakes'
 import { jsonStore } from '../files/jsonStore'
+import { USER_DATA_FILES } from '../files/userData'
 
 // With no file, or one we can't read, every take is analysed again. It holds a summary per
 // take, so it's kept compact.
-const cache = jsonStore('voice.json', parseVoiceCache, [], { compact: true })
+const cache = jsonStore(USER_DATA_FILES.voice.name, parseVoiceCache, [], { compact: true })
 
 /** Every vocal clip on every Songbook song whose take is still on disk. */
 async function listTakes(): Promise<TakeRef[]> {

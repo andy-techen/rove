@@ -1,7 +1,6 @@
-import { app } from 'electron'
 import { promises as fs } from 'node:fs'
-import path from 'node:path'
 import { writeAtomically } from './writeAtomically'
+import { userDataFile } from './userData'
 
 export interface JsonStore<T> {
   /** The saved value, or the fallback when there's no file yet or it can't be read. */
@@ -20,7 +19,7 @@ export function jsonStore<T>(
   fallback: T,
   { compact = false }: { compact?: boolean } = {}
 ): JsonStore<T> {
-  const file = (): string => path.join(app.getPath('userData'), name)
+  const file = (): string => userDataFile(name)
   return {
     load: async () => {
       try {

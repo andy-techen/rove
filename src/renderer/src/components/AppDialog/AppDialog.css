@@ -189,6 +189,11 @@ button.keymap-keys:hover {
   gap: var(--space-4);
 }
 
+.settings-actions {
+  display: flex;
+  gap: var(--space-4);
+}
+
 /* A long path is cut short; hovering shows it whole. */
 .settings-path {
   flex: 1;

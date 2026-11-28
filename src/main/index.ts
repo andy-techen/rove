@@ -25,6 +25,7 @@ import { registerCatalogIpc } from './ipc/online/catalog'
 import { registerTasteIpc } from './ipc/preferences/taste'
 import { registerVoiceIpc } from './ipc/songs/voice'
 import { registerInputVolumeIpc } from './ipc/preferences/inputVolume'
+import { registerAppDataIpc } from './ipc/preferences/appData'
 import { registerLicenseIpc, reportLicense } from './ipc/license/license'
 import { APP_ORIGIN, registerAppScheme, serveApp } from './appProtocol'
 import {
@@ -148,6 +149,7 @@ app.whenReady().then(async () => {
   registerVoiceIpc()
   registerTasteIpc()
   registerInputVolumeIpc()
+  registerAppDataIpc()
   await registerLicenseIpc()
 
   await createWindow()

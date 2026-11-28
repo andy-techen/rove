@@ -125,6 +125,10 @@ export interface RoveApi {
   getExportsFolder(): Promise<string>
   /** Asks for a new exports folder; resolves to it, or null if cancelled. */
   chooseExportsFolder(): Promise<string | null>
+  /** Clears what Rove can rebuild (take summaries, Chromium's caches); choices stay. */
+  clearCache(): Promise<void>
+  /** Forgets the singer's choices, keeping songs, folders and the license, then restarts Rove. */
+  clearAllData(): Promise<void>
   /** Listens for the chosen theme (now, then on each change); returns an unsubscribe. */
   onTheme(listener: (theme: Theme) => void): () => void
   /** Makes everything in the window bigger or smaller, remembered for next time. */
