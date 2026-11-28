@@ -9,7 +9,7 @@ export interface PolishAmounts {
   smoothness: number
   space: number
   deEss: number
-  /** Pitch correction: 0 is off, low is natural, high is snappy. */
+  /** Pitch correction: 0 is off, low nudges gently, high lands right on the note. */
   tuning: number
 }
 
@@ -119,10 +119,11 @@ const SLIDER_MAP: Record<
   deEssThresholdDb: { control: 'deEss', at0: -6, at1: -32 },
   reverbMix: { control: 'space', at0: 0, at1: 0.35 },
   reverbDecaySec: { control: 'space', at0: 0.8, at1: 2.4 },
-  // Low tuning nudges part of the way and slowly, keeping slides and vibrato; high
-  // lands right on the note almost at once (the "snappy" pop sound).
+  // Low tuning nudges part of the way and slowly; high lands right on the note and
+  // quickly. Even the top stops short of an instant retune, which steps the pitch
+  // between hops and makes a voice sound robotic; Advanced can still go there.
   tuneStrength: { control: 'tuning', at0: 0, at1: 1 },
-  retuneMs: { control: 'tuning', at0: 250, at1: 5 }
+  retuneMs: { control: 'tuning', at0: 250, at1: 40 }
 }
 
 /** The plain-language control that moves a real parameter. Makeup follows Smoothness. */

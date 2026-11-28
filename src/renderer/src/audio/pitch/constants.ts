@@ -49,3 +49,8 @@ export const HYSTERESIS_SEMITONES = 0.15
 // Grains of 20 ms overlapping by half: short enough to follow a changing note, long
 // enough to hold a couple of periods of a low voice.
 export const GRAIN_HOP_SEC = 0.01
+// Tuning listens to this much of a note to hear which note is meant: long enough to
+// span a cycle of vibrato (about 5–7 per second), short enough to follow quick notes.
+export const NOTE_WINDOW_SEC = 0.2
+// A note moving this fast is a slide to the next one, and is left as sung.
+export const GLIDE_SEMITONES_PER_SEC = 10

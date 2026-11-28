@@ -3,6 +3,8 @@ import { analysePitch, hzToMidi, midiToHz } from './pitch'
 import { scaleOf } from './key'
 import { correctionRatios, shiftPitch } from './tuning'
 import { voice } from '../../test/signals'
+import { mean } from '../dsp/stats'
+import { clamp } from '../dsp/units'
 
 const SR = 48000
 const HOP = 0.01
@@ -50,6 +52,27 @@ describe('tuning corrections', () => {
     // Midway between two Cs is six semitones from either; the shift stops at one.
     const ratios = correctionRatios(held(midiToHz(66)), wholeTone)
     expect(Math.abs(centsOf(ratios[10]))).toBeCloseTo(100, 2)
+  })
+
+  it('moves a wavering note onto pitch but keeps its vibrato, even when snappy', () => {
+    // Vibrato of ±40 cents at 5.5 Hz around a centre 30 cents sharp.
+    const sung = Array.from(
+      { length: 100 },
+      (_, i) => 60.3 + 0.4 * Math.sin(2 * Math.PI * 5.5 * i * HOP)
+    )
+    const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
+    const ratios = correctionRatios(track, snappy)
+    const after = sung.map((m, i) => m + Math.log2(ratios[i]) * 12).slice(20, 80)
+    expect(Math.abs(mean(after) - 60)).toBeLessThan(0.1)
+    expect(Math.max(...after) - Math.min(...after)).toBeGreaterThan(0.7)
+  })
+
+  it('lets a slide between notes through, even when snappy', () => {
+    // Held C, a quick slide up to D, held D.
+    const sung = Array.from({ length: 120 }, (_, i) => 60 + 2 * clamp((i - 50) / 20, 0, 1))
+    const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
+    const ratios = correctionRatios(track, snappy)
+    expect(Math.abs(centsOf(ratios[57]))).toBeLessThan(5)
   })
 
   it('does not touch unpitched sounds', () => {

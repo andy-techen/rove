@@ -3,7 +3,14 @@ import { PitchTrack, analysePitch, hzToMidi } from './pitch'
 import { bufferOf, cachedRender, channelsOf } from '../dsp/renderCache'
 import { hann } from '../dsp/fft'
 import { clamp } from '../dsp/units'
-import { MAX_CORRECTION_SEMITONES, HYSTERESIS_SEMITONES, GRAIN_HOP_SEC } from './constants'
+import {
+  MAX_CORRECTION_SEMITONES,
+  HYSTERESIS_SEMITONES,
+  GRAIN_HOP_SEC,
+  NOTE_WINDOW_SEC,
+  GLIDE_SEMITONES_PER_SEC
+} from './constants'
+import { mean } from '../dsp/stats'
 import { SEMITONES_PER_OCTAVE } from '@shared/units'
 
 /** How hard and how fast to pull notes in tune, and which notes count as in tune. */
@@ -17,21 +24,45 @@ export interface Tuning {
 }
 
 /**
+ * The note the singer is aiming at, hop by hop: the average sung pitch (MIDI) of the
+ * pitched hops around each one, within the same phrase, or NaN where nothing is sung.
+ * Vibrato and small wobbles average out, so tuning moves the note, not the waver.
+ */
+function aimedPitch(track: PitchTrack): Float32Array {
+  const reach = Math.max(1, Math.round(NOTE_WINDOW_SEC / track.hopSec / 2))
+  const aimed = new Float32Array(track.f0.length).fill(NaN)
+  let runStart = 0
+  for (let i = 0; i <= track.f0.length; i++) {
+    if (i < track.f0.length && track.f0[i] > 0) continue
+    for (let j = runStart; j < i; j++) {
+      const near: number[] = []
+      for (let k = Math.max(runStart, j - reach); k < Math.min(i, j + reach + 1); k++) {
+        near.push(hzToMidi(track.f0[k]))
+      }
+      aimed[j] = mean(near)
+    }
+    runStart = i + 1
+  }
+  return aimed
+}
+
+/**
  * How much to scale the pitch at each hop of a pitch track: 1 leaves it, 2^(1/12)
- * raises it a semitone. Unpitched sounds (breaths, consonants) are left alone.
+ * raises it a semitone. Each note is moved as a whole, so its vibrato and expression
+ * survive even at full strength; unpitched sounds (breaths, consonants) are left alone.
  */
 export function correctionRatios(track: PitchTrack, tuning: Tuning): Float32Array {
   const ratios = new Float32Array(track.f0.length).fill(1)
   if (tuning.strength <= 0) return ratios
+  const aimed = aimedPitch(track)
   // One-pole smoothing: covers ~63% of the way to a new correction per `retuneSec`.
   const follow = tuning.retuneSec > 0 ? 1 - Math.exp(-track.hopSec / tuning.retuneSec) : 1
   let target: number | null = null
   let correction = 0
   for (let i = 0; i < track.f0.length; i++) {
-    const hz = track.f0[i]
+    const sung = aimed[i]
     let wanted = 0
-    if (hz > 0) {
-      const sung = hzToMidi(hz)
+    if (!Number.isNaN(sung)) {
       const nearest = nearestNote(sung, tuning.scale)
       if (
         target === null ||
@@ -39,9 +70,18 @@ export function correctionRatios(track: PitchTrack, tuning: Tuning): Float32Arra
       ) {
         target = nearest
       }
-      wanted = Math.max(
+      // While the voice slides between notes, let the slide through: correcting it
+      // mid-way flips from one note's pull to the next and steps the pitch.
+      const near = (j: number): number => {
+        const pitch = aimed[j]
+        return pitch === undefined || Number.isNaN(pitch) ? sung : pitch
+      }
+      const slope = Math.abs(near(i + 1) - near(i - 1)) / (2 * track.hopSec)
+      const settled = clamp(1 - slope / GLIDE_SEMITONES_PER_SEC, 0, 1)
+      wanted = clamp(
+        (target - sung) * tuning.strength * settled,
         -MAX_CORRECTION_SEMITONES,
-        Math.min(MAX_CORRECTION_SEMITONES, (target - sung) * tuning.strength)
+        MAX_CORRECTION_SEMITONES
       )
     } else {
       target = null
