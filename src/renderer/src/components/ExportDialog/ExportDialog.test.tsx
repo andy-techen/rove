@@ -12,9 +12,9 @@ import {
   WORDS_SIZE,
   WORDS_SIZES
 } from '../../audio/export/constants'
-import { DEFAULT_FONT, FontId } from '../../audio/export/videoFonts'
+import { DEFAULT_FONT, FontId } from '@shared/videoFonts'
 import { Align, stepSize } from '../../audio/export/videoLayout'
-import { fireMenu } from '../../test/fakeApi'
+import { fireMenu, withExportPrefs } from '../../test/fakeApi'
 import { ExportDialog } from '.'
 
 const renderDialog = (
@@ -365,6 +365,19 @@ describe('ExportDialog', () => {
     await finishEditing()
     await start()
     expect(videoOf(props).lyrics).toBe(true)
+  })
+
+  it('starts lyrics and new words in the font chosen in Settings', async () => {
+    withExportPrefs({ font: 'typewriter' })
+    const props = renderDialog({ status: 'idle' }, timedLyrics())
+    await chooseVideo()
+    await openEditor()
+    await userEvent.click(screen.getByRole('button', { name: t('export.video.lyrics') }))
+    await addWords('Hi')
+    await finishEditing()
+    await start()
+    expect(videoOf(props).lyricsStyle.font).toBe('typewriter')
+    expect(videoOf(props).texts[0].font).toBe('typewriter')
   })
 
   it('sets the lyrics in a font picked from the lyrics on the picture', async () => {

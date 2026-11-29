@@ -159,7 +159,6 @@
 
 /* Colour and remove for the chosen words, just above them (below, near the top). */
 .picture-words-bar {
-  --picture-font-columns: 8;
   --hover-fill: var(--color-highlight);
   --quiet-fill: var(--color-surface);
   position: absolute;
@@ -190,54 +189,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-/* Latin fonts, then Chinese ones, each a grid of samples with a hairline between. */
-.picture-words-fonts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.picture-words-font-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--picture-font-columns), var(--size-control-sm));
-  gap: var(--space-2);
-}
-
-.picture-words-font-grid + .picture-words-font-grid {
-  padding-top: var(--space-2);
-  border-top: var(--size-hairline) solid var(--color-border);
-}
-
-/* "Aa" in one font: a square that fills on hover, ringed while it's the words' font. */
-.picture-words-sample {
-  display: grid;
-  place-items: center;
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text);
-  font-family: var(--words-font);
-  font-size: var(--font-size-ui);
-  font-weight: var(--font-weight-heavy);
-  cursor: pointer;
-}
-
-.picture-words-sample:hover {
-  background: var(--hover-fill);
-}
-
-.picture-words-sample[aria-pressed='true'] {
-  outline: var(--size-focus-ring) solid var(--color-accent);
-}
-
-:root:not([data-input='pointer']) .picture-words-sample:focus-visible {
-  outline: var(--size-focus-ring) solid var(--color-accent);
-  outline-offset: var(--size-focus-ring);
 }
 
 /* Wide enough for the longest font name, so the bar doesn't jump as the font changes. */

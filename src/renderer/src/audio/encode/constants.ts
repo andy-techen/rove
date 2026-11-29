@@ -1,3 +1,5 @@
+import { QUALITY_HIGH, QUALITY_MEDIUM, type Quality } from 'mediabunny'
+import type { ExportQuality } from '@shared/preferences/exporting'
 import type { BitDepth } from './wav'
 
 // WAV
@@ -15,8 +17,6 @@ export const FULL_SCALE: Record<BitDepth, { positive: number; negative: number }
 }
 
 // MP3
-// 320 kbps CBR: the top MP3 rate, so the smaller file costs as little quality as MP3 can.
-export const MP3_KBPS = 320
 // LAME works in 1152-sample frames; whole frames per chunk keep its buffers tidy.
 export const MP3_FRAME = 1152
 export const FRAMES_PER_CHUNK = 64
@@ -35,3 +35,17 @@ export const FRAME_RATE = 24
  * cuts a picture-background video to about a third, and scrubbing still feels quick.
  */
 export const KEY_FRAME_INTERVAL_SEC = 10
+
+// Export quality
+/**
+ * How each format is encoded at each quality. Best is the top of each format: 24-bit WAV
+ * for headroom, 320 kbps (the top MP3 rate). Smaller is still clean to most ears: 16-bit
+ * is CD quality, 192 kbps is about 40% smaller, and a medium video holds a still picture well.
+ */
+export const ENCODING: Record<
+  ExportQuality,
+  { wavBits: BitDepth; mp3Kbps: number; mp4Quality: Quality }
+> = {
+  best: { wavBits: 24, mp3Kbps: 320, mp4Quality: QUALITY_HIGH },
+  smaller: { wavBits: 16, mp3Kbps: 192, mp4Quality: QUALITY_MEDIUM }
+}

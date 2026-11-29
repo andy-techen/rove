@@ -459,6 +459,15 @@
     "changeExportsFolder": "Change exports folder",
     "chooseExportsTitle": "Choose where to save exports",
     "chooseFolderButton": "Use This Folder",
+    "exportQuality": "Quality",
+    "exportQualityHint": "Smaller files send and upload more easily, and still sound clean.",
+    "exportQualities": {
+      "best": "Best",
+      "smaller": "Smaller files"
+    },
+    "videoFont": "Video font",
+    "videoFontHint": "What new words and lyrics on a video start in.",
+    "videoFontButton": "Video font: {name}",
     "appearance": "Appearance",
     "textSize": "Text size",
     "textSizes": {
@@ -469,6 +478,7 @@
     "groups": {
       "recording": "Recording",
       "look": "Look",
+      "exports": "Exports",
       "storage": "Storage"
     },
     "micAndHeadphones": "Mic and headphones",
@@ -490,7 +500,7 @@
     "cacheCleared": "Space freed up.",
     "clearAll": "Clear all data…",
     "clearAllTitle": "Clear all data?",
-    "clearAllWarning": "Rove will forget your shortcuts, look, wishlist, sound check and layout, then restart like new. Your songs, recordings, exports, folders and Premium stay.",
+    "clearAllWarning": "Rove will forget your shortcuts, look, export choices, wishlist, sound check and layout, then restart like new. Your songs, recordings, exports, folders and Premium stay.",
     "clearAllConfirm": "Clear and restart"
   },
   "newSong": {

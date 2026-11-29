@@ -10,7 +10,8 @@ import {
   inkOn
 } from '../../audio/export/videoFrame'
 import { FIRST_PICKED_COLOUR, WORDS_SIZE } from '../../audio/export/constants'
-import { DEFAULT_FONT } from '../../audio/export/videoFonts'
+import { startingFont } from '../../audio/export/videoFonts'
+import { useExportPrefs } from '../../state/song/useExportPrefs'
 import { SongLyrics, isTimed } from '../../state/lyrics/lyrics'
 import { Command, onCommand, typingIn } from '../../state/commands/commands'
 import {
@@ -46,6 +47,7 @@ export function PictureEditor({
   lyrics,
   onClose
 }: Props): React.JSX.Element {
+  const defaultFont = useExportPrefs().prefs.font
   const [snap, setSnap] = useState(true)
   const [selected, setSelected] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
@@ -107,7 +109,7 @@ export function PictureEditor({
       text: '',
       colour: null,
       size: WORDS_SIZE,
-      font: DEFAULT_FONT,
+      font: startingFont(defaultFont),
       align: 'center',
       width: null,
       position

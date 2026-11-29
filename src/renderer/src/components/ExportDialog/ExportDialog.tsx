@@ -5,6 +5,8 @@ import { ExportLoudness } from '../../audio/export/exportMix'
 import { DEFAULT_LYRICS_STYLE, VideoOptions } from '../../audio/export/videoFrame'
 import { SongLyrics } from '../../state/lyrics/lyrics'
 import { ExportOptions, ExportState } from '../../state/song/useExport'
+import { useExportPrefs } from '../../state/song/useExportPrefs'
+import { startingFont } from '../../audio/export/videoFonts'
 import { Button } from '../ui/Button'
 import { Dialog, DialogActions } from '../ui/Dialog'
 import { HelpTip } from '../ui/HelpTip'
@@ -50,7 +52,11 @@ export function ExportDialog({
 }: Props): React.JSX.Element {
   const [format, setFormatState] = useState<ExportChoice>('wav')
   const [loudness, setLoudnessState] = useState<ExportLoudness>('streaming')
-  const [video, setVideoState] = useState<VideoOptions>(DEFAULT_VIDEO)
+  const { prefs } = useExportPrefs()
+  const [video, setVideoState] = useState<VideoOptions>(() => ({
+    ...DEFAULT_VIDEO,
+    lyricsStyle: { ...DEFAULT_VIDEO.lyricsStyle, font: startingFont(prefs.font) }
+  }))
   const working = state.status === 'working'
   // A finished (or failed) export belongs to the options it ran with: changing one
   // brings Export back for the new choice.

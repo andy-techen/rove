@@ -194,7 +194,7 @@ contract is `src/shared/songs/voice.ts`.
 
 ## Exports: saved anywhere, followed by the Playlist
 
-Exporting asks where to save, opening in the Exports folder (Settings ▸ Storage, by
+Exporting asks where to save, opening in the Exports folder (Settings ▸ Exports, by
 default `~/Music/Rove Exports`); the singer can save anywhere. The Playlist (a Songbook
 view) is Rove's own list of what it exported, `userData/exports.json`, so it shows only
 Rove's exports, wherever they were saved. The contract is `src/shared/exportFormats.ts`;
@@ -323,6 +323,7 @@ before anything is tuned for playback or export.
 | `userData/keymap.json`             | Shortcuts the singer rebound                            |
 | `userData/appearance.json`         | Match System, Light or Dark                             |
 | `userData/recording.json`          | What Rove does after each take (line up, sync, polish)  |
+| `userData/exportPrefs.json`        | Export quality, and the font a video's words start in   |
 | `userData/license.json`            | The license key that unlocks premium on this Mac        |
 | `userData/window.json`             | The window's size and place, and whether it's maximized |
 | `userData/settings.json`           | Where songs and exports are saved                       |

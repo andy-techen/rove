@@ -3,13 +3,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { t } from '@shared/copy'
 import { useSnack } from '../ui/snackbar'
 import { useExport } from './useExport'
+import { exportMix } from '../../audio/export/exportMix'
+import { withExportPrefs } from '../../test/fakeApi'
 import type { Song } from './useSong'
 
 vi.mock('../processing/songKey', () => ({ songKeyOf: async () => null }))
 vi.mock('../processing/processedAudio', () => ({ processProject: async () => ({}) }))
 vi.mock('./selectors', () => ({ mixdownOf: () => ({ tracks: [], lengthSec: 1 }) }))
 vi.mock('../license/useFeature', () => ({ usePlan: () => 'free' }))
-vi.mock('../../audio/export/exportMix', () => ({ exportMix: async () => new Uint8Array(4) }))
+vi.mock('../../audio/export/exportMix', () => ({
+  exportMix: vi.fn(async () => new Uint8Array(4))
+}))
 
 const song = { song: { dir: '/songs/Moon', data: { name: 'Moon' } }, audio: {} } as unknown as Song
 
@@ -38,6 +42,14 @@ describe('useExport', () => {
     await act(() => result.current.exporter.start({ format: 'wav', loudness: 'streaming' }))
     expect(result.current.exporter.state.status).toBe('done')
     expect(result.current.snack).toBe(before)
+  })
+
+  it('exports at the quality chosen in Settings', async () => {
+    withExportPrefs({ quality: 'smaller' })
+    const result = exportWith(true)
+    await act(() => result.current.exporter.start({ format: 'mp3', loudness: 'streaming' }))
+    const [, , options] = vi.mocked(exportMix).mock.calls[0]
+    expect(options.quality).toBe('smaller')
   })
 
   it('does nothing when the save dialog is cancelled', async () => {

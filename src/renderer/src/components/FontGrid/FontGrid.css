@@ -1,0 +1,48 @@
+/* Latin fonts, then Chinese ones, each a grid of samples with a hairline between. */
+.font-grid {
+  --font-grid-columns: 8;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.font-grid-script {
+  display: grid;
+  grid-template-columns: repeat(var(--font-grid-columns), var(--size-control-sm));
+  gap: var(--space-2);
+}
+
+.font-grid-script + .font-grid-script {
+  padding-top: var(--space-2);
+  border-top: var(--size-hairline) solid var(--color-border);
+}
+
+/* "Aa" in one font: a square that fills on hover, ringed while it's the chosen font. */
+.font-grid-sample {
+  display: grid;
+  place-items: center;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--words-font);
+  font-size: var(--font-size-ui);
+  font-weight: var(--font-weight-heavy);
+  cursor: pointer;
+}
+
+.font-grid-sample:hover {
+  background: var(--hover-fill);
+}
+
+.font-grid-sample[aria-pressed='true'] {
+  outline: var(--size-focus-ring) solid var(--color-accent);
+}
+
+:root:not([data-input='pointer']) .font-grid-sample:focus-visible {
+  outline: var(--size-focus-ring) solid var(--color-accent);
+  outline-offset: var(--size-focus-ring);
+}

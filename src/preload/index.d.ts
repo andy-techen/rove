@@ -8,6 +8,7 @@ import type { KeymapOverrides } from '../shared/preferences/keymap'
 import type { LyricsResult } from '../shared/online/lyrics'
 import type { TextSize, Theme } from '../shared/preferences/appearance'
 import type { AfterTake, RecordingPrefs } from '../shared/preferences/recording'
+import type { ExportPrefs } from '../shared/preferences/exporting'
 import type { ActivationResult, LicenseStatus } from '../shared/license/license'
 import type { WishlistItem } from '../shared/preferences/wishlist'
 import type { VoiceApi } from '../shared/songs/voice'
@@ -137,6 +138,10 @@ export interface RoveApi {
   setRecordingPref(key: AfterTake, on: boolean): Promise<RecordingPrefs>
   /** Listens for what Rove does after each take (now, then on each change). */
   onRecordingPrefs(listener: (prefs: RecordingPrefs) => void): () => void
+  /** Changes how exports come out (quality, the video font), remembered for next time. */
+  setExportPrefs(prefs: Partial<ExportPrefs>): Promise<ExportPrefs>
+  /** Listens for how exports come out (now, then on each change). */
+  onExportPrefs(listener: (prefs: ExportPrefs) => void): () => void
   /** Listens for this Mac's plan and key hint (now, then on each change). */
   onLicense(listener: (status: LicenseStatus) => void): () => void
   /** Activates a license key on this Mac; premium turns on if it's accepted. */

@@ -24,6 +24,12 @@ import {
   parseRecordingPrefs
 } from '@shared/preferences/recording'
 import { APP_DATA_CHANNELS, parseBytes } from '@shared/preferences/appData'
+import {
+  EXPORT_DEFAULTS,
+  EXPORT_PREFS_CHANNELS,
+  ExportPrefs,
+  parseExportPrefs
+} from '@shared/preferences/exporting'
 import { WISHLIST_CHANNELS } from '@shared/preferences/wishlist'
 import { VOICE_CHANNELS } from '@shared/songs/voice'
 import { TASTE_CHANNELS } from '@shared/preferences/polishTaste'
@@ -74,6 +80,12 @@ const onRecordingPrefs = subscribe<RecordingPrefs>(
   RECORDING_CHANNELS.changed,
   parseRecordingPrefs,
   RECORDING_DEFAULTS
+)
+// Cached so the export dialog starts in the default font from its first render.
+const onExportPrefs = subscribe<ExportPrefs>(
+  EXPORT_PREFS_CHANNELS.changed,
+  parseExportPrefs,
+  EXPORT_DEFAULTS
 )
 // Cached so features show or lock from the first render.
 const onLicense = subscribe<LicenseStatus>(
@@ -180,6 +192,9 @@ const api: RoveApi = {
   setRecordingPref: async (key, on) =>
     parseRecordingPrefs(await ipcRenderer.invoke(RECORDING_CHANNELS.set, key, on)),
   onRecordingPrefs,
+  setExportPrefs: async (prefs) =>
+    parseExportPrefs(await ipcRenderer.invoke(EXPORT_PREFS_CHANNELS.set, prefs)),
+  onExportPrefs,
   onLicense,
   activateLicense: async (key) =>
     parseActivationResult(await ipcRenderer.invoke(LICENSE_CHANNELS.activate, key)),

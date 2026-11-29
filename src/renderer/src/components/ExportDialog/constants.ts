@@ -33,6 +33,3 @@ export const BELOW_TOP_WITH_FONTS = 0.4
 export const SHIFT_EPSILON_PX = 0.5
 
 // Finding installed fonts
-
-// Big enough that a font's own widths show over rounding.
-export const PROBE_PX = 48

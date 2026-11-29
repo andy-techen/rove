@@ -23,11 +23,11 @@ import {
   resizeWords,
   lyricsArea
 } from '../../audio/export/videoFrame'
-import { fontFamilyOf } from '../../audio/export/videoFonts'
+import { fontFamilyOf, fontsOnThisMachine } from '../../audio/export/videoFonts'
 import { SongLyrics } from '../../state/lyrics/lyrics'
 import { EdgeHandles, Side } from './EdgeHandles'
 import { LyricsBar } from './LyricsBar'
-import { previewTime, sceneFor, fontsOnThisMachine, useDrawing } from './videoHooks'
+import { previewTime, sceneFor, useDrawing } from './videoHooks'
 import { WordsBar } from './WordsBar'
 import {
   EMPTY_LETTERS,

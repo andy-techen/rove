@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_FONT, FONTS, FONT_IDS, fontFamilyOf, installedFonts } from './videoFonts'
+import { DEFAULT_FONT, FONTS, FONT_IDS } from '@shared/videoFonts'
+import { fontFamilyOf, installedFonts } from './videoFonts'
 
 /** A fake measure where only `installed` families change the width. */
 const measureWith =

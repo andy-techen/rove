@@ -219,6 +219,25 @@ button.keymap-keys:hover {
   flex-shrink: 0;
 }
 
+/* The font's name, set in itself; its samples open below, lined up with its right edge. */
+.settings-font {
+  position: relative;
+}
+
+.settings-font .btn {
+  font-family: var(--words-font);
+}
+
+.settings-font-picker {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 2;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
 .premium {
   display: flex;
   flex-direction: column;

@@ -1,11 +1,11 @@
 import { CSSProperties, ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { t } from '@shared/copy'
-import { FONTS, FontId, FontScript, fontFamilyOf } from '../../audio/export/videoFonts'
+import type { FontId } from '@shared/videoFonts'
+import { fontFamilyOf } from '../../audio/export/videoFonts'
+import { FontGrid } from '../FontGrid'
 import { Button } from '../ui/Button'
 import { Tooltip } from '../ui/Tooltip'
 import { BELOW_TOP, BELOW_TOP_WITH_FONTS, SHIFT_EPSILON_PX } from './constants'
-
-const SCRIPTS: FontScript[] = ['latin', 'chinese']
 
 interface Props {
   /** The top of the text the bar belongs to, as a share of the frame's height. */
@@ -88,32 +88,8 @@ export function PictureBar({
         {after}
       </div>
       {open && (
-        // A sample of each font in itself, so the singer sees them all at once. It stays
-        // open while they try a few; the text on the picture changes with each.
-        <div className="picture-words-fonts" role="group" aria-label={t('export.video.fontTip')}>
-          {SCRIPTS.map((script) => {
-            const ofScript = fonts.filter((id) => FONTS[id].script === script)
-            if (!ofScript.length) return null
-            return (
-              <div key={script} className="picture-words-font-grid">
-                {ofScript.map((id) => (
-                  <Tooltip key={id} text={t(`export.video.fonts.${id}`)}>
-                    <button
-                      type="button"
-                      className="picture-words-sample"
-                      style={{ '--words-font': fontFamilyOf(id) } as CSSProperties}
-                      aria-label={t(`export.video.fonts.${id}`)}
-                      aria-pressed={font === id}
-                      onClick={() => onFont(id)}
-                    >
-                      {t(`export.video.fontSamples.${script}`)}
-                    </button>
-                  </Tooltip>
-                ))}
-              </div>
-            )
-          })}
-        </div>
+        // The text on the picture changes with each font tried.
+        <FontGrid font={font} fonts={fonts} onFont={onFont} />
       )}
     </div>
   )

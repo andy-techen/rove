@@ -6,6 +6,7 @@ import { mixdownOf } from './selectors'
 import { processProject } from '../processing/processedAudio'
 import { songKeyOf } from '../processing/songKey'
 import { usePlan } from '../license/useFeature'
+import { useExportPrefs } from './useExportPrefs'
 import { Song } from './useSong'
 import { ChordPart } from '../chords/chart/chart'
 import { SongLyrics } from '../lyrics/lyrics'
@@ -64,6 +65,7 @@ const fileName = (filePath: string): string => filePath.split(/[\\/]/).pop() ?? 
 export function useExport(song: Song, parts: ChordPart[], watching: () => boolean): Exporter {
   const [state, setState] = useState<ExportState>({ status: 'idle' })
   const plan = usePlan()
+  const { prefs } = useExportPrefs()
   return {
     state,
     start: async (options) => {
@@ -80,12 +82,17 @@ export function useExport(song: Song, parts: ChordPart[], watching: () => boolea
         const { tracks, lengthSec } = mixdownOf(open.data, song.audio, processed, parts)
         const video = options.video && (await sceneOf(options.video, open.data.lyrics))
         let encodingSince = 0
-        const bytes = await exportMix(tracks, lengthSec, { ...options, video }, (stage) => {
-          if (stage.stage !== 'encoding') return setState({ status: 'working', stage })
-          if (stage.progress === 0) encodingSince = performance.now()
-          const elapsedSec = (performance.now() - encodingSince) / MS_PER_SEC
-          setState({ status: 'working', stage, timeLeft: timeLeft(stage.progress, elapsedSec) })
-        })
+        const bytes = await exportMix(
+          tracks,
+          lengthSec,
+          { ...options, quality: prefs.quality, video },
+          (stage) => {
+            if (stage.stage !== 'encoding') return setState({ status: 'working', stage })
+            if (stage.progress === 0) encodingSince = performance.now()
+            const elapsedSec = (performance.now() - encodingSince) / MS_PER_SEC
+            setState({ status: 'working', stage, timeLeft: timeLeft(stage.progress, elapsedSec) })
+          }
+        )
         setState({ status: 'working', stage: { stage: 'saving' } })
         const id = await window.api.exports.write(filePath, bytes)
         setState({ status: 'done', filePath, id })

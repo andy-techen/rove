@@ -1,7 +1,7 @@
 import { clamp } from '../dsp/units'
 import { PCM_FORMAT, BITS_PER_BYTE, HEADER_BYTES, FMT_CHUNK_BYTES, FULL_SCALE } from './constants'
 
-// Takes are 16-bit mono; exports are 24-bit stereo for headroom in mastering.
+// Takes are 16-bit mono; exports are stereo, at a depth set by their quality.
 export type BitDepth = 16 | 24
 
 /** PCM WAV from one buffer per channel (interleaved on write); clamps to full scale. */

@@ -66,7 +66,7 @@ hears.
   music."); `problem` (a red warning) when it didn't work. A problem stays until it's
   closed, so there's time to read what to try. A problem that belongs to a control on
   screen (a failed vocal removal) stays beside that control instead.
-- **Settings come in titled groups** (Recording, Look, Storage) under plain headings, no
+- **Settings come in titled groups** (Recording, Look, Exports, Storage) under plain headings, no
   cards or dividers. Each row has its name (with a `HelpTip`) on the left and its control
   on the right, so every control shares one edge; a value like a folder's path sits small
   under the name. A step that can't be undone is a `danger` button that asks first

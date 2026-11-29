@@ -1,7 +1,13 @@
-import { ReactNode, useCallback, useEffect, useId, useState } from 'react'
+import { CSSProperties, ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { t } from '@shared/copy'
 import { TEXT_SIZES, THEMES } from '@shared/preferences/appearance'
 import type { AfterTake } from '@shared/preferences/recording'
+import { EXPORT_QUALITIES } from '@shared/preferences/exporting'
+import { fontFamilyOf, fontsOnThisMachine } from '../../audio/export/videoFonts'
+import { useExportPrefs } from '../../state/song/useExportPrefs'
+import { FontGrid } from '../FontGrid'
+import { raised } from '../ui/Raised'
+import { useOutsideClose } from '../ui/useOutsideClose'
 import { useTextSize, useTheme } from '../../state/ui/colorScheme'
 import { showSnack } from '../../state/ui/snackbar'
 import { Button } from '../ui/Button'
@@ -14,6 +20,10 @@ import { useFeature } from '../../state/license/useFeature'
 import { useRecordingPrefs } from '../../state/transport/useRecordingPrefs'
 
 const THEME_OPTIONS = THEMES.map((value) => ({ value, label: t(`menu.themes.${value}`) }))
+const QUALITY_OPTIONS = EXPORT_QUALITIES.map((value) => ({
+  value,
+  label: t(`settings.exportQualities.${value}`)
+}))
 const TEXT_SIZE_OPTIONS = TEXT_SIZES.map((value) => ({
   value,
   label: t(`settings.textSizes.${value}`)
@@ -126,6 +136,66 @@ function AfterTakeSettings(): React.JSX.Element {
   )
 }
 
+/** The font a video's words and lyrics start in, picked from samples of each. */
+function VideoFontSetting(): React.JSX.Element {
+  const { prefs, setPrefs } = useExportPrefs()
+  const [open, setOpen] = useState(false)
+  const wrapper = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => setOpen(false), [])
+  useOutsideClose(wrapper, open, close)
+  const name = t(`export.video.fonts.${prefs.font}`)
+  return (
+    <SettingRow label={t('settings.videoFont')} help={t('settings.videoFontHint')}>
+      <div ref={wrapper} className="settings-font">
+        <Button
+          size="sm"
+          variant="quiet"
+          style={{ '--words-font': fontFamilyOf(prefs.font) } as CSSProperties}
+          aria-label={t('settings.videoFontButton', { name })}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {name}
+        </Button>
+        {open && (
+          <div className={`settings-font-picker ${raised}`}>
+            <FontGrid
+              font={prefs.font}
+              fonts={fontsOnThisMachine()}
+              onFont={(font) => setPrefs({ font })}
+            />
+          </div>
+        )}
+      </div>
+    </SettingRow>
+  )
+}
+
+/** How exports come out: where they're saved, their quality and a video's font. */
+function ExportSettings(): React.JSX.Element {
+  const { prefs, setPrefs } = useExportPrefs()
+  return (
+    <SettingsGroup title={t('settings.groups.exports')}>
+      <FolderSetting
+        label={t('settings.exportsFolder')}
+        hint={t('settings.exportsFolderHint')}
+        changeLabel={t('settings.changeExportsFolder')}
+        load={window.api.getExportsFolder}
+        choose={window.api.chooseExportsFolder}
+      />
+      <SettingRow label={t('settings.exportQuality')} help={t('settings.exportQualityHint')}>
+        <Segmented
+          label={t('settings.exportQuality')}
+          options={QUALITY_OPTIONS}
+          value={prefs.quality}
+          onChange={(quality) => setPrefs({ quality })}
+        />
+      </SettingRow>
+      <VideoFontSetting />
+    </SettingsGroup>
+  )
+}
+
 /** Clearing what Rove keeps outside the songs folder; the cache shows the room it frees. */
 function ClearData(): React.JSX.Element {
   const [confirming, setConfirming] = useState(false)
@@ -178,7 +248,7 @@ interface Props {
   onMicCheck(): void
 }
 
-/** App settings in groups: recording, the look, and storage (folders and Rove's data). */
+/** App settings in groups: recording, the look, exports, and storage (songs and Rove's data). */
 export function SettingsSection({ onMicCheck }: Props): React.JSX.Element {
   const { theme, setTheme } = useTheme()
   const { textSize, setTextSize } = useTextSize()
@@ -213,6 +283,8 @@ export function SettingsSection({ onMicCheck }: Props): React.JSX.Element {
         </SettingRow>
       </SettingsGroup>
 
+      <ExportSettings />
+
       <SettingsGroup title={t('settings.groups.storage')}>
         <FolderSetting
           label={t('settings.songsFolder')}
@@ -220,13 +292,6 @@ export function SettingsSection({ onMicCheck }: Props): React.JSX.Element {
           changeLabel={t('settings.changeSongsFolder')}
           load={window.api.getSongsFolder}
           choose={window.api.chooseSongsFolder}
-        />
-        <FolderSetting
-          label={t('settings.exportsFolder')}
-          hint={t('settings.exportsFolderHint')}
-          changeLabel={t('settings.changeExportsFolder')}
-          load={window.api.getExportsFolder}
-          choose={window.api.chooseExportsFolder}
         />
         <ClearData />
       </SettingsGroup>

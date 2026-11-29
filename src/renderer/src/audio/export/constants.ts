@@ -63,6 +63,8 @@ export const LINE_HEIGHT = 1.25
 export const NEXT_LYRIC_ALPHA = 0.65
 export const WEIGHT_WORDS = 700
 export const WEIGHT_LYRIC = 600
+// Big enough that a font's own widths show over rounding, when finding installed fonts.
+export const PROBE_PX = 48
 
 // Text colour on a picked colour
 

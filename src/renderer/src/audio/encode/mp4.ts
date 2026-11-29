@@ -4,7 +4,7 @@ import {
   CanvasSource,
   Mp4OutputFormat,
   Output,
-  QUALITY_HIGH
+  type Quality
 } from 'mediabunny'
 import { FRAME_RATE, KEY_FRAME_INTERVAL_SEC } from './constants'
 
@@ -16,6 +16,7 @@ import { FRAME_RATE, KEY_FRAME_INTERVAL_SEC } from './constants'
 export async function encodeMp4(
   channels: Float32Array[],
   sampleRate: number,
+  quality: Quality,
   canvas: HTMLCanvasElement,
   draw: (timeSec: number) => void,
   onProgress: (fraction: number) => void
@@ -29,10 +30,10 @@ export async function encodeMp4(
   // spends next to nothing on unchanged frames, where a bitrate would be padded out.
   const video = new CanvasSource(canvas, {
     codec: 'avc',
-    quality: QUALITY_HIGH,
+    quality,
     keyFrameInterval: KEY_FRAME_INTERVAL_SEC
   })
-  const audio = new AudioBufferSource({ codec: 'aac', quality: QUALITY_HIGH })
+  const audio = new AudioBufferSource({ codec: 'aac', quality })
   output.addVideoTrack(video, { frameRate: FRAME_RATE })
   output.addAudioTrack(audio)
   await output.start()

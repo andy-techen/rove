@@ -1,66 +1,5 @@
-/** Which writing a font is made for: it decides the sample the picker shows. */
-export type FontScript = 'latin' | 'chinese'
-
-interface Font {
-  /** Installed families to try, in order; a Windows stand-in may follow the Mac one. */
-  families: readonly string[]
-  generic: 'serif' | 'sans-serif' | 'cursive' | 'monospace'
-  script: FontScript
-}
-
-/**
- * The fonts words and lyrics can be set in. The video is drawn on this machine and nothing
- * is downloaded, so these are fonts macOS ships, some of them only once the Mac has
- * fetched them (most Chinese ones); `installedFonts` hides any that aren't there. Each
- * falls back to a font of the same kind, so text never goes missing. `clean` has no
- * families: it's the app's own typeface.
- */
-export const FONTS = {
-  clean: { families: [], generic: 'sans-serif', script: 'latin' },
-  classic: { families: ['Iowan Old Style', 'Georgia'], generic: 'serif', script: 'latin' },
-  elegant: { families: ['Didot', 'Bodoni 72'], generic: 'serif', script: 'latin' },
-  modern: { families: ['Futura', 'Century Gothic'], generic: 'sans-serif', script: 'latin' },
-  rounded: { families: ['Arial Rounded MT Bold'], generic: 'sans-serif', script: 'latin' },
-  headline: { families: ['DIN Condensed', 'Bahnschrift'], generic: 'sans-serif', script: 'latin' },
-  poster: { families: ['Impact', 'Arial Black'], generic: 'sans-serif', script: 'latin' },
-  handwritten: { families: ['Bradley Hand', 'Segoe Print'], generic: 'cursive', script: 'latin' },
-  notebook: { families: ['Noteworthy', 'Ink Free'], generic: 'cursive', script: 'latin' },
-  marker: { families: ['Marker Felt', 'Comic Sans MS'], generic: 'cursive', script: 'latin' },
-  playful: { families: ['Chalkboard SE', 'Comic Sans MS'], generic: 'cursive', script: 'latin' },
-  chalk: { families: ['Chalkduster'], generic: 'cursive', script: 'latin' },
-  script: { families: ['Snell Roundhand', 'Brush Script MT'], generic: 'cursive', script: 'latin' },
-  fairytale: { families: ['Luminari', 'Papyrus'], generic: 'serif', script: 'latin' },
-  typewriter: {
-    families: ['American Typewriter', 'Courier New'],
-    generic: 'monospace',
-    script: 'latin'
-  },
-  heiti: {
-    families: ['PingFang SC', 'PingFang TC', 'Hiragino Sans GB', 'Microsoft YaHei'],
-    generic: 'sans-serif',
-    script: 'chinese'
-  },
-  songti: {
-    families: ['Songti SC', 'Songti TC', 'STSong', 'SimSun'],
-    generic: 'serif',
-    script: 'chinese'
-  },
-  kaiti: {
-    families: ['Kaiti SC', 'Kaiti TC', 'STKaiti', 'KaiTi'],
-    generic: 'serif',
-    script: 'chinese'
-  },
-  yuanti: { families: ['Yuanti SC', 'Yuanti TC'], generic: 'sans-serif', script: 'chinese' },
-  xingkai: { families: ['Xingkai SC', 'Xingkai TC'], generic: 'cursive', script: 'chinese' },
-  hannotate: { families: ['Hannotate SC', 'Hannotate TC'], generic: 'cursive', script: 'chinese' },
-  hanzipen: { families: ['HanziPen SC', 'HanziPen TC'], generic: 'cursive', script: 'chinese' },
-  wawati: { families: ['Wawati SC', 'Wawati TC'], generic: 'cursive', script: 'chinese' },
-  libian: { families: ['Libian SC', 'Libian TC'], generic: 'serif', script: 'chinese' },
-  weibei: { families: ['Weibei SC', 'Weibei TC'], generic: 'serif', script: 'chinese' }
-} as const satisfies Record<string, Font>
-export type FontId = keyof typeof FONTS
-export const FONT_IDS = Object.keys(FONTS) as FontId[]
-export const DEFAULT_FONT: FontId = 'clean'
+import { DEFAULT_FONT, FONTS, FONT_IDS, FontId } from '@shared/videoFonts'
+import { PROBE_PX } from './constants'
 
 const APP_FONT_FALLBACK = 'system-ui, sans-serif'
 
@@ -97,3 +36,22 @@ export function installedFonts(measure: (text: string, family: string) => number
     return !families.length || families.some(has)
   })
 }
+
+let installed: FontId[] | null = null
+
+/** The fonts this machine has, found once: fonts don't come and go while Rove runs. */
+export function fontsOnThisMachine(): FontId[] {
+  if (installed) return installed
+  const ctx = document.createElement('canvas').getContext('2d')
+  // jsdom can't measure text, so it offers every font.
+  if (!ctx) return FONT_IDS
+  installed = installedFonts((text, family) => {
+    ctx.font = `${PROBE_PX}px ${family}`
+    return ctx.measureText(text).width
+  })
+  return installed
+}
+
+/** The font new words and lyrics start in: the singer's default, if this machine has it. */
+export const startingFont = (font: FontId): FontId =>
+  fontsOnThisMachine().includes(font) ? font : DEFAULT_FONT

@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react'
-import { vi } from 'vitest'
+import { onTestFinished, vi } from 'vitest'
 import { KeymapOverrides, parseOverrides } from '@shared/preferences/keymap'
 import type { MenuAction } from '@shared/preferences/menu'
 import type { LyricsResult } from '@shared/online/lyrics'
@@ -9,6 +9,7 @@ import {
   type AfterTake,
   type RecordingPrefs
 } from '@shared/preferences/recording'
+import { EXPORT_DEFAULTS, type ExportPrefs } from '@shared/preferences/exporting'
 import type { TasteExample } from '@shared/preferences/polishTaste'
 import { FREE_STATUS, LicenseStatus } from '@shared/license/license'
 import type { ChosenProject } from '@shared/songs/project'
@@ -131,6 +132,14 @@ export function createFakeApi(): FakeApi {
       listener(RECORDING_DEFAULTS)
       return () => {}
     }),
+    setExportPrefs: vi.fn(async (prefs: Partial<ExportPrefs>) => ({
+      ...EXPORT_DEFAULTS,
+      ...prefs
+    })),
+    onExportPrefs: vi.fn((listener: (prefs: ExportPrefs) => void) => {
+      listener(EXPORT_DEFAULTS)
+      return () => {}
+    }),
     onLicense: vi.fn((listener: (status: LicenseStatus) => void) => {
       listener(FREE_STATUS)
       return () => {}
@@ -148,3 +157,15 @@ export function createFakeApi(): FakeApi {
 /** Sends a menu command (or its shortcut) to whatever is listening on `window.api`. */
 export const fireMenu = (action: MenuAction): void =>
   act(() => (window.api as FakeApi).fireMenu(action))
+
+/** Export choices as Settings holds them, for this test only. */
+export function withExportPrefs(prefs: Partial<ExportPrefs>): void {
+  const original = window.api.onExportPrefs
+  window.api.onExportPrefs = vi.fn((listener: (prefs: ExportPrefs) => void) => {
+    listener({ ...EXPORT_DEFAULTS, ...prefs })
+    return () => {}
+  })
+  onTestFinished(() => {
+    window.api.onExportPrefs = original
+  })
+}

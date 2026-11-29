@@ -1,4 +1,7 @@
 import type { ExportFormat } from '@shared/exportFormats'
+import type { ExportQuality } from '@shared/preferences/exporting'
+import type { Quality } from 'mediabunny'
+import { ENCODING } from '../encode/constants'
 import { loadWorklets } from '../engine/engine'
 import { SAMPLE_RATE } from '../engine/constants'
 import { integratedLoudness, levelGainDb, withPeakCeiling } from './loudness'
@@ -51,6 +54,7 @@ async function renderMix(
 function encodeVideo(
   channels: Float32Array[],
   scene: VideoScene,
+  quality: Quality,
   onProgress: (progress: number) => void
 ): Promise<Uint8Array<ArrayBuffer>> {
   const canvas = document.createElement('canvas')
@@ -65,7 +69,7 @@ function encodeVideo(
     drawVideoFrame(ctx, scene, timeSec)
     drawn = key
   }
-  return encodeMp4(channels, SAMPLE_RATE, canvas, draw, onProgress)
+  return encodeMp4(channels, SAMPLE_RATE, quality, canvas, draw, onProgress)
 }
 
 /**
@@ -76,7 +80,12 @@ function encodeVideo(
 export async function exportMix(
   tracks: MixdownTrack[],
   lengthSec: number,
-  options: { format: ExportFormat; loudness: ExportLoudness; video?: VideoScene },
+  options: {
+    format: ExportFormat
+    loudness: ExportLoudness
+    quality: ExportQuality
+    video?: VideoScene
+  },
   onStage: (stage: ExportStage) => void
 ): Promise<Uint8Array<ArrayBuffer>> {
   onStage({ stage: 'mixing' })
@@ -90,10 +99,13 @@ export async function exportMix(
   channels = withPeakCeiling(channels, PEAK_CEILING_DB)
   onStage({ stage: 'encoding', progress: 0 })
   const onProgress = (progress: number): void => onStage({ stage: 'encoding', progress })
-  if (options.format === 'wav') return new Uint8Array(encodeWav(channels, SAMPLE_RATE, 24))
+  const encoding = ENCODING[options.quality]
+  if (options.format === 'wav') {
+    return new Uint8Array(encodeWav(channels, SAMPLE_RATE, encoding.wavBits))
+  }
   if (options.format === 'mp4') {
     if (!options.video) throw new Error('A video needs a picture')
-    return encodeVideo(channels, options.video, onProgress)
+    return encodeVideo(channels, options.video, encoding.mp4Quality, onProgress)
   }
-  return encodeMp3(channels, SAMPLE_RATE, onProgress)
+  return encodeMp3(channels, SAMPLE_RATE, encoding.mp3Kbps, onProgress)
 }

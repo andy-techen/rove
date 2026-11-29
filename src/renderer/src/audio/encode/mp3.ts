@@ -1,6 +1,6 @@
 import { Mp3Encoder } from '@breezystack/lamejs'
 import { clamp } from '../dsp/units'
-import { MP3_KBPS, MP3_FRAME, FRAMES_PER_CHUNK, INT16_MAX } from './constants'
+import { MP3_FRAME, FRAMES_PER_CHUNK, INT16_MAX } from './constants'
 
 const toInt16 = (samples: Float32Array): Int16Array =>
   Int16Array.from(samples, (s) => clamp(s, -1, 1) * INT16_MAX)
@@ -12,9 +12,10 @@ const toInt16 = (samples: Float32Array): Int16Array =>
 export async function encodeMp3(
   channels: Float32Array[],
   sampleRate: number,
+  kbps: number,
   onProgress?: (fraction: number) => void
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const encoder = new Mp3Encoder(channels.length, sampleRate, MP3_KBPS)
+  const encoder = new Mp3Encoder(channels.length, sampleRate, kbps)
   const frames = channels[0]?.length ?? 0
   const chunk = MP3_FRAME * FRAMES_PER_CHUNK
   const parts: Uint8Array[] = []

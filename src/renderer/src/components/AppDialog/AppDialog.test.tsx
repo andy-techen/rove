@@ -106,6 +106,20 @@ describe('AppDialog settings', () => {
     expect(window.api.setTextSize).toHaveBeenCalledWith('large')
   })
 
+  it('makes exports smaller', async () => {
+    const user = openAt('settings')
+    await user.click(screen.getByRole('button', { name: t('settings.exportQualities.smaller') }))
+    expect(window.api.setExportPrefs).toHaveBeenCalledWith({ quality: 'smaller' })
+  })
+
+  it('picks the font videos start in', async () => {
+    const user = openAt('settings')
+    const name = t('export.video.fonts.clean')
+    await user.click(screen.getByRole('button', { name: t('settings.videoFontButton', { name }) }))
+    await user.click(screen.getByRole('button', { name: t('export.video.fonts.typewriter') }))
+    expect(window.api.setExportPrefs).toHaveBeenCalledWith({ font: 'typewriter' })
+  })
+
   it('opens the mic check', async () => {
     const onMicCheck = vi.fn()
     const user = openAt('settings', onMicCheck)

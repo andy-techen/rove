@@ -1,5 +1,6 @@
 import type { SongLyrics } from '../../state/lyrics/lyrics'
-import { DEFAULT_FONT, FontId, fontFamilyOf } from './videoFonts'
+import { DEFAULT_FONT, FontId } from '@shared/videoFonts'
+import { fontFamilyOf } from './videoFonts'
 import {
   Align,
   Position,
