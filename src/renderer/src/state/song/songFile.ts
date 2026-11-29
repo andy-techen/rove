@@ -13,6 +13,6 @@ export async function exportSongFile(song: {
     await song.saveNow()
     if (await window.api.exportSongFile(song.dir)) showSnack(t('songFile.exported'))
   } catch {
-    showSnack(t('songFile.exportFailed'))
+    showSnack(t('songFile.exportFailed'), 'problem')
   }
 }

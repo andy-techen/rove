@@ -30,6 +30,6 @@ describe('exportSongFile', () => {
   it('says when the project could not be written', async () => {
     vi.mocked(window.api.exportSongFile).mockRejectedValueOnce(new Error('disk full'))
     await exportSongFile(openSong())
-    expect(showSnack).toHaveBeenCalledWith(t('songFile.exportFailed'))
+    expect(showSnack).toHaveBeenCalledWith(t('songFile.exportFailed'), 'problem')
   })
 })

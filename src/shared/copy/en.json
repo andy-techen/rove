@@ -107,7 +107,7 @@
       "volume": "Sets the volume just under your lead",
       "both": "Moves each phrase to meet your lead and sets the volume just under it",
       "done": "Synced with your lead.",
-      "inSync": "Already with your lead."
+      "inSync": "Already in sync with your lead."
     }
   },
   "timeline": {
@@ -334,6 +334,9 @@
     "notASong": "That isn't a Rove project.",
     "tooLarge": "This song is too big to export as one file."
   },
+  "snackbar": {
+    "dismiss": "Close message"
+  },
   "appDialog": {
     "sections": "Sections",
     "close": "Close",
@@ -346,7 +349,7 @@
     "pitch": "Pay once, and it’s yours to keep. It unlocks:",
     "features": {
       "vocalRemoval": "Take the vocals out of any song you add",
-      "autoPolish": "Auto polish: Rove sets your sound for you, and learns your taste as you go",
+      "autoPolish": "Auto-polish: Rove sets your sound for you, and learns your taste as you go",
       "tuning": "Tuning: gently pulls your notes into the song's key"
     },
     "buy": "Get Premium",
@@ -477,7 +480,7 @@
     "startFresh": "Start fresh",
     "startFreshDetail": "Forgets your settings and restarts Rove. Your songs stay.",
     "clearCache": "Clear cache",
-    "cacheCleared": "Cleared.",
+    "cacheCleared": "Space freed up.",
     "clearAll": "Clear all data…",
     "clearAllTitle": "Clear all data?",
     "clearAllWarning": "Rove will forget your shortcuts, look, wishlist, sound check and layout, then restart like new. Your songs, recordings, exports, folders and Premium stay.",
@@ -537,6 +540,7 @@
     "removingPercent": "{percent}%",
     "stopRemovingVocals": "Stop removing vocals",
     "restoreVocals": "Restore vocals",
+    "vocalsRemoved": "Vocals removed. Now it's just you and the music.",
     "removeVocalsFailed": "Couldn't remove the vocals. Try again, or try another copy of the song.",
     "clickNoBeat": "No steady beat found in this music",
     "reset": "Back to the original speed and key",

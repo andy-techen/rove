@@ -4,6 +4,7 @@ import { encodeWav } from '../../audio/encode/wav'
 import { removeVocals } from '../../audio/separation/removeVocals'
 import { vocalsRemoved, withVocalsBack, withoutVocals } from '../song/project'
 import type { NewAudio, Song } from '../song/useSong'
+import { showSnack } from '../ui/snackbar'
 
 /** Whether a backing track plays its song as it is, is having the vocals removed, or not. */
 export type VocalsState =
@@ -86,6 +87,7 @@ export function useVocalRemoval(song: Song, trackId: string | null): VocalRemova
       const now = latest.current.song
       if (now && added.length) {
         await latest.current.saveProject(withoutVocals(now.data, id, instrumentals), added)
+        showSnack(t('music.vocalsRemoved'))
       }
     } catch (failure) {
       if (!isStop(failure)) setError(t('music.removeVocalsFailed'))

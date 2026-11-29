@@ -110,9 +110,11 @@ export function useAutoPolish(
     // That it worked is a passing note; the knobs' sparkles say what changed. A clipped
     // take instead keeps its warning in the panel, where the singer can act on it.
     if (!profile.clipped) {
+      // One idea per sentence: a moved volume says what changed, so the take isn't also
+      // described as balanced.
       const done = suggestion.taste
         ? t('polish.auto.doneTaste')
-        : suggestion.reasons.includes('balanced')
+        : !volume && suggestion.reasons.includes('balanced')
           ? t('polish.auto.reasons.balanced')
           : t('polish.auto.done')
       const moved = !volume

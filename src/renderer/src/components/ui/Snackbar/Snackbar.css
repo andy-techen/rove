@@ -14,6 +14,8 @@
   align-items: center;
   gap: var(--space-3);
   margin: 0;
+  /* As wide as its words, wrapping only past the narrow layout width. */
+  width: fit-content;
   max-width: var(--layout-narrow-max);
   padding: var(--space-4) var(--space-6);
   border-radius: var(--radius-lg);
@@ -24,10 +26,40 @@
   animation: snackbar-in var(--duration-gentle) ease-out;
 }
 
-/* Green: it went well. */
 .snackbar .icon {
   flex-shrink: 0;
+}
+
+/* Green: it went well. */
+.snackbar-done > .icon {
   color: var(--color-good);
+}
+
+/* Nothing changed: no colour to celebrate or worry about. */
+.snackbar-note > .icon {
+  color: var(--color-bg);
+}
+
+/* Red: it didn't work. It stays, so its close button takes clicks. */
+.snackbar-problem {
+  pointer-events: auto;
+}
+
+.snackbar-problem > .icon {
+  color: var(--color-danger);
+}
+
+/* The snackbar is inverted, so its button inverts too. */
+/* Pinned to the far right, even when the words wrap. */
+.snackbar-close {
+  margin-left: auto;
+  color: var(--color-bg);
+  --hover-fill: var(--color-text-muted);
+}
+
+/* IconButton's hover turns the icon --color-text, which is this snackbar's background. */
+.snackbar-close:hover:not(:disabled) {
+  color: var(--color-bg);
 }
 
 @keyframes snackbar-in {

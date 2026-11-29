@@ -54,12 +54,18 @@ hears.
   reads better broken up: steps on their own lines, options or parts as bullets.
 - **Visible text is for names, values and warnings** the singer must act on (a song
   name, a time, "Too loud!").
-- **Asking Rove to do something gets a snackbar.** When the singer explicitly has Rove
-  act for them (Auto polish, a suggested key, Line up), a `Snackbar` says it happened,
-  even when it's instant: the point is to show something took place, not that it took
-  time. Add the next step when there is one ("Sing it again to hear yourself in the new
-  key."). Direct changes (turning a knob, dragging a clip) don't get one: the control
-  already shows the change.
+- **When Rove does something, a snackbar says so.** When the singer has Rove act for
+  them (Auto-polish, a suggested key, Line up), or Rove changes something on its own
+  (setting the music under a first take), a `Snackbar` says it happened, even when it's
+  instant: the point is to show something took place, not that it took time. Add the
+  next step when there is one ("Sing it again to hear yourself in the new key."). Direct
+  changes (turning a knob, dragging a clip) don't get one: the control already shows
+  the change.
+- **A snackbar's tone matches what happened.** `done` (a green tick) when it worked;
+  `note` when nothing changed and the message says why ("Already in time with the
+  music."); `problem` (a red warning) when it didn't work. A problem stays until it's
+  closed, so there's time to read what to try. A problem that belongs to a control on
+  screen (a failed vocal removal) stays beside that control instead.
 - **Settings come in titled groups** (Recording, Folders, Look), each on a soft card with no
   border, like Your voice. Steps that can't be undone go last, in the Danger zone (a
   faintly red card, one row per step saying what it does), as `danger` buttons.
@@ -140,7 +146,7 @@ Reach for these before writing new markup:
 | `Segmented`     | A few choices side by side, one on (views, tabs, a count): a `role="group"` of `aria-pressed` buttons. No accent fill.                                                          |
 | `raised`        | The class for a raised surface (a popover, the chord picker): border, raised fill, and the button fills that show on it (`ui/Raised`).                                          |
 | `HelpTip`       | A "?" that reveals help on hover or focus: `text` for a sentence; `lines` (steps) and `items` (bullets) for longer help.                                                        |
-| `Snackbar`      | One-off news the singer needn't act on ("Auto-polished."), bottom left: call `showSnack(text)`. Warnings and errors stay beside their control.                                  |
+| `Snackbar`      | One-off news ("Auto-polished."), bottom left: call `showSnack(text, tone)`. A `problem` stays until closed.                                                                     |
 | `Logo`          | The app icon with the "rove" wordmark (top bar `sm`, full-screen headings `lg`).                                                                                                |
 
 If a pattern repeats in two places, promote it to `ui/`. Something that has been copied

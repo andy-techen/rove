@@ -92,7 +92,7 @@ export function useExport(song: Song, parts: ChordPart[], watching: () => boolea
         if (!watching()) showSnack(t('export.doneSnack', { name: fileName(filePath) }))
       } catch {
         setState({ status: 'failed', songName: open.data.name })
-        if (!watching()) showSnack(t('export.failedSnack', { name: open.data.name }))
+        if (!watching()) showSnack(t('export.failedSnack', { name: open.data.name }), 'problem')
       }
     },
     reset: () => setState({ status: 'idle' })

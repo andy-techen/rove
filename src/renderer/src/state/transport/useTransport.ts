@@ -506,12 +506,13 @@ export function useTransport(
     if (kind === 'syncHarmony') {
       const fix = leadFix(trackId, clip, take)
       if (!fix) return
-      if (!fix.phrases && fix.volume === null) return showSnack(t('transport.harmonySync.inSync'))
+      if (!fix.phrases && fix.volume === null)
+        return showSnack(t('transport.harmonySync.inSync'), 'note')
       return applyFix({ kind, trackId, clipId, ...fix }, false)
     }
     const lag = await musicLag(trackId, clip, take)
-    if (lag === null) showSnack(t('transport.lineUp.unclear'))
-    else if (Math.abs(lag) < MIN_LINE_UP_SEC) showSnack(t('transport.lineUp.inTime'))
+    if (lag === null) showSnack(t('transport.lineUp.unclear'), 'note')
+    else if (Math.abs(lag) < MIN_LINE_UP_SEC) showSnack(t('transport.lineUp.inTime'), 'note')
     else applyFix({ kind, trackId, clipIds: [clipId], bySec: lag }, false)
   }
 
