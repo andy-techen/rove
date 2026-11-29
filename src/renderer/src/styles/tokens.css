@@ -118,8 +118,8 @@
   --size-progress-bar: 6px;
   --size-scrollbar-inset: 3px;
   --size-playhead: 2px;
-  --size-switch-width: 30px;
-  --size-switch-height: 18px;
+  --size-switch-width: 36px;
+  --size-switch-height: 22px;
   /* Knobs; their strokes are in the drawing's 100-unit box, so they scale with it. */
   --size-knob-sm: 34px;
   --size-knob-md: 48px;
