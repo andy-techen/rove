@@ -14,16 +14,58 @@ import {
 
 export { PeakAccumulator }
 
-/** Draws min/max pairs as one vertical bar per canvas pixel, centred vertically. */
+/** Rounded bars instead of a filled shape: one every `step` px, `width` wide. */
+export interface PeakBars {
+  step: number
+  width: number
+  /** Px from the clip's start to the first drawn pixel, so bars stay put as it scrolls. */
+  from: number
+}
+
+/** Each bar of the Bars style: where it starts and its loudest min/max over its step. */
+export function peakBars(
+  peaks: Float32Array,
+  { step, from }: Pick<PeakBars, 'step' | 'from'>
+): { x: number; min: number; max: number }[] {
+  const pixels = peaks.length / 2
+  const bars: { x: number; min: number; max: number }[] = []
+  for (let x = -(from % step) || 0; x < pixels; x += step) {
+    let min = 0
+    let max = 0
+    for (let p = Math.max(0, x); p < Math.min(pixels, x + step); p++) {
+      min = Math.min(min, peaks[p * 2])
+      max = Math.max(max, peaks[p * 2 + 1])
+    }
+    bars.push({ x, min, max })
+  }
+  return bars
+}
+
+/**
+ * Draws min/max pairs centred vertically: one bar per canvas pixel, or rounded bars
+ * spaced apart with `bars`.
+ */
 export function drawPeaks(
   ctx: CanvasRenderingContext2D,
   peaks: Float32Array,
   height: number,
   /** Enlarges the waveform (`waveScale`); anything past the lane's edge is cut off. */
-  scale = 1
+  scale = 1,
+  bars?: PeakBars
 ): void {
   const mid = height / 2
   const fit = (v: number): number => Math.max(-1, Math.min(1, v * scale))
+  if (bars) {
+    // Quiet stretches still show as a row of dots, so the clip never looks empty.
+    ctx.beginPath()
+    for (const { x, min, max } of peakBars(peaks, bars)) {
+      const top = Math.min(mid - fit(max) * mid, mid - bars.width / 2)
+      const bottom = Math.max(mid - fit(min) * mid, mid + bars.width / 2)
+      ctx.roundRect(x, top, bars.width, bottom - top, bars.width / 2)
+    }
+    ctx.fill()
+    return
+  }
   for (let x = 0; x < peaks.length / 2; x++) {
     const top = mid - fit(peaks[x * 2 + 1]) * mid
     const bottom = mid - fit(peaks[x * 2]) * mid

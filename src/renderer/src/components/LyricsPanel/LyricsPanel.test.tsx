@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { t } from '@shared/copy'
@@ -46,6 +46,16 @@ const searchBox = (): HTMLElement =>
   screen.getByRole('searchbox', { name: t('lyrics.searchLabel') })
 
 describe('LyricsPanel', () => {
+  it('makes the words bigger, and remembers it next time', async () => {
+    const smaller = { name: t('lyrics.smaller') }
+    renderPanel(timed)
+    expect(screen.getByRole('button', smaller)).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: t('lyrics.larger') }))
+    cleanup()
+    renderPanel(timed)
+    expect(screen.getByRole('button', smaller)).toBeEnabled()
+  })
+
   it('searches for what was typed and uses the match picked', async () => {
     vi.mocked(window.api.searchLyrics).mockResolvedValueOnce([match])
     const { onChange } = renderPanel(null)

@@ -3,8 +3,10 @@ import {
   APPEARANCE_CHANNELS,
   TextSize,
   Theme,
+  WaveformStyle,
   parseTextSize,
-  parseTheme
+  parseTheme,
+  parseWaveformStyle
 } from '@shared/preferences/appearance'
 import { refreshMenu } from '../../menu'
 import { jsonStore } from '../files/jsonStore'
@@ -14,28 +16,36 @@ import { USER_DATA_FILES } from '../files/userData'
 interface Appearance {
   theme: Theme
   textSize: TextSize
+  waveform: WaveformStyle
 }
+
+const DEFAULTS: Appearance = { theme: 'system', textSize: 'medium', waveform: 'filled' }
 
 const store = jsonStore<Appearance>(
   USER_DATA_FILES.appearance.name,
   (raw) => {
     const r = raw as Partial<Record<keyof Appearance, unknown>> | null
-    return { theme: parseTheme(r?.theme), textSize: parseTextSize(r?.textSize) }
+    return {
+      theme: parseTheme(r?.theme),
+      textSize: parseTextSize(r?.textSize),
+      waveform: parseWaveformStyle(r?.waveform)
+    }
   },
-  { theme: 'system', textSize: 'medium' }
+  DEFAULTS
 )
 
-let appearance: Appearance = { theme: 'system', textSize: 'medium' }
+let appearance: Appearance = DEFAULTS
 
 export const currentTheme = (): Theme => appearance.theme
 
 /** How much a new window zooms its page for the chosen text size. */
 export const currentZoom = (): number => TEXT_SIZE_ZOOM[appearance.textSize]
 
-/** Tells a window which theme and text size are chosen, so menus and settings can tick them. */
+/** Tells a window what look is chosen, so menus, settings and the timeline follow it. */
 export function reportAppearance(win: BrowserWindow): void {
   win.webContents.send(APPEARANCE_CHANNELS.changed, appearance.theme)
   win.webContents.send(APPEARANCE_CHANNELS.textSizeChanged, appearance.textSize)
+  win.webContents.send(APPEARANCE_CHANNELS.waveformChanged, appearance.waveform)
 }
 
 async function save(next: Appearance): Promise<void> {
@@ -74,4 +84,9 @@ export async function registerAppearanceIpc(): Promise<void> {
   nativeTheme.themeSource = appearance.theme
   ipcMain.handle(APPEARANCE_CHANNELS.set, (_e, raw: unknown) => setTheme(raw))
   ipcMain.handle(APPEARANCE_CHANNELS.setTextSize, (_e, raw: unknown) => setTextSize(raw))
+  ipcMain.handle(APPEARANCE_CHANNELS.setWaveform, async (_e, raw: unknown) => {
+    const waveform = parseWaveformStyle(raw)
+    await save({ ...appearance, waveform })
+    return waveform
+  })
 }

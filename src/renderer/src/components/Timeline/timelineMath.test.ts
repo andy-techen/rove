@@ -4,6 +4,7 @@ import {
   followPlayhead,
   formatTick,
   minorStep,
+  peakBars,
   pickTickStep,
   tickTimes,
   timelineLength,
@@ -85,5 +86,21 @@ describe('followPlayhead', () => {
 
   it('jumps back when the playhead is left of the view', () => {
     expect(followPlayhead(100, 2000, 1000)).toBe(0)
+  })
+})
+
+describe('peakBars', () => {
+  // Min/max pairs for six pixels: loud in the third, quiet elsewhere.
+  const peaks = new Float32Array([-0.1, 0.1, -0.1, 0.1, -0.8, 0.9, -0.1, 0.1, 0, 0, 0, 0])
+
+  it('gives each bar the loudest of the pixels it covers', () => {
+    expect(peakBars(peaks, { step: 3, from: 0 })).toEqual([
+      { x: 0, min: expect.closeTo(-0.8), max: expect.closeTo(0.9) },
+      { x: 3, min: expect.closeTo(-0.1), max: expect.closeTo(0.1) }
+    ])
+  })
+
+  it('keeps bars where they sit in the clip when only part of it is drawn', () => {
+    expect(peakBars(peaks, { step: 3, from: 4 }).map((b) => b.x)).toEqual([-1, 2, 5])
   })
 })

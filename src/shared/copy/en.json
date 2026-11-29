@@ -492,6 +492,11 @@
       "medium": "Medium",
       "large": "Large"
     },
+    "waveform": "Waveforms",
+    "waveforms": {
+      "filled": "Filled",
+      "bars": "Bars"
+    },
     "groups": {
       "recording": "Recording",
       "look": "Look",
@@ -728,6 +733,8 @@
     "label": "Lyrics",
     "show": "Show lyrics",
     "hide": "Hide lyrics",
+    "smaller": "Smaller lyrics",
+    "larger": "Larger lyrics",
     "byArtist": "{title} · {artist}",
     "searchLabel": "Song and artist",
     "searchPlaceholder": "Search by song and artist",

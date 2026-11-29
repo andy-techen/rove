@@ -348,7 +348,7 @@ before anything is tuned for playback or export.
 | `~/Music/Rove Exports/`            | Exports, unless the singer saves them elsewhere                   |
 | `userData/state.json`              | Which songs were open, in tab order, and the active one           |
 | `userData/keymap.json`             | Shortcuts the singer rebound                                      |
-| `userData/appearance.json`         | Match System, Light or Dark                                       |
+| `userData/appearance.json`         | Theme, text size and waveform style                               |
 | `userData/recording.json`          | What Rove does after each take (line up, sync, polish, best take) |
 | `userData/exportPrefs.json`        | Export quality, and the font a video's words start in             |
 | `userData/license.json`            | The license key that unlocks premium on this Mac                  |

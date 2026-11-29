@@ -1,6 +1,6 @@
 import { CSSProperties, ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { t } from '@shared/copy'
-import { TEXT_SIZES, THEMES } from '@shared/preferences/appearance'
+import { TEXT_SIZES, THEMES, WAVEFORM_STYLES } from '@shared/preferences/appearance'
 import { AFTER_TAKE, type AfterTake } from '@shared/preferences/recording'
 import { EXPORT_QUALITIES } from '@shared/preferences/exporting'
 import { fontFamilyOf, fontsOnThisMachine } from '../../audio/export/videoFonts'
@@ -8,7 +8,7 @@ import { useExportPrefs } from '../../state/song/useExportPrefs'
 import { FontGrid } from '../FontGrid'
 import { raised } from '../ui/Raised'
 import { useOutsideClose } from '../ui/useOutsideClose'
-import { useTextSize, useTheme } from '../../state/ui/colorScheme'
+import { useTextSize, useTheme, useWaveformStyle } from '../../state/ui/colorScheme'
 import { showSnack } from '../../state/ui/snackbar'
 import { Button } from '../ui/Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
@@ -27,6 +27,10 @@ const QUALITY_OPTIONS = EXPORT_QUALITIES.map((value) => ({
 const TEXT_SIZE_OPTIONS = TEXT_SIZES.map((value) => ({
   value,
   label: t(`settings.textSizes.${value}`)
+}))
+const WAVEFORM_OPTIONS = WAVEFORM_STYLES.map((value) => ({
+  value,
+  label: t(`settings.waveforms.${value}`)
 }))
 
 interface FolderProps {
@@ -253,6 +257,7 @@ interface Props {
 export function SettingsSection({ onMicCheck }: Props): React.JSX.Element {
   const { theme, setTheme } = useTheme()
   const { textSize, setTextSize } = useTextSize()
+  const waveform = useWaveformStyle()
 
   return (
     <div className="settings">
@@ -280,6 +285,14 @@ export function SettingsSection({ onMicCheck }: Props): React.JSX.Element {
             options={TEXT_SIZE_OPTIONS}
             value={textSize}
             onChange={setTextSize}
+          />
+        </SettingRow>
+        <SettingRow label={t('settings.waveform')}>
+          <Segmented
+            label={t('settings.waveform')}
+            options={WAVEFORM_OPTIONS}
+            value={waveform}
+            onChange={(style) => void window.api.setWaveform(style)}
           />
         </SettingRow>
       </SettingsGroup>

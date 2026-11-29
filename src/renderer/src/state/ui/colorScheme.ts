@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import type { TextSize, Theme } from '@shared/preferences/appearance'
+import type { TextSize, Theme, WaveformStyle } from '@shared/preferences/appearance'
 import { DEFAULT_SCHEME } from './constants'
 
 export type ColorScheme = 'light' | 'dark'
@@ -36,3 +36,26 @@ export function useTextSize(): { textSize: TextSize; setTextSize(size: TextSize)
   useEffect(() => window.api.onTextSize(setChoice), [])
   return { textSize, setTextSize: (next) => void window.api.setTextSize(next) }
 }
+
+// One subscription however many waveforms are on screen.
+let waveform: WaveformStyle = 'filled'
+const waveformListeners = new Set<() => void>()
+let stopWaveform: (() => void) | null = null
+
+function subscribeWaveform(onChange: () => void): () => void {
+  waveformListeners.add(onChange)
+  stopWaveform ??= window.api.onWaveform((style) => {
+    waveform = style
+    waveformListeners.forEach((listener) => listener())
+  })
+  return () => {
+    waveformListeners.delete(onChange)
+    if (waveformListeners.size > 0) return
+    stopWaveform?.()
+    stopWaveform = null
+  }
+}
+
+/** How waveforms are drawn: filled, or rounded bars. */
+export const useWaveformStyle = (): WaveformStyle =>
+  useSyncExternalStore(subscribeWaveform, () => waveform)

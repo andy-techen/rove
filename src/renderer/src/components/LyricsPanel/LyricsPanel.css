@@ -1,4 +1,5 @@
 .lyrics-panel {
+  --lyrics-scale: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -34,11 +35,23 @@
   white-space: nowrap;
 }
 
-.lyrics-timing {
+/* Timing on the left, the words' size on the right. */
+.lyrics-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-7) var(--space-4);
+}
+
+.lyrics-timing,
+.lyrics-size {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-7) var(--space-4);
+}
+
+.lyrics-size {
+  margin-left: auto;
 }
 
 .lyrics-offset,
@@ -55,7 +68,7 @@
 }
 
 .lyrics-note {
-  padding: 0 var(--space-7) var(--space-4);
+  margin: 0;
 }
 
 .lyrics-status:empty {
@@ -83,7 +96,7 @@
   border-radius: var(--radius-md);
   background: none;
   color: var(--color-text);
-  font-size: var(--font-size-lead);
+  font-size: calc(var(--font-size-lead) * var(--lyrics-scale));
   line-height: 1.4;
   text-align: left;
   transition:

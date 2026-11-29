@@ -2,8 +2,16 @@ import { useEffect, useRef } from 'react'
 import { PeakAccumulator, overviewOf, waveScale } from '../../audio/mix/peaks'
 import { TARGET_PEAK_DB } from '../../audio/engine/constants'
 import { dbToGain } from '../../audio/dsp/units'
-import { useColorScheme } from '../../state/ui/colorScheme'
-import { drawPeaks } from './timelineMath'
+import type { WaveformStyle } from '@shared/preferences/appearance'
+import { useColorScheme, useWaveformStyle } from '../../state/ui/colorScheme'
+import { WAVE_BAR_STEP_PX, WAVE_BAR_WIDTH_PX } from './constants'
+import { drawPeaks, type PeakBars } from './timelineMath'
+
+/** Bars in canvas px for this style, starting `fromPx` (on screen) into the clip. */
+const barsFor = (style: WaveformStyle, dpr: number, fromPx: number): PeakBars | undefined =>
+  style === 'bars'
+    ? { step: WAVE_BAR_STEP_PX * dpr, width: WAVE_BAR_WIDTH_PX * dpr, from: fromPx * dpr }
+    : undefined
 
 interface Props {
   audio: AudioBuffer
@@ -30,6 +38,7 @@ export function Waveform({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   // The colour comes from CSS, so a theme switch needs a redraw.
   const scheme = useColorScheme()
+  const style = useWaveformStyle()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -45,9 +54,10 @@ export function Waveform({
       ctx,
       overview.resample(canvas.width, bucketsPerSec / (pxPerSec * dpr), offset * bucketsPerSec),
       canvas.height,
-      waveScale(overview.peak)
+      waveScale(overview.peak),
+      barsFor(style, dpr, left)
     )
-  }, [audio, offset, pxPerSec, width, height, scheme])
+  }, [audio, offset, pxPerSec, left, width, height, scheme, style])
 
   return <canvas ref={canvasRef} className="waveform" style={{ left, width, height }} />
 }
@@ -77,6 +87,7 @@ export function LiveWaveform({
   viewWidth
 }: LiveProps): React.JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const style = useWaveformStyle()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -102,13 +113,14 @@ export function LiveWaveform({
           (viewFrom / pxPerSec) * bucketsPerSec
         ),
         canvas.height,
-        LIVE_SCALE
+        LIVE_SCALE,
+        barsFor(style, dpr, viewFrom)
       )
       raf = requestAnimationFrame(draw)
     }
     raf = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(raf)
-  }, [peaks, sampleRate, pxPerSec, height, viewFrom, viewWidth])
+  }, [peaks, sampleRate, pxPerSec, height, viewFrom, viewWidth, style])
 
   return <canvas ref={canvasRef} className="waveform" style={{ height }} />
 }

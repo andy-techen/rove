@@ -3,7 +3,7 @@ import { onTestFinished, vi } from 'vitest'
 import { KeymapOverrides, parseOverrides } from '@shared/preferences/keymap'
 import type { MenuAction } from '@shared/preferences/menu'
 import type { LyricsResult } from '@shared/online/lyrics'
-import type { TextSize, Theme } from '@shared/preferences/appearance'
+import type { TextSize, Theme, WaveformStyle } from '@shared/preferences/appearance'
 import {
   RECORDING_DEFAULTS,
   type AfterTake,
@@ -122,6 +122,11 @@ export function createFakeApi(): FakeApi {
     setTextSize: vi.fn(async (size: TextSize) => size),
     onTextSize: vi.fn((listener: (size: TextSize) => void) => {
       listener('medium')
+      return () => {}
+    }),
+    setWaveform: vi.fn(async (style: WaveformStyle) => style),
+    onWaveform: vi.fn((listener: (style: WaveformStyle) => void) => {
+      listener('filled')
       return () => {}
     }),
     setRecordingPref: vi.fn(async (key: AfterTake, on: boolean) => ({

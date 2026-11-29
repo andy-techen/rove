@@ -5,6 +5,10 @@ export const LANE_HEIGHT = 88
 export const CLIP_INSET = 6
 export const CLIP_HEIGHT = LANE_HEIGHT - CLIP_INSET * 2
 
+// The Bars waveform style, in px on screen: one rounded bar every step, this wide.
+export const WAVE_BAR_STEP_PX = 5
+export const WAVE_BAR_WIDTH_PX = 3
+
 // Pointer gestures.
 // A clip edge this close (on screen) to something worth lining up with snaps onto it.
 export const SNAP_PX = 8

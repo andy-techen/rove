@@ -6,7 +6,7 @@ import type {
 import type { ExportsApi } from '../shared/exportFormats'
 import type { KeymapOverrides } from '../shared/preferences/keymap'
 import type { LyricsResult } from '../shared/online/lyrics'
-import type { TextSize, Theme } from '../shared/preferences/appearance'
+import type { TextSize, Theme, WaveformStyle } from '../shared/preferences/appearance'
 import type { AfterTake, RecordingPrefs } from '../shared/preferences/recording'
 import type { ExportPrefs } from '../shared/preferences/exporting'
 import type { ActivationResult, LicenseStatus } from '../shared/license/license'
@@ -134,6 +134,10 @@ export interface RoveApi {
   setTextSize(size: TextSize): Promise<TextSize>
   /** Listens for the chosen text size (now, then on each change); returns an unsubscribe. */
   onTextSize(listener: (size: TextSize) => void): () => void
+  /** How waveforms are drawn on the timeline, remembered for next time. */
+  setWaveform(style: WaveformStyle): Promise<WaveformStyle>
+  /** Listens for the chosen waveform style (now, then on each change); returns an unsubscribe. */
+  onWaveform(listener: (style: WaveformStyle) => void): () => void
   /** Turns one of the things Rove does after each take on or off, remembered for next time. */
   setRecordingPref(key: AfterTake, on: boolean): Promise<RecordingPrefs>
   /** Listens for what Rove does after each take (now, then on each change). */

@@ -6,7 +6,8 @@ import { useShortcuts } from '../../state/commands/shortcuts'
 import { IconButton } from '../ui/IconButton'
 import { LyricsSearch } from './LyricsSearch'
 import { LyricsView } from './LyricsView'
-import { NUDGE_SEC } from './constants'
+import { useLyricsScale } from '../../state/lyrics/useLyricsScale'
+import { LYRICS_SCALES, NUDGE_SEC } from './constants'
 import './LyricsPanel.css'
 
 interface Props {
@@ -38,9 +39,15 @@ export function LyricsPanel({
   const [searching, setSearching] = useState(false)
   const shown = searching ? null : lyrics
   const showSearch = !shown
+  const size = useLyricsScale(LYRICS_SCALES)
 
   return (
-    <aside className="lyrics-panel" aria-label={t('lyrics.label')}>
+    <aside
+      className="lyrics-panel"
+      aria-label={t('lyrics.label')}
+      // The singer's chosen size; the stylesheet scales the words by it.
+      style={{ '--lyrics-scale': size.scale } as React.CSSProperties}
+    >
       <header className="lyrics-header">
         <div className="lyrics-heading">
           <h2>{t('lyrics.title')}</h2>
@@ -79,28 +86,46 @@ export function LyricsPanel({
         />
       ) : (
         <>
-          {isTimed(shown) ? (
-            <div className="lyrics-timing">
+          <div className="lyrics-tools">
+            {isTimed(shown) ? (
+              <div className="lyrics-timing">
+                <IconButton
+                  icon="minus"
+                  iconSize="secondary"
+                  label={t('lyrics.earlier')}
+                  disabled={locked}
+                  onClick={() => onNudge(-NUDGE_SEC)}
+                />
+                <span className="lyrics-offset">{formatOffset(shown.offsetSec)}</span>
+                <IconButton
+                  icon="plus"
+                  iconSize="secondary"
+                  label={t('lyrics.later')}
+                  disabled={locked}
+                  onClick={() => onNudge(NUDGE_SEC)}
+                />
+                <HelpTip text={t('lyrics.timingHint')} />
+              </div>
+            ) : (
+              <p className="lyrics-note">{t('lyrics.untimed')}</p>
+            )}
+            <div className="lyrics-size">
               <IconButton
-                icon="minus"
+                icon="textSmaller"
                 iconSize="secondary"
-                label={t('lyrics.earlier')}
-                disabled={locked}
-                onClick={() => onNudge(-NUDGE_SEC)}
+                label={t('lyrics.smaller')}
+                disabled={!size.canShrink}
+                onClick={() => size.step(-1)}
               />
-              <span className="lyrics-offset">{formatOffset(shown.offsetSec)}</span>
               <IconButton
-                icon="plus"
+                icon="textLarger"
                 iconSize="secondary"
-                label={t('lyrics.later')}
-                disabled={locked}
-                onClick={() => onNudge(NUDGE_SEC)}
+                label={t('lyrics.larger')}
+                disabled={!size.canGrow}
+                onClick={() => size.step(1)}
               />
-              <HelpTip text={t('lyrics.timingHint')} />
             </div>
-          ) : (
-            <p className="lyrics-note">{t('lyrics.untimed')}</p>
-          )}
+          </div>
           <LyricsView lyrics={shown} position={position} onSeek={onSeek} />
         </>
       )}

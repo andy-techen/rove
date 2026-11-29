@@ -5,8 +5,10 @@ import {
   APPEARANCE_CHANNELS,
   TextSize,
   Theme,
+  WaveformStyle,
   parseTextSize,
-  parseTheme
+  parseTheme,
+  parseWaveformStyle
 } from '@shared/preferences/appearance'
 import { CATALOG_CHANNELS } from '@shared/online/catalog'
 import {
@@ -76,6 +78,11 @@ function subscribe<T>(channel: string, parse: (raw: unknown) => T, cached?: T): 
 const onFullScreen = subscribe(FULL_SCREEN_CHANNEL, (full) => full === true, false)
 const onTheme = subscribe<Theme>(APPEARANCE_CHANNELS.changed, parseTheme, 'system')
 const onTextSize = subscribe<TextSize>(APPEARANCE_CHANNELS.textSizeChanged, parseTextSize, 'medium')
+const onWaveform = subscribe<WaveformStyle>(
+  APPEARANCE_CHANNELS.waveformChanged,
+  parseWaveformStyle,
+  'filled'
+)
 const onRecordingPrefs = subscribe<RecordingPrefs>(
   RECORDING_CHANNELS.changed,
   parseRecordingPrefs,
@@ -189,6 +196,8 @@ const api: RoveApi = {
   onTheme,
   setTextSize: (next) => ipcRenderer.invoke(APPEARANCE_CHANNELS.setTextSize, next),
   onTextSize,
+  setWaveform: (next) => ipcRenderer.invoke(APPEARANCE_CHANNELS.setWaveform, next),
+  onWaveform,
   setRecordingPref: async (key, on) =>
     parseRecordingPrefs(await ipcRenderer.invoke(RECORDING_CHANNELS.set, key, on)),
   onRecordingPrefs,
