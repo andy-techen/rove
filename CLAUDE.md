@@ -25,7 +25,7 @@ src/
     constants.ts       Other values both sides need
   renderer/src/
     audio/             Web Audio, by area: engine, mix, polish, pitch, music, voice,
-                       separation, export, encode, dsp, worklets
+                       separation, takes, export, encode, dsp, worklets
     state/             Logic and hooks, by area: song (project, undo, saving), editing,
                        tabs, transport, processing, lyrics, chords, voice, license,
                        commands, ui

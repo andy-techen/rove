@@ -11,6 +11,7 @@ const CONTEXT_ONLY_LABELS = {
   removeTrack: 'menu.removeTrack',
   lineUp: 'menu.lineUp',
   syncHarmony: 'menu.syncHarmony',
+  bestTake: 'menu.bestTake',
   makeHarmony: 'menu.makeHarmony',
   makeLead: 'menu.makeLead'
 } as const

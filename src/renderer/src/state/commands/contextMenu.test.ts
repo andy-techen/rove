@@ -12,6 +12,7 @@ const state = (overrides: Partial<MenuState> = {}): MenuState => ({
   canMoveDown: true,
   canLineUp: false,
   canSyncHarmony: false,
+  canBestTake: false,
   vocalPart: null,
   ...overrides
 })
@@ -38,6 +39,14 @@ describe('contextMenu', () => {
     expect(enabled(contextMenu('clip', state({ canLineUp: true, canEdit: false })))).not.toContain(
       'lineUp'
     )
+  })
+
+  it.each([
+    ['offers Best take where a clip was sung over again', true, true],
+    ['leaves Best take out where it was sung once', false, false]
+  ])('%s', (_, canBestTake, shown) => {
+    const items = contextMenu('clip', state({ canBestTake }))
+    expect(items.some((i) => i !== 'separator' && i.action === 'bestTake')).toBe(shown)
   })
 
   it('offers to make a lead a harmony, and a harmony a lead', () => {

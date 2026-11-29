@@ -1,4 +1,4 @@
-import { CSSProperties } from 'react'
+import { CSSProperties, useEffect, useRef } from 'react'
 import { t } from '@shared/copy'
 import { ClipGestureKind } from '../../state/editing/clipGestures'
 import { ClipShape } from '../../state/song/selectors'
@@ -23,6 +23,12 @@ export interface Props {
   /** Dragged this far up or down (px) towards another lane; null when not lifted. */
   liftY: number | null
   editable: boolean
+  /** Its take picker is open. */
+  takesOpen?: boolean
+  /** Open its take picker now: Best take just split the part. */
+  openTakes?: boolean
+  /** The take number was pressed: show the takes this line could come from. */
+  onTakes?(anchor: HTMLElement): void
   /** Pressed: on its own, or ⌘/⇧ to add it to the selection. */
   onSelect(mode: SelectMode): void
   /**
@@ -48,6 +54,9 @@ export function ClipView({
   selected,
   liftY,
   editable,
+  takesOpen = false,
+  openTakes = false,
+  onTakes,
   onSelect,
   onGesture
 }: Props): React.JSX.Element {
@@ -59,6 +68,15 @@ export function ClipView({
   const visibleTo = Math.min(width, viewWidth - left)
   const fadeInPx = clip.fadeIn * pxPerSec
   const fadeOutPx = clip.fadeOut * pxPerSec
+  const takeButton = useRef<HTMLButtonElement>(null)
+  const latestOnTakes = useRef(onTakes)
+  useEffect(() => {
+    latestOnTakes.current = onTakes
+  })
+  // Once when asked, not again each time the handler is made anew.
+  useEffect(() => {
+    if (openTakes && takeButton.current) latestOnTakes.current?.(takeButton.current)
+  }, [openTakes])
 
   return (
     <div
@@ -97,6 +115,27 @@ export function ClipView({
           )}
           {fadeOutPx > 0 && <line x1={width - fadeOutPx} y1={0} x2={width} y2={height} />}
         </svg>
+      )}
+      {editable && clip.take !== null && onTakes && (
+        // Not a press on the clip: no drag, no selection, no seek. Stopped out here, so
+        // the tooltip inside still hears the press and gets out of the picker's way.
+        <span className="clip-take-anchor" onPointerDown={(e) => e.stopPropagation()}>
+          <Tooltip text={t('bestTake.fromTake', { number: clip.take })}>
+            <button
+              ref={takeButton}
+              type="button"
+              className="clip-take"
+              aria-expanded={takesOpen}
+              aria-label={t('bestTake.fromTake', { number: clip.take })}
+              onClick={(e) => {
+                e.stopPropagation()
+                onTakes(e.currentTarget)
+              }}
+            >
+              {clip.take}
+            </button>
+          </Tooltip>
+        </span>
       )}
       {editable && (
         <>

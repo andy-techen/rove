@@ -1,25 +1,33 @@
 import { t } from '@shared/copy'
-import type { TakeOffer } from '../../state/transport/useTransport'
 import { Button } from '../ui/Button'
+import type { IconName } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { Tooltip } from '../ui/Tooltip'
 
 interface Props {
-  offer: TakeOffer
+  icon: IconName
+  label: string
+  /** What applying it does, as its tooltip. */
+  title: string
+  /** Rove is working on it: the button waits. */
+  busy?: boolean
   onApply(): void
   onDismiss(): void
 }
 
-function titleOf(offer: TakeOffer): string {
-  if (!offer.phrases) return t('transport.harmonySync.volume')
-  return t(offer.volume === null ? 'transport.harmonySync.timing' : 'transport.harmonySync.both')
-}
-
 /**
- * Offers to sync a just-recorded harmony with the lead at the top left of its lane, where
- * it stays whole and in view however short the clip is.
+ * Offers to do something for a just-recorded take (sync it with the lead, pick its best
+ * lines) at the top left of its lane, where it stays whole and in view however short the
+ * clip is.
  */
-export function TakeOfferBar({ offer, onApply, onDismiss }: Props): React.JSX.Element {
+export function TakeOfferBar({
+  icon,
+  label,
+  title,
+  busy = false,
+  onApply,
+  onDismiss
+}: Props): React.JSX.Element {
   return (
     <span
       className="take-offer"
@@ -27,9 +35,9 @@ export function TakeOfferBar({ offer, onApply, onDismiss }: Props): React.JSX.El
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
     >
-      <Tooltip text={titleOf(offer)}>
-        <Button variant="quiet" size="sm" icon="syncHarmony" onClick={onApply}>
-          {t('transport.harmonySync.apply')}
+      <Tooltip text={title}>
+        <Button variant="quiet" size="sm" icon={icon} onClick={onApply} disabled={busy}>
+          {label}
         </Button>
       </Tooltip>
       <IconButton
@@ -37,6 +45,7 @@ export function TakeOfferBar({ offer, onApply, onDismiss }: Props): React.JSX.El
         iconSize="secondary"
         label={t('transport.keepTake')}
         onClick={onDismiss}
+        disabled={busy}
       />
     </span>
   )

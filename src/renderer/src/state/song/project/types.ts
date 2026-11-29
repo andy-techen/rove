@@ -27,6 +27,20 @@ export interface Clip {
   semitones?: number
   /** Clips sharing a group id are picked, moved, copied and deleted together. */
   group?: string
+  /** A line Best take chose: the file of the take Rove picked for it, kept when it's swapped. */
+  pick?: string
+  /** A Best take line: how much louder its take plays (as a gain), to match the other takes. */
+  gain?: number
+}
+
+/**
+ * A vocal take as it was recorded, before later takes covered parts of it: what Best take
+ * picks lines from. Placed like a clip; the file's own clips, when it still has some, say
+ * where it sits now.
+ */
+export type Take = Pick<Clip, 'file' | 'start' | 'offset' | 'duration' | 'semitones'> & {
+  /** Set by Best take: the gain that brings this take to the level of the others. */
+  gain?: number
 }
 
 /**
@@ -58,6 +72,8 @@ export interface Track {
   /** Chords tracks only: the drums, once the track has played Beats. */
   beats?: BeatChart
   clips: Clip[]
+  /** Vocal tracks only: every take recorded on it, oldest first. */
+  takes?: Take[]
 }
 
 export interface Project {

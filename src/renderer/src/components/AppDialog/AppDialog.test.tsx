@@ -133,8 +133,8 @@ describe('AppDialog settings', () => {
     expect(window.api.setRecordingPref).toHaveBeenCalledWith('lineUp', false)
   })
 
-  it('offers polishing each take only with Premium', () => {
-    const polish = { name: t('settings.afterTake.polish') }
+  it.each(['polish', 'bestTake'] as const)('offers the %s setting only with Premium', (key) => {
+    const polish = { name: t(`settings.afterTake.${key}`) }
     const { unmount } = render(
       <AppDialog section="settings" onSection={vi.fn()} onClose={vi.fn()} onMicCheck={vi.fn()} />
     )

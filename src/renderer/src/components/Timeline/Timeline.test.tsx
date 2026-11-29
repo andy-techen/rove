@@ -78,6 +78,7 @@ const clip = (overrides: Partial<LaneView['clips'][number]> = {}) => ({
   audio: null,
   joinedBefore: false,
   joinedAfter: false,
+  take: null,
   ...overrides
 })
 
@@ -443,6 +444,60 @@ describe('Timeline', () => {
     })
     act(() => screen.getByRole('button', { name: t('transport.harmonySync.apply') }).focus())
     expect(await screen.findByRole('tooltip')).toHaveTextContent(t(key))
+  })
+
+  const bestTake = (overrides = {}) => ({
+    offerTrackId: null,
+    busy: false,
+    apply: vi.fn(),
+    dismiss: vi.fn(),
+    choicesFor: () => [
+      { number: 1, file: 'take-1.wav', playing: false, pick: true },
+      { number: 2, file: 'take-2.wav', playing: true, pick: false }
+    ],
+    applyAt: vi.fn(),
+    choose: vi.fn(),
+    chooseThroughout: vi.fn(),
+    showTakesOf: null,
+    shownTakes: vi.fn(),
+    ...overrides
+  })
+
+  it('opens the takes of the line Best take points to', () => {
+    const best = bestTake({ showTakesOf: { trackId: 'v1', clipId: 'c1' } })
+    renderTimeline({ tracks: [lane({ clips: [{ ...take, take: 2 }] })], bestTake: best })
+    expect(screen.getByRole('group', { name: t('bestTake.lineTakes') })).toBeInTheDocument()
+    expect(best.shownTakes).toHaveBeenCalled()
+  })
+
+  it('offers Best take on the lane just sung again', async () => {
+    const best = bestTake({ offerTrackId: 'v1' })
+    renderTimeline({ tracks: [lane({ clips: [take] })], bestTake: best })
+    await userEvent.click(screen.getByRole('button', { name: t('bestTake.apply') }))
+    expect(best.apply).toHaveBeenCalled()
+  })
+
+  it('swaps a Best take line to another take from its take number', async () => {
+    const best = bestTake()
+    renderTimeline({ tracks: [lane({ clips: [{ ...take, take: 2 }] })], bestTake: best })
+    await userEvent.click(
+      screen.getByRole('button', { name: t('bestTake.fromTake', { number: 2 }) })
+    )
+    const takes = screen.getByRole('group', { name: t('bestTake.lineTakes') })
+    expect(takes).toHaveTextContent(t('bestTake.rovePick'))
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: t('bestTake.takePicked', { number: 1 })
+      })
+    )
+    expect(best.choose).toHaveBeenCalledWith({ trackId: 'v1', clipId: 'c1' }, 'take-1.wav')
+    await userEvent.click(
+      screen.getByRole('button', { name: t('bestTake.throughout', { number: 2 }) })
+    )
+    expect(best.chooseThroughout).toHaveBeenCalledWith(
+      { trackId: 'v1', clipId: 'c1' },
+      'take-2.wav'
+    )
   })
 
   it('redoes the take being recorded from its own lane', async () => {

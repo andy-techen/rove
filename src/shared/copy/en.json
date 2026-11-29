@@ -110,6 +110,21 @@
       "inSync": "Already in sync with your lead."
     }
   },
+  "bestTake": {
+    "apply": "Best take",
+    "title": "Choose a take for each line",
+    "listening": "Listening to your takes…",
+    "done": "Mixed your best lines from {count} takes together.",
+    "pickEach": "Pick a take for each line. Rove's picks are marked.",
+    "already": "Your last take is already your best.",
+    "tryAgain": "Your takes changed while Rove listened. Try again.",
+    "fromTake": "From take {number}. Click to choose another.",
+    "lineTakes": "Takes for this line",
+    "take": "Take {number}",
+    "rovePick": "Rove's pick",
+    "takePicked": "Take {number}, Rove's pick",
+    "throughout": "Use take {number} for the whole part"
+  },
   "timeline": {
     "label": "Song timeline",
     "zoomIn": "Zoom in",
@@ -314,6 +329,7 @@
     "removeTrack": "Remove Track",
     "lineUp": "Line Up with the Music",
     "syncHarmony": "Sync Harmony with the Lead",
+    "bestTake": "Best Take",
     "makeHarmony": "Make Harmony",
     "makeLead": "Make Lead",
     "exportProject": "Export Project…",
@@ -348,9 +364,10 @@
   "premium": {
     "pitch": "Pay once, and it’s yours to keep. It unlocks:",
     "features": {
-      "vocalRemoval": "Take the vocals out of any song you add",
+      "vocalRemoval": "Remove vocals: takes the vocals out of any song you add",
       "autoPolish": "Auto-polish: Rove sets your sound for you, and learns your taste as you go",
-      "tuning": "Tuning: gently pulls your notes into the song's key"
+      "tuning": "Tuning: gently pulls your notes into the song's key",
+      "bestTake": "Best take: gets the best out of every take you sing"
     },
     "buy": "Get Premium",
     "buySoon": "Buying opens soon. For now, any license key unlocks Premium.",
@@ -489,7 +506,9 @@
       "syncHarmony": "Sync harmonies with the lead",
       "syncHarmonyHint": "Matches each harmony to the lead without asking.",
       "polish": "Polish each take",
-      "polishHint": "Sets Polish after each take, replacing your own tweaks."
+      "polishHint": "Sets Polish after each take, replacing your own tweaks.",
+      "bestTake": "Use Rove's best take",
+      "bestTakeHint": "When you sing a part again, plays Rove's pick for each line without asking."
     },
     "soundCheck": "Sound check",
     "freeSpace": "Free up space",

@@ -61,6 +61,9 @@ hears.
   next step when there is one ("Sing it again to hear yourself in the new key."). Direct
   changes (turning a knob, dragging a clip) don't get one: the control already shows
   the change.
+- **An offer can be found again.** When Rove offers to do something on a lane (Sync
+  harmony, Best take), the offer goes once it's used or closed, so the same action is
+  always on the right-click menu of what it acts on too.
 - **A snackbar's tone matches what happened.** `done` (a green tick) when it worked;
   `note` when nothing changed and the message says why ("Already in time with the
   music."); `problem` (a red warning) when it didn't work. A problem stays until it's

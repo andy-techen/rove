@@ -3,6 +3,8 @@ import type { Chord } from '../../../audio/music/chords'
 import { t } from '@shared/copy'
 import { mineOf } from './chords'
 import { PROJECT_VERSION } from './constants'
+import { dbToGain } from '../../../audio/dsp/units'
+import { MAX_LEVEL_MATCH_DB } from '../../../audio/takes/constants'
 import {
   BEAT_PARTS,
   CHORD_FEELS,
@@ -19,7 +21,8 @@ import {
   type PadDrum,
   type PadHit,
   type Project,
-  type SongTempo
+  type SongTempo,
+  type Take
 } from './types'
 
 export function parseProject(data: unknown): Project {
@@ -35,7 +38,49 @@ export function parseProject(data: unknown): Project {
   const project = p as Project
   // Only keep an artist field that's actually a non-empty string.
   if (typeof project.artist !== 'string' || !project.artist.trim()) delete project.artist
-  return withReadableMusic(project)
+  return withReadableTakes(withReadableMusic(project))
+}
+
+const isTake = (value: unknown): value is Take => {
+  const take = value as Partial<Take> | null
+  const time = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x) && x >= 0
+  return (
+    !!take &&
+    typeof take.file === 'string' &&
+    time(take.start) &&
+    time(take.offset) &&
+    time(take.duration) &&
+    (take.semitones === undefined || typeof take.semitones === 'number')
+  )
+}
+
+// Only a level Best take could have set is played: nothing in a file can make a line blast.
+const isMatchGain = (gain: unknown): boolean =>
+  typeof gain === 'number' &&
+  gain >= dbToGain(-MAX_LEVEL_MATCH_DB) &&
+  gain <= dbToGain(MAX_LEVEL_MATCH_DB)
+
+function withSafeGain<T extends { gain?: number }>(item: T): T {
+  if (item.gain === undefined || isMatchGain(item.gain)) return item
+  const safe = { ...item }
+  delete safe.gain
+  return safe
+}
+
+/** Each vocal track's takes as saved; one Rove can't read is left out of Best take. */
+function withReadableTakes(project: Project): Project {
+  return {
+    ...project,
+    tracks: project.tracks.map((track) => {
+      const clips = track.clips.map(withSafeGain)
+      if (track.takes === undefined) return { ...track, clips }
+      const { takes, ...rest } = track
+      const readable = Array.isArray(takes) && track.role === 'vocal' ? takes.filter(isTake) : []
+      return readable.length
+        ? { ...rest, clips, takes: readable.map(withSafeGain) }
+        : { ...rest, clips }
+    })
+  }
 }
 
 function isChart(value: unknown): value is ChordChart {

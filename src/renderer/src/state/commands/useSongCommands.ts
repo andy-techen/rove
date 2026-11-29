@@ -18,7 +18,7 @@ export interface SongCommandContext {
   /** Track ids in lane order, top to bottom. */
   trackOrder: string[]
   selectedTrackId: string | null
-  /** The one clip lining up and syncing act on. */
+  /** The one clip lining up, syncing and Best take act on. */
   oneClip: ClipRef | null
   /** The track the edge keys follow; null for every track. */
   navTrack: string | null
@@ -27,6 +27,7 @@ export interface SongCommandContext {
    * and the dialog handles its own (the picture editor's undo).
    */
   behindDialog: boolean
+  bestTake(clip: ClipRef): void
   copy(): void
   cut(): void
   paste(): void
@@ -87,6 +88,9 @@ export function songCommands(c: SongCommandContext): Partial<Record<Command, () 
     makeLead: makePart('lead'),
     lineUp: fixTiming('lineUp'),
     syncHarmony: fixTiming('syncHarmony'),
+    bestTake: () => {
+      if (canEdit && c.oneClip) c.bestTake(c.oneClip)
+    },
     moveTrackUp: () => c.nudgeTrack(-1),
     moveTrackDown: () => c.nudgeTrack(1),
     renameTrack: c.renameTrack,

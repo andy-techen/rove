@@ -9,6 +9,20 @@ describe('parseProject', () => {
     expect(parseProject(JSON.parse(JSON.stringify(p)))).toEqual(p)
   })
 
+  it('keeps the takes it can read and drops the rest', () => {
+    const p = createProject('Song', 48000)
+    const take = { file: 'take-001.wav', start: 1, offset: 0, duration: 4 }
+    const saved = { ...p, tracks: [{ ...p.tracks[0], takes: [take, { file: 3 }] }] }
+    expect(parseProject(JSON.parse(JSON.stringify(saved))).tracks[0].takes).toEqual([take])
+  })
+
+  it('plays a level no louder than Best take could have set', () => {
+    const p = createProject('Song', 48000)
+    const clip = { id: 'c', file: 'a.wav', start: 0, offset: 0, duration: 1, gain: 40 }
+    const loud = { ...p, tracks: [{ ...p.tracks[0], clips: [clip] }] }
+    expect(parseProject(JSON.parse(JSON.stringify(loud))).tracks[0].clips[0].gain).toBeUndefined()
+  })
+
   it.each([null, {}, { version: 3, name: 'x', tracks: [] }, { version: 2, name: 'x' }])(
     'rejects %j',
     (data) => {

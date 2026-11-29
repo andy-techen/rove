@@ -46,6 +46,7 @@ export const MENU_ACTIONS = [
   'removeTrack',
   'lineUp',
   'syncHarmony',
+  'bestTake',
   'makeHarmony',
   'makeLead',
   'playPause',

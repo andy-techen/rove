@@ -22,6 +22,7 @@ import {
 import {
   Clip,
   Project,
+  Take,
   Track,
   TrackRole,
   canBalanceHarmony,
@@ -33,6 +34,7 @@ import {
   syncPhrases,
   withMusicVolume,
   withRecordedClip,
+  withTake,
   withTrackChanges
 } from '../song/project'
 import { playbackKey, trackMixes } from '../song/selectors'
@@ -124,6 +126,8 @@ export interface Transport {
   /** Stops playback and goes back to the start of the song. */
   stopPlayback(): void
   seek(sec: number): void
+  /** Plays from `sec`, whether playing already or not. */
+  playFrom(sec: number): void
   record(trackId: string): Promise<void>
   stop(): Promise<void>
   /** Drops the take being recorded, unsaved, and starts it again from the same place. */
@@ -299,7 +303,8 @@ export function useTransport(
                   offset: c.offset,
                   duration: c.duration || buffer.duration,
                   fadeIn: c.fadeIn,
-                  fadeOut: c.fadeOut
+                  fadeOut: c.fadeOut,
+                  gain: c.gain
                 }
               ]
             })
@@ -528,22 +533,28 @@ export function useTransport(
     else applyFix({ kind, trackId, clipIds: [clipId], bySec: lag }, false)
   }
 
+  /** Where a take sung from `fromSec` sits once the delay is taken off, and its key. */
+  const placeTake = (into: Project, file: string, fromSec: number, audio: AudioBuffer): Take => {
+    const { semitones } = musicOf(into)
+    return {
+      file,
+      ...alignTake(fromSec, audio.duration, latencySec),
+      ...(semitones ? { semitones } : {})
+    }
+  }
+
   const persistTake = async (take: PendingTake): Promise<void> => {
     if (!open) return
     let file = take.file
     try {
       file ??= await window.api.saveTake(open.dir, take.wav)
-      const { semitones } = musicOf(open.data)
-      const clip: Clip = {
-        id: crypto.randomUUID(),
-        file,
-        ...alignTake(take.fromSec, take.audio.duration, latencySec),
-        ...(semitones ? { semitones } : {})
-      }
+      const placed = placeTake(open.data, file, take.fromSec, take.audio)
+      const clip: Clip = { id: crypto.randomUUID(), ...placed }
       const pieces = cutClip(clip, take.cuts)
-      const recorded = pieces.reduce(
-        (p, piece) => withRecordedClip(p, take.trackId, piece),
-        open.data
+      const recorded = withTake(
+        pieces.reduce((p, piece) => withRecordedClip(p, take.trackId, piece), open.data),
+        take.trackId,
+        placed
       )
       const balanced = withBalance(recorded, take.trackId, clip, take.audio)
       await song.saveProject(balanced ?? recorded, { file, audio: take.audio })
@@ -647,9 +658,31 @@ export function useTransport(
     endSession(s)
     session.current = null
     setLive(null)
-    // The take so far only lives in memory: it's let go without ever being written.
-    await recorder.stop()
+    const samples = await recorder.stop()
     await record(s.recordTrackId, s.fromSec)
+    void keepCutShort(s.recordTrackId, s.fromSec, samples)
+  }
+
+  /**
+   * A take stopped by Retake is still a take: it's saved for Best take to pick lines from,
+   * but kept off the timeline, which only plays the retake.
+   */
+  const keepCutShort = async (
+    trackId: string,
+    fromSec: number,
+    samples: Float32Array<ArrayBuffer>
+  ): Promise<void> => {
+    const { sampleRate } = getAudioContext()
+    if (!open || samples.length / sampleRate < MIN_TAKE_SEC) return
+    try {
+      const audio = new AudioBuffer({ length: samples.length, sampleRate, numberOfChannels: 1 })
+      audio.copyToChannel(samples, 0)
+      const file = await window.api.saveTake(open.dir, encodeWav([samples], sampleRate))
+      const take = placeTake(open.data, file, fromSec, audio)
+      await song.saveProject(withTake(open.data, trackId, take), { file, audio })
+    } catch {
+      // The retake goes on either way; only Best take misses this one.
+    }
   }
 
   const cutTake = (): void => {
@@ -752,6 +785,12 @@ export function useTransport(
       } else {
         setPosition(target)
       }
+    },
+    playFrom: (sec) => {
+      if (mode !== 'playing' && mode !== 'idle') return
+      if (session.current) endSession(session.current)
+      session.current = null
+      void startPlayback(Math.max(0, sec))
     },
     record,
     stop,

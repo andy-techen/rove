@@ -25,6 +25,7 @@ export interface MixdownTrack extends TrackMix {
     duration: number
     fadeIn?: number
     fadeOut?: number
+    gain?: number
   }[]
 }
 

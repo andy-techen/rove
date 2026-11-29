@@ -1,7 +1,7 @@
 import { CSSProperties, ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { t } from '@shared/copy'
 import { TEXT_SIZES, THEMES } from '@shared/preferences/appearance'
-import type { AfterTake } from '@shared/preferences/recording'
+import { AFTER_TAKE, type AfterTake } from '@shared/preferences/recording'
 import { EXPORT_QUALITIES } from '@shared/preferences/exporting'
 import { fontFamilyOf, fontsOnThisMachine } from '../../audio/export/videoFonts'
 import { useExportPrefs } from '../../state/song/useExportPrefs'
@@ -109,13 +109,14 @@ function SettingsGroup({
   )
 }
 
-/** What Rove does for the singer after each take; polishing only with Premium. */
+/** What Rove does for the singer after each take; polishing and Best take only with Premium. */
 function AfterTakeSettings(): React.JSX.Element {
   const { prefs, setPref } = useRecordingPrefs()
-  const canPolish = useFeature('autoPolish')
-  const shown: AfterTake[] = canPolish
-    ? ['lineUp', 'syncHarmony', 'polish']
-    : ['lineUp', 'syncHarmony']
+  const premium: Partial<Record<AfterTake, boolean>> = {
+    polish: useFeature('autoPolish'),
+    bestTake: useFeature('bestTake')
+  }
+  const shown = AFTER_TAKE.filter((key) => premium[key] ?? true)
   return (
     <>
       {shown.map((key) => (

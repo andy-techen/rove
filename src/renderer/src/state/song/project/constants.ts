@@ -22,6 +22,11 @@ export const HARMONY_PAN = 0.35
 
 /** Shortest clip an edit may leave behind, so a clip never vanishes by accident. */
 export const MIN_CLIP_SEC = 0.05
+/**
+ * The fade each side of a join Best take makes. The joins fall in the pause between
+ * lines, so this only has to stop a click; any longer and it could dip a breath.
+ */
+export const TAKE_JOIN_FADE_SEC = 0.02
 /** Furthest the lyrics can be nudged either way: more than a long intro. */
 export const LYRICS_OFFSET_MAX_SEC = 60
 

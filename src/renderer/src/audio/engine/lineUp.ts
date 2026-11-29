@@ -16,6 +16,7 @@ export interface MusicClip {
   start: number
   offset: number
   duration: number
+  gain?: number
 }
 
 /** The music sounding from `fromSec` for `length` samples, mixed to mono at `sampleRate`. */
@@ -28,6 +29,7 @@ export function musicUnder(
   const out = new Float32Array(length)
   for (const clip of clips) {
     const { buffer } = clip
+    const level = (clip.gain ?? 1) / buffer.numberOfChannels
     const channels = Array.from({ length: buffer.numberOfChannels }, (_, c) =>
       buffer.getChannelData(c)
     )
@@ -37,7 +39,7 @@ export function musicUnder(
       const at = Math.floor(
         (fromSec + i / sampleRate - clip.start + clip.offset) * buffer.sampleRate
       )
-      for (const channel of channels) out[i] += (channel[at] ?? 0) / channels.length
+      for (const channel of channels) out[i] += (channel[at] ?? 0) * level
     }
   }
   return out

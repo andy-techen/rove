@@ -146,11 +146,13 @@ export function useSong(initial: ChosenProject): Song {
     setSkipBacking(false)
 
     for (const track of data.tracks) {
-      for (const clip of track.clips) {
-        loadAudio(dir, clip.file)
+      // Takes no clip plays any more load too, for Best take to pick lines from.
+      const files = new Set([...track.clips, ...(track.takes ?? [])].map((c) => c.file))
+      for (const file of files) {
+        loadAudio(dir, file)
           .then((buffer) => {
             if (openToken.current !== token) return
-            setAudio((prev) => ({ ...prev, [clip.file]: buffer }))
+            setAudio((prev) => ({ ...prev, [file]: buffer }))
           })
           .catch(
             () =>

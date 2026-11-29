@@ -16,6 +16,7 @@ export type {
   PianoFeel,
   Project,
   SongTempo,
+  Take,
   Track,
   TrackRole,
   VocalPart
@@ -94,4 +95,15 @@ export {
   withPastedBeats
 } from './chords'
 export { tempoOf, withSongBeats, withSongStart, withSongTempo, withTempoOfMusic } from './tempo'
+export {
+  placedTakes,
+  retakeStretch,
+  takeChoices,
+  takesCovering,
+  withBestTake,
+  withLineFrom,
+  withTake,
+  withTakeThroughout
+} from './takes'
+export type { PlacedTake, TakeChoice, TakeLine } from './takes'
 export { parseProject } from './parse'

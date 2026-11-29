@@ -22,6 +22,8 @@ import { Tooltip } from '../ui/Tooltip'
 import { cx } from '../ui/cx'
 import { ClipView, GesturePhase } from './ClipView'
 import { TakeOfferBar } from './TakeOfferBar'
+import { harmonyOfferTitle } from './harmonyOffer'
+import { TakePicker } from './TakePicker'
 import { ClipBlockView } from './ClipBlockView'
 import { AddChoice, AddTrackRow } from './AddTrackRow'
 import { TrackHeader } from './TrackHeader'
@@ -33,6 +35,7 @@ import { MixChange, TrackMix } from './TrackMix'
 import { LiveWaveform } from './Waveform'
 import { PeakAccumulator } from './timelineMath'
 import type { TakeOffer } from '../../state/transport/useTransport'
+import type { BestTake } from '../../state/processing/useBestTake'
 import { useTimelineView } from './useTimelineView'
 import { DRAG_THRESHOLD_PX } from '../../state/ui/constants'
 import { CLIP_HEIGHT, CLIP_INSET, LANE_HEIGHT, SNAP_PX } from './constants'
@@ -74,6 +77,8 @@ interface Props {
   offer?: TakeOffer | null
   onApplyOffer?(): void
   onDismissOffer?(): void
+  /** Best take: offered on a lane after a retake, and its lines' takes to choose from. */
+  bestTake?: BestTake
   /** Tracks, clips and mix can be changed (not while recording or saving). */
   canEdit: boolean
   /** The singer chose to record without a backing track. */
@@ -150,6 +155,7 @@ export function Timeline({
   offer,
   onApplyOffer,
   onDismissOffer,
+  bestTake,
   canEdit,
   skipBacking,
   onRecordWithoutMusic,
@@ -207,6 +213,25 @@ export function Timeline({
     follow,
     keyboard
   })
+  // The Best take line whose takes are showing.
+  const [takesOpen, setTakesOpen] = useState<(ClipRef & { anchor: HTMLElement }) | null>(null)
+  const pickerFor = ({ anchor, ...ref }: ClipRef & { anchor: HTMLElement }): ReactNode => {
+    const clip = tracks.find((tr) => tr.id === ref.trackId)?.clips.find((c) => c.id === ref.clipId)
+    const choices = bestTake?.choicesFor(ref) ?? []
+    if (!bestTake || !clip || choices.length < 2) return null
+    return (
+      <TakePicker
+        choices={choices}
+        anchor={anchor}
+        onChoose={(file) => bestTake.choose(ref, file)}
+        onThroughout={(file) => {
+          bestTake.chooseThroughout(ref, file)
+          setTakesOpen(null)
+        }}
+        onClose={() => setTakesOpen(null)}
+      />
+    )
+  }
   // The music group: files, recordings and chords, in the singer's order.
   const backingTracks = tracks.filter((track) => track.role !== 'vocal')
   const vocalTracks = tracks.filter((track) => track.role === 'vocal')
@@ -625,6 +650,14 @@ export function Timeline({
                 includesClip(selectedClips, { trackId: track.id, clipId: c.id }) ? liftY : null
               }
               editable={canEdit && !isRecording}
+              takesOpen={takesOpen?.clipId === c.id}
+              openTakes={bestTake?.showTakesOf?.clipId === c.id}
+              onTakes={(anchor) => {
+                bestTake?.shownTakes()
+                setTakesOpen(
+                  takesOpen?.clipId === c.id ? null : { trackId: track.id, clipId: c.id, anchor }
+                )
+              }}
               onSelect={(mode) => onSelect({ trackId: track.id, clipId: c.id }, mode)}
               onGesture={(kind, phase, delta, free, clientY) =>
                 clipGesture({ trackId: track.id, clipId: c.id }, kind, phase, delta, free, clientY)
@@ -633,11 +666,24 @@ export function Timeline({
           ))}
           {canEdit && onApplyOffer && offer?.trackId === track.id && (
             <TakeOfferBar
-              offer={offer}
+              icon="syncHarmony"
+              label={t('transport.harmonySync.apply')}
+              title={harmonyOfferTitle(offer)}
               onApply={onApplyOffer}
               onDismiss={() => onDismissOffer?.()}
             />
           )}
+          {canEdit && bestTake?.offerTrackId === track.id && offer?.trackId !== track.id && (
+            <TakeOfferBar
+              icon="sparkle"
+              label={t(bestTake.busy ? 'bestTake.listening' : 'bestTake.apply')}
+              title={t('bestTake.title')}
+              busy={bestTake.busy}
+              onApply={bestTake.apply}
+              onDismiss={bestTake.dismiss}
+            />
+          )}
+          {canEdit && bestTake && takesOpen?.trackId === track.id && pickerFor(takesOpen)}
           {canEdit && track.chords?.[0] && barsGrip(track.chords[0].start)}
           {track.chords?.map((block) => (
             <div

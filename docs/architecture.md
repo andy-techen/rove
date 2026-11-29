@@ -98,10 +98,36 @@ sequenceDiagram
   T->>API: saveTake(dir, wav)
   API->>M: invoke
   M->>D: write audio/take-NNN.wav (never overwrites)
-  T->>UI: add clip, shifted by the output delay
+  T->>UI: add clip, shifted by the output delay, and remember the take
   UI->>API: writeManifest(project.json)
   M->>D: write temp file, then rename
 ```
+
+## Best take: one take from the best lines of several
+
+A vocal track remembers every take recorded on it (`takes` in `project.json`, oldest
+first), even the parts later takes covered, and a take cut short by Retake, which never
+reaches the timeline. When a new take sings over at least a line of an earlier one, its
+lane offers Best take (premium; `state/processing/useBestTake.ts`). The offer goes once
+it's used or closed; right-clicking a clip sung over more than once offers it again.
+
+- `audio/takes/bestTake.ts` cuts the stretch into lines, halfway through each pause any
+  take left, then scores each take's line: how far its held notes sit from the key, and
+  whether it clipped. A take that barely sang a line isn't considered for it.
+- One take per line is chosen so the total score is highest, with a cost for each join,
+  so it only cuts between takes when a line is clearly better.
+- Each take is matched to the newest take's level, measured over the lines both sang
+  (`gain` on the take, never more than a few dB or past its headroom). The singer's
+  own rises and falls within a take stay as sung.
+- `withBestTake` lays the lines as one group of clips, each in time with where it was
+  sung, at its take's level (`gain` on the clip), and faded a touch at the joins. Files
+  are never touched.
+
+The choice is the singer's: each line first plays the newest take, marked with Rove's
+pick (`pick` on the clip), and the first line's take picker opens. A line's take number
+opens its picker again, where choosing another take swaps it in, at that take's level,
+and plays it from just before. With "Use Rove's best take" on (Settings ▸ Recording,
+off at first), Rove lays its picks right after the take, without the offer.
 
 ## Lyrics: searched online, by the main process
 
@@ -259,6 +285,7 @@ harmony `HARMONY_UNDER_LEAD_DB` under the lead.
 | `pitch/`      | Sung-note detection, key finding, tuned copies rendered offline                                                                                 |
 | `voice/`      | The voice profile: reading takes, summing what each played window adds (time per note, held notes, tone), adding summaries up; runs in a worker |
 | `separation/` | Vocal removal: SCNet in a worker with onnxruntime-web, on the CPU's threads                                                                     |
+| `takes/`      | Best take: lines across several takes, and the best take for each                                                                               |
 | `music/`      | Beat tracking, time-stretch and pitch-shift for the backing track, chord detection; instrumentals' guitar, sampled piano and drums              |
 | `export/`     | Offline mixdown and loudness levelling                                                                                                          |
 | `encode/`     | WAV and MP3 encoding (takes and exports)                                                                                                        |
@@ -301,8 +328,8 @@ their original songs, which were never touched.
 
 ## Free and premium: one list, checked in both processes
 
-`src/shared/license/premiumFeatures.ts` lists the premium features (vocal removal, auto polish
-and tuning); everything else is free. The main process keeps the license key
+`src/shared/license/premiumFeatures.ts` lists the premium features (vocal removal, auto polish,
+tuning and Best take); everything else is free. The main process keeps the license key
 (`main/ipc/license/license.ts`, in `userData/license.json`): with a key the plan is premium,
 without one it's free. It sends the plan and a hint of the key to the window as the
 theme is sent, once on load and again on each change. Keys are checked through a
@@ -314,21 +341,21 @@ before anything is tuned for playback or export.
 
 ## What lives where on disk
 
-| Where                              | What                                                    |
-| ---------------------------------- | ------------------------------------------------------- |
-| `~/Music/Rove/<Song>/project.json` | The song: tracks, clips, polish, music, lyrics          |
-| `~/Music/Rove/<Song>/audio/`       | Takes and imported music; never modified or deleted     |
-| `~/Music/Rove Exports/`            | Exports, unless the singer saves them elsewhere         |
-| `userData/state.json`              | Which songs were open, in tab order, and the active one |
-| `userData/keymap.json`             | Shortcuts the singer rebound                            |
-| `userData/appearance.json`         | Match System, Light or Dark                             |
-| `userData/recording.json`          | What Rove does after each take (line up, sync, polish)  |
-| `userData/exportPrefs.json`        | Export quality, and the font a video's words start in   |
-| `userData/license.json`            | The license key that unlocks premium on this Mac        |
-| `userData/window.json`             | The window's size and place, and whether it's maximized |
-| `userData/settings.json`           | Where songs and exports are saved                       |
-| `userData/wishlist.json`           | Songs the singer wants to try later                     |
-| `userData/voice.json`              | A summary of each take, so none is analysed twice       |
+| Where                              | What                                                              |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `~/Music/Rove/<Song>/project.json` | The song: tracks, clips, polish, music, lyrics                    |
+| `~/Music/Rove/<Song>/audio/`       | Takes and imported music; never modified or deleted               |
+| `~/Music/Rove Exports/`            | Exports, unless the singer saves them elsewhere                   |
+| `userData/state.json`              | Which songs were open, in tab order, and the active one           |
+| `userData/keymap.json`             | Shortcuts the singer rebound                                      |
+| `userData/appearance.json`         | Match System, Light or Dark                                       |
+| `userData/recording.json`          | What Rove does after each take (line up, sync, polish, best take) |
+| `userData/exportPrefs.json`        | Export quality, and the font a video's words start in             |
+| `userData/license.json`            | The license key that unlocks premium on this Mac                  |
+| `userData/window.json`             | The window's size and place, and whether it's maximized           |
+| `userData/settings.json`           | Where songs and exports are saved                                 |
+| `userData/wishlist.json`           | Songs the singer wants to try later                               |
+| `userData/voice.json`              | A summary of each take, so none is analysed twice                 |
 
 Settings ▸ Storage clears these by the kind `USER_DATA_FILES`
 (`main/ipc/files/userData.ts`) gives each: Clear cache removes what Rove rebuilds

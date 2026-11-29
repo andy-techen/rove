@@ -631,3 +631,98 @@
   --quiet-fill: var(--color-surface);
   --hover-fill: var(--color-highlight);
 }
+
+/* A Best take line's take number, top left on the line. Over the waveform, so it sits on
+   the panel colour to stay readable in either theme. */
+.clip-take-anchor {
+  position: absolute;
+  top: var(--space-1);
+  left: var(--space-2);
+  z-index: 1;
+}
+
+.clip-take {
+  min-width: var(--space-7);
+  height: var(--space-7);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-thumb);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-micro);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.clip-take:hover,
+.clip-take[aria-expanded='true'] {
+  background: var(--color-surface-raised);
+}
+
+/* The takes a line could come from, under its take number (placed on the page, so the
+   timeline's scrolling can't cut it off). */
+.take-picker {
+  position: fixed;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: max-content;
+  min-width: var(--layout-dialog-min-width);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised-hover);
+  cursor: default;
+}
+
+.take-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--size-control-md);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.take-choice:hover {
+  background: var(--hover-fill);
+}
+
+.take-choice[aria-pressed='true'] {
+  background: var(--color-accent-wash);
+}
+
+.take-choice-check {
+  display: flex;
+  width: var(--size-icon-secondary);
+  color: var(--color-accent-text);
+}
+
+.take-choice-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+/* Rove's pick, marked as a suggested setting is. */
+.take-choice-notch {
+  width: var(--size-slider-dot);
+  height: var(--size-slider-dot);
+  border-radius: var(--radius-round);
+  background: var(--color-good);
+}
+
+.take-picker > .btn {
+  margin-top: var(--space-2);
+}

@@ -45,6 +45,7 @@ const fakeTransport = (position: number, mode: Mode): Transport => ({
   togglePlay: vi.fn(),
   stopPlayback: vi.fn(),
   seek: vi.fn(),
+  playFrom: vi.fn(),
   record: vi.fn(async () => {}),
   stop: vi.fn(async () => {}),
   restartTake: vi.fn(async () => {}),

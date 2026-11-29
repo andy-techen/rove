@@ -3,6 +3,7 @@ import type { MixdownTrack } from '../../audio/export/exportMix'
 import { TrackMix } from '../../audio/mix/mixer'
 import { polishParams } from '../../audio/polish/polish'
 import {
+  Clip,
   Project,
   Track,
   TrackRole,
@@ -11,7 +12,9 @@ import {
   instrumentOf,
   musicOf,
   polishOf,
+  retakeStretch,
   startingVolume,
+  takesCovering,
   tracksOf
 } from './project'
 import { formatDuration } from '../ui/format'
@@ -34,6 +37,8 @@ export interface ClipShape {
   /** Joined to the clip before / after it in the lane: same group, so drawn as one. */
   joinedBefore: boolean
   joinedAfter: boolean
+  /** A Best take line another take could replace: the number of the take it plays. */
+  take: number | null
 }
 
 /** Grouped clips next to each other in a lane, drawn as one block behind them. */
@@ -201,11 +206,19 @@ export function selectLanes(
           group: c.group,
           fadeIn: c.fadeIn ?? 0,
           fadeOut: c.fadeOut ?? 0,
-          audio: bufferFor(audio, processed, track.id, c.file) ?? null
+          audio: bufferFor(audio, processed, track.id, c.file) ?? null,
+          take: lineTake(track, c)
         }))
       )
     }
   })
+}
+
+/** The take a Best take line plays, when there's another it could come from. */
+function lineTake(track: Track, clip: Clip): number | null {
+  if (!clip.pick) return null
+  const takes = takesCovering(track, clip.start, clip.start + clip.duration)
+  return takes.length > 1 ? (takes.find((take) => take.file === clip.file)?.number ?? null) : null
 }
 
 /**
@@ -248,6 +261,17 @@ export function canLineUpClip(project: Project, ref: ClipRef): boolean {
     tracksOf(project, 'backing').some((t) => t.clips.length > 0) ||
     chordsTracksOf(project).some((t) => (t.chart?.bars.length ?? 0) > 0)
   return track?.role === 'vocal' && !!findClip(project, ref.trackId, ref.clipId) && hasMusic
+}
+
+/** Best take needs a clip sung over more than once. */
+export function canBestTakeClip(project: Project, ref: ClipRef): boolean {
+  const track = project.tracks.find((t) => t.id === ref.trackId)
+  const clip = findClip(project, ref.trackId, ref.clipId)
+  return (
+    !!track &&
+    !!clip &&
+    !!retakeStretch(track, { from: clip.start, to: clip.start + clip.duration })
+  )
 }
 
 /** Sync harmony needs a harmony take with a lead take sung under it. */

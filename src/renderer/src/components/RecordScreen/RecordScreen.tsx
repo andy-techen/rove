@@ -14,6 +14,7 @@ import { useChords } from '../../state/chords/heard/useChords'
 import { useProcessedAudio } from '../../state/processing/processedAudio'
 import { useSongKey } from '../../state/processing/songKey'
 import { useAutoPolish } from '../../state/processing/useAutoPolish'
+import { useBestTake } from '../../state/processing/useBestTake'
 import { useVocalRemoval } from '../../state/processing/useVocalRemoval'
 import { useKeySuggestion } from '../../state/voice/useKeySuggestion'
 import { musicOf, withTrackChanges } from '../../state/song/project'
@@ -21,6 +22,7 @@ import {
   canExportSong,
   canLineUpClip,
   canSyncHarmonyClip,
+  canBestTakeClip,
   hasMusicChoice,
   selectLanes
 } from '../../state/song/selectors'
@@ -163,6 +165,15 @@ export function RecordScreen({
   useEffect(() => {
     if (checkedTake && polishAfterTake) listenTo.current(checkedTake.trackId)
   }, [checkedTake, polishAfterTake])
+  const bestTake = useBestTake({
+    project: open?.data,
+    audio,
+    edit: (next) => song.edit(next),
+    enabled: isEnabled('bestTake', plan),
+    usePicks: afterTake.bestTake,
+    checkedTake,
+    playFrom: transport.playFrom
+  })
   const canEdit = (idle || mode === 'playing') && !busy && !!open
   const lanes = open ? selectLanes(open.data, audio, processed) : []
   const canRecord = canStartRecording({
@@ -253,6 +264,8 @@ export function RecordScreen({
           canMoveDown: placeOfSelected >= 0 && placeOfSelected < (kindOfSelected?.length ?? 0) - 1,
           canLineUp: oneClip !== null && canLineUpClip(open.data, oneClip),
           canSyncHarmony: oneClip !== null && canSyncHarmonyClip(open.data, oneClip),
+          canBestTake:
+            isEnabled('bestTake', plan) && oneClip !== null && canBestTakeClip(open.data, oneClip),
           vocalPart: selectedVocal ? (selectedVocal.part ?? 'lead') : null
         }
       : null
@@ -269,6 +282,7 @@ export function RecordScreen({
     // Navigation follows the selected clip's track, else the selected track, else every track.
     navTrack: selection.selected?.trackId ?? selectedTrackId,
     behindDialog: exportOpen,
+    bestTake: bestTake.applyAt,
     copy: clipboard.copy,
     cut: clipboard.cut,
     paste: clipboard.paste,
@@ -398,6 +412,7 @@ export function RecordScreen({
             offer={transport.offer}
             onApplyOffer={transport.applyOffer}
             onDismissOffer={transport.dismissOffer}
+            bestTake={bestTake}
             canEdit={canEdit}
             skipBacking={skipBacking}
             onRecordWithoutMusic={song.recordWithoutMusic}

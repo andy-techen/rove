@@ -146,7 +146,7 @@ export const tuningKey = (tuning: Tuning): string =>
   `tuning:${tuning.strength.toFixed(3)}|${tuning.retuneSec.toFixed(3)}|${tuning.scale.join(',')}`
 
 /** The sung pitch of a take, measured once and remembered. */
-function pitchOf(buffer: AudioBuffer): Promise<PitchTrack> {
+export function pitchOf(buffer: AudioBuffer): Promise<PitchTrack> {
   let track = pitchTracks.get(buffer)
   if (!track) {
     track = analysePitch(buffer.getChannelData(0), buffer.sampleRate)

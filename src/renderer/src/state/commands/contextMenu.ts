@@ -19,6 +19,8 @@ export interface MenuState {
   canLineUp: boolean
   /** The clicked clip is a harmony take with a lead under it. */
   canSyncHarmony: boolean
+  /** The clicked clip was sung over more than once, and Best take is on this Mac's plan. */
+  canBestTake: boolean
   /** The selected track's part, when it's a vocal track. */
   vocalPart: VocalPart | null
 }
@@ -35,6 +37,7 @@ const ROWS: Record<MenuTarget, (MenuAction | null)[]> = {
     null,
     'lineUp',
     'syncHarmony',
+    'bestTake',
     null,
     'groupClips',
     'ungroupClips'
@@ -69,11 +72,14 @@ export function contextMenu(target: MenuTarget, s: MenuState): ContextMenuItem[]
     removeTrack: s.canEdit,
     lineUp: s.canEdit && s.canLineUp,
     syncHarmony: s.canEdit && s.canSyncHarmony,
+    bestTake: s.canEdit && s.canBestTake,
     makeHarmony: s.canEdit,
     makeLead: s.canEdit
   }
-  // Only the part a track can switch to is shown, and none on a music track.
+  // Only the part a track can switch to is shown, and none on a music track. Best take
+  // is shown only where there's more than one take to pick from, and not on the free plan.
   const shown: Partial<Record<MenuAction, boolean>> = {
+    bestTake: s.canBestTake,
     makeHarmony: s.vocalPart === 'lead',
     makeLead: s.vocalPart === 'harmony'
   }

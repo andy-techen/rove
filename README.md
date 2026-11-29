@@ -38,6 +38,8 @@ proud of, without having to become an audio engineer.
 - **Auto polish that learns your taste.** Rove listens to your takes and sets Polish
   for your voice. Make it your own, and next time it leans your way. It all stays on
   your Mac.
+- **Best take.** Get the best out of every take you sing: choose a take for each line,
+  with Rove's favourite marked, or let Rove mix its picks together for you.
 - **Lyrics and chords at hand.** Follow along while you sing.
 - **Get to know your voice.** See your range, and how it grows, across every song.
 - **Never lose a take.** Your recordings are never modified; every edit can be undone.

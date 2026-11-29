@@ -10,6 +10,8 @@ export interface ScheduledClip {
   duration: number
   fadeIn?: number
   fadeOut?: number
+  /** Plays the clip this much louder (a Best take line matched to the other takes). */
+  gain?: number
 }
 
 export interface ClipPlan {
@@ -75,11 +77,12 @@ export function scheduleClips(
     const node = ctx.createBufferSource()
     node.buffer = clip.buffer
     const begin = atTime + plan.delay
-    if (clip.fadeIn || clip.fadeOut) {
+    const level = clip.gain ?? 1
+    if (clip.fadeIn || clip.fadeOut || level !== 1) {
       const fade = ctx.createGain()
       for (const [t, g] of fadeEnvelope(clip.duration, clip.fadeIn, clip.fadeOut, plan.into)) {
-        if (t === 0) fade.gain.setValueAtTime(g, begin)
-        else fade.gain.linearRampToValueAtTime(g, begin + t)
+        if (t === 0) fade.gain.setValueAtTime(g * level, begin)
+        else fade.gain.linearRampToValueAtTime(g * level, begin + t)
       }
       node.connect(fade).connect(clip.output)
       node.onended = null
