@@ -17,6 +17,7 @@ import { registerProjectIpc } from './ipc/songs/project'
 import { registerExportIpc, serveExports } from './ipc/songs/export'
 import { registerLyricsIpc } from './ipc/online/lyrics'
 import { currentZoom, registerAppearanceIpc, reportAppearance } from './ipc/preferences/appearance'
+import { registerRecordingIpc, reportRecordingPrefs } from './ipc/preferences/recording'
 import { registerKeymapIpc } from './ipc/preferences/keymap'
 import { registerSettingsIpc } from './ipc/preferences/settings'
 import { registerSeparationIpc } from './ipc/songs/separation'
@@ -73,6 +74,7 @@ async function createWindow(): Promise<BrowserWindow> {
   mainWindow.on('leave-full-screen', reportFullScreen)
   mainWindow.webContents.on('did-finish-load', reportFullScreen)
   mainWindow.webContents.on('did-finish-load', () => reportAppearance(mainWindow))
+  mainWindow.webContents.on('did-finish-load', () => reportRecordingPrefs(mainWindow))
   mainWindow.webContents.on('did-finish-load', () => reportLicense(mainWindow))
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -142,6 +144,7 @@ app.whenReady().then(async () => {
   registerExportIpc()
   registerLyricsIpc()
   await registerAppearanceIpc()
+  await registerRecordingIpc()
   await registerKeymapIpc()
   await registerSettingsIpc()
   registerSeparationIpc()

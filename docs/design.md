@@ -66,9 +66,11 @@ hears.
   music."); `problem` (a red warning) when it didn't work. A problem stays until it's
   closed, so there's time to read what to try. A problem that belongs to a control on
   screen (a failed vocal removal) stays beside that control instead.
-- **Settings come in titled groups** (Recording, Folders, Look), each on a soft card with no
-  border, like Your voice. Steps that can't be undone go last, in the Danger zone (a
-  faintly red card, one row per step saying what it does), as `danger` buttons.
+- **Settings come in titled groups** (Recording, Look, Storage) under plain headings, no
+  cards or dividers. Each row has its name (with a `HelpTip`) on the left and its control
+  on the right, so every control shares one edge; a value like a folder's path sits small
+  under the name. A step that can't be undone is a `danger` button that asks first
+  (`ConfirmDialog`), last in its group.
 - **Plain language.** Name controls by what the singer hears ("Space", "Smoothness");
   real parameters live behind Advanced. Tone of voice is in `docs/brand.md`.
 
@@ -91,7 +93,6 @@ hears.
   | `--color-wave-vocal`  | The singer's voice on the timeline                                    |
   | `--color-danger`      | Recording, clipping, errors, the playhead, steps that can't be undone |
   | `--color-danger-text` | Red words: a danger button at rest (readable on both grounds)         |
-  | `--color-danger-tint` | A barely red surface: the Danger zone                                 |
   | `--color-good`        | A healthy level, and the notch marking our suggested setting          |
   | `--color-warning`     | Getting too loud; always with words or an icon                        |
 

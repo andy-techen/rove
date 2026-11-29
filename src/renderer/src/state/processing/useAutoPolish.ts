@@ -25,7 +25,10 @@ export interface AutoPolishState {
   message: AutoPolishMessage | null
   /** The last listen found a take too loud to fix. */
   clipped: boolean
+  /** Listens to the shown track. */
   listen(): void
+  /** Listens to another vocal track (after a take on it). */
+  listenTo(trackId: string): void
 }
 
 interface Outcome {
@@ -37,8 +40,9 @@ interface Outcome {
 }
 
 /**
- * Auto polish for one vocal track: only when the singer clicks, Rove listens to the
- * track's takes and sets its Polish and its volume (one undo step). Nothing here runs on its own.
+ * Auto polish for one vocal track: when the singer clicks, or after a take if they chose
+ * that in Settings, Rove listens to the track's takes and sets its Polish and its volume
+ * (one undo step).
  */
 export function useAutoPolish(
   project: Project | undefined,
@@ -56,10 +60,11 @@ export function useAutoPolish(
   // Profiles by what was heard, so a second click on unchanged takes is instant.
   const profiles = useRef(new Map<string, PolishReading | null>())
 
-  const track = project?.tracks.find((t) => t.id === trackId)
-  const windows = track ? heardWindows(track, audio) : []
+  const shownTrack = project?.tracks.find((t) => t.id === trackId)
 
-  const listen = async (): Promise<void> => {
+  const listen = async (trackId?: string): Promise<void> => {
+    const track = trackId ? project?.tracks.find((t) => t.id === trackId) : shownTrack
+    const windows = track ? heardWindows(track, audio) : []
     if (!track || listeningTo || windows.length === 0) return
     const heard = heardOf(track)
     const part = track.part ?? 'lead'
@@ -128,24 +133,25 @@ export function useAutoPolish(
 
   const shown =
     outcome &&
-    track &&
-    outcome.trackId === track.id &&
-    outcome.heard === heardOf(track) &&
+    shownTrack &&
+    outcome.trackId === shownTrack.id &&
+    outcome.heard === heardOf(shownTrack) &&
     // "Auto-polished" stops showing once the suggestion is undone.
-    (outcome.message !== 'done' || !!track.polishSuggestion)
+    (outcome.message !== 'done' || !!shownTrack.polishSuggestion)
       ? outcome
       : null
   return {
     status:
       listeningTo && listeningTo === trackId
         ? 'listening'
-        : windows.length === 0
+        : !shownTrack || heardWindows(shownTrack, audio).length === 0
           ? 'noTakes'
-          : track && suggestionIsStale(track)
+          : suggestionIsStale(shownTrack)
             ? 'stale'
             : 'ready',
     message: shown?.message ?? null,
     clipped: shown?.clipped ?? false,
-    listen: () => void listen()
+    listen: () => void listen(),
+    listenTo: (id) => void listen(id)
   }
 }

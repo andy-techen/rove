@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { t } from '@shared/copy'
 import { fireMenu } from '../../test/fakeApi'
+import { formatSize } from '../../state/ui/format'
 import { Snackbar } from '../ui/Snackbar'
 import { AppDialog, Section, useAppDialog } from '.'
 
@@ -25,6 +26,8 @@ const openAt = (section: Section, onMicCheck = vi.fn()) => {
   )
   return userEvent.setup()
 }
+
+const MB = 1024 * 1024
 
 const tab = (section: Section) => screen.getByRole('tab', { name: t(`appDialog.${section}`) })
 
@@ -110,20 +113,41 @@ describe('AppDialog settings', () => {
     expect(onMicCheck).toHaveBeenCalled()
   })
 
-  it('clears the cache at once and says so', async () => {
+  it('turns lining up takes off when its switch is clicked', async () => {
+    const user = openAt('settings')
+    await user.click(screen.getByRole('switch', { name: t('settings.afterTake.lineUp') }))
+    expect(window.api.setRecordingPref).toHaveBeenCalledWith('lineUp', false)
+  })
+
+  it('offers polishing each take only with Premium', () => {
+    const polish = { name: t('settings.afterTake.polish') }
+    const { unmount } = render(
+      <AppDialog section="settings" onSection={vi.fn()} onClose={vi.fn()} onMicCheck={vi.fn()} />
+    )
+    expect(screen.queryByRole('switch', polish)).not.toBeInTheDocument()
+    unmount()
+    const onLicense = vi.mocked(window.api.onLicense)
+    const free = onLicense.getMockImplementation()
+    onLicense.mockImplementation((listener) => {
+      listener({ plan: 'premium', keyHint: null })
+      return () => {}
+    })
+    openAt('settings')
+    expect(screen.getByRole('switch', polish)).toBeInTheDocument()
+    if (free) onLicense.mockImplementation(free)
+  })
+
+  it('shows the room clearing the cache frees, and measures it again after', async () => {
+    vi.mocked(window.api.cacheSize)
+      .mockResolvedValueOnce(120 * MB)
+      .mockResolvedValueOnce(0)
     const user = openAt('settings')
     render(<Snackbar />)
+    expect(await screen.findByText(formatSize(120 * MB))).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: t('settings.clearCache') }))
     expect(window.api.clearCache).toHaveBeenCalled()
     expect(await screen.findByText(t('settings.cacheCleared'))).toBeInTheDocument()
-  })
-
-  it('keeps both ways of clearing data together in the danger zone', () => {
-    openAt('settings')
-    const danger = screen.getByRole('region', { name: t('settings.groups.danger') })
-    for (const name of [t('settings.clearCache'), t('settings.clearAll')]) {
-      expect(within(danger).getByRole('button', { name })).toBeInTheDocument()
-    }
+    expect(await screen.findByText(formatSize(0))).toBeInTheDocument()
   })
 
   it('clears all data only after the warning is confirmed', async () => {

@@ -16,6 +16,7 @@ export const USER_DATA_FILES = {
   license: { name: 'license.json', clears: 'kept' },
   keymap: { name: 'keymap.json', clears: 'data' },
   appearance: { name: 'appearance.json', clears: 'data' },
+  recording: { name: 'recording.json', clears: 'data' },
   wishlist: { name: 'wishlist.json', clears: 'data' },
   window: { name: 'window.json', clears: 'data' },
   openSongs: { name: 'state.json', clears: 'data' },

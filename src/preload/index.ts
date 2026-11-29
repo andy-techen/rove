@@ -17,7 +17,13 @@ import {
   parseLicenseStatus
 } from '@shared/license/license'
 import { SETTINGS_CHANNELS } from '@shared/preferences/settings'
-import { APP_DATA_CHANNELS } from '@shared/preferences/appData'
+import {
+  RECORDING_CHANNELS,
+  RECORDING_DEFAULTS,
+  RecordingPrefs,
+  parseRecordingPrefs
+} from '@shared/preferences/recording'
+import { APP_DATA_CHANNELS, parseBytes } from '@shared/preferences/appData'
 import { WISHLIST_CHANNELS } from '@shared/preferences/wishlist'
 import { VOICE_CHANNELS } from '@shared/songs/voice'
 import { TASTE_CHANNELS } from '@shared/preferences/polishTaste'
@@ -64,6 +70,11 @@ function subscribe<T>(channel: string, parse: (raw: unknown) => T, cached?: T): 
 const onFullScreen = subscribe(FULL_SCREEN_CHANNEL, (full) => full === true, false)
 const onTheme = subscribe<Theme>(APPEARANCE_CHANNELS.changed, parseTheme, 'system')
 const onTextSize = subscribe<TextSize>(APPEARANCE_CHANNELS.textSizeChanged, parseTextSize, 'medium')
+const onRecordingPrefs = subscribe<RecordingPrefs>(
+  RECORDING_CHANNELS.changed,
+  parseRecordingPrefs,
+  RECORDING_DEFAULTS
+)
 // Cached so features show or lock from the first render.
 const onLicense = subscribe<LicenseStatus>(
   LICENSE_CHANNELS.changed,
@@ -161,10 +172,14 @@ const api: RoveApi = {
   chooseExportsFolder: () => ipcRenderer.invoke(SETTINGS_CHANNELS.chooseExportsFolder),
   clearCache: () => ipcRenderer.invoke(APP_DATA_CHANNELS.clearCache),
   clearAllData: () => ipcRenderer.invoke(APP_DATA_CHANNELS.clearAll),
+  cacheSize: async () => parseBytes(await ipcRenderer.invoke(APP_DATA_CHANNELS.cacheSize)),
   setTheme: (next) => ipcRenderer.invoke(APPEARANCE_CHANNELS.set, next),
   onTheme,
   setTextSize: (next) => ipcRenderer.invoke(APPEARANCE_CHANNELS.setTextSize, next),
   onTextSize,
+  setRecordingPref: async (key, on) =>
+    parseRecordingPrefs(await ipcRenderer.invoke(RECORDING_CHANNELS.set, key, on)),
+  onRecordingPrefs,
   onLicense,
   activateLicense: async (key) =>
     parseActivationResult(await ipcRenderer.invoke(LICENSE_CHANNELS.activate, key)),

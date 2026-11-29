@@ -41,6 +41,7 @@ import { Song } from '../song/useSong'
 import { showSnack } from '../ui/snackbar'
 import { ChordPart } from '../chords/chart/chart'
 import { ClickGrid, clickTimes, countInSec, countInTicks } from './metronome'
+import type { RecordingPrefs } from '@shared/preferences/recording'
 
 export type Mode = 'idle' | 'playing' | 'recording' | 'saving'
 
@@ -135,6 +136,8 @@ export interface Transport {
   applyOffer(): void
   /** Leaves that take where it is; the offer goes. */
   dismissOffer(): void
+  /** The last take saved and checked, a new value each time; null before the first. */
+  checkedTake: { trackId: string; clipId: string } | null
   /** Lines up or syncs a take already on the timeline, straight away. */
   fixTiming(kind: TimingFix['kind'], trackId: string, clipId: string): Promise<void>
   retrySave(): Promise<void>
@@ -151,7 +154,8 @@ export function useTransport(
     waiting,
     metronome,
     hearSelf,
-    onLinedUp
+    onLinedUp,
+    afterTake
   }: {
     latencySec: number
     /** A take was lined up by this much: later takes on this setup should be too. */
@@ -163,6 +167,8 @@ export function useTransport(
     parts: ChordPart[]
     waiting: boolean
     metronome: Metronome
+    /** What to do once a take is saved: line it up with the music, sync a harmony. */
+    afterTake: Pick<RecordingPrefs, 'lineUp' | 'syncHarmony'>
   }
 ): Transport {
   const { song: open, audio } = song
@@ -175,6 +181,7 @@ export function useTransport(
   const [recorder, setRecorder] = useState<Recorder | null>(null)
   const [live, setLive] = useState<LiveTake | null>(null)
   const [offer, setOffer] = useState<TakeOffer | null>(null)
+  const [checkedTake, setCheckedTake] = useState<Transport['checkedTake']>(null)
   const [masterVolume, setMasterVolume] = useState(1)
   const [masterMuted, setMasterMuted] = useState(false)
   const session = useRef<Session | null>(null)
@@ -435,15 +442,16 @@ export function useTransport(
   }
 
   /**
-   * Checks a new take against what it was sung to: a harmony off the lead gets an offer
-   * to sync; anything else a little off the music is lined up straight away, and the
-   * delay learned so later takes land in time.
+   * Checks a new take against what it was sung to: a harmony off the lead is synced, or
+   * offered; anything else a little off the music is lined up straight away, and the
+   * delay learned so later takes land in time. Each only as the singer chose in Settings.
    */
   const checkTiming = async (
     trackId: string,
     clip: Pick<Clip, 'id' | 'start' | 'offset' | 'duration'>,
     audio: AudioBuffer,
-    pieces: Clip[]
+    pieces: Clip[],
+    saved: Project
   ): Promise<void> => {
     // Syncing with the lead covers any delay the music check would find too, if the lead
     // is in time; and if it isn't, a harmony should still follow the lead. Syncing cuts
@@ -451,10 +459,13 @@ export function useTransport(
     const fix = pieces.length === 1 ? leadFix(trackId, clip, audio) : null
     if (fix) {
       if (fix.phrases || fix.volume !== null) {
-        setOffer({ kind: 'syncHarmony', trackId, clipId: clip.id, ...fix })
+        const harmony: TakeOffer = { kind: 'syncHarmony', trackId, clipId: clip.id, ...fix }
+        if (afterTake.syncHarmony) applyFix(harmony, true, saved)
+        else setOffer(harmony)
       }
       return
     }
+    if (!afterTake.lineUp) return
     const lag = await musicLag(trackId, clip, audio, AUTO_LINE_UP_SEC)
     if (lag !== null && Math.abs(lag) >= MIN_LINE_UP_SEC) {
       const clipIds = pieces.map((p) => p.id)
@@ -471,10 +482,11 @@ export function useTransport(
 
   /**
    * Fixes a take's timing. Lining up a just-recorded take also teaches the delay to later
-   * takes; an older take may have been sung on another setup, so it doesn't.
+   * takes; an older take may have been sung on another setup, so it doesn't. `base` is
+   * the song just saved, for a fix made before it has rendered.
    */
-  const applyFix = (fix: TimingFix, justRecorded: boolean): void => {
-    const now = latest.current
+  const applyFix = (fix: TimingFix, justRecorded: boolean, base?: Project): void => {
+    const now = base ?? latest.current
     if (!now) return
     if (fix.kind === 'lineUp') {
       const { trackId, clipIds, bySec } = fix
@@ -539,7 +551,9 @@ export function useTransport(
       setError(null)
       if (balanced) showSnack(t('transport.balanced'))
       // Timing is a suggestion on top of a saved take; if the check fails, nothing's lost.
-      checkTiming(take.trackId, clip, take.audio, pieces).catch(() => {})
+      checkTiming(take.trackId, clip, take.audio, pieces, balanced ?? recorded)
+        .catch(() => {})
+        .finally(() => setCheckedTake({ trackId: take.trackId, clipId: clip.id }))
     } catch {
       setPending({ ...take, file })
       setError(t('transport.saveFailed'))
@@ -749,6 +763,7 @@ export function useTransport(
       if (offer) applyFix(offer, true)
       setOffer(null)
     },
+    checkedTake,
     fixTiming,
     dismissOffer: () => setOffer(null),
     retrySave: async () => {

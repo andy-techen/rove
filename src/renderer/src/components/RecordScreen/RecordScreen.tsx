@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '@shared/copy'
 import type { ChosenProject } from '@shared/songs/project'
+import { isEnabled } from '@shared/license/features'
 import { getAudioContext } from '../../audio/engine/engine'
 import { useTrackNumberKeys } from '../../state/commands/trackKeys'
 import { useSongCommands } from '../../state/commands/useSongCommands'
@@ -29,6 +30,7 @@ import { useSong } from '../../state/song/useSong'
 import { canChangeLyrics, canStartRecording, recordTarget } from '../../state/transport/recordGate'
 import { useBeat } from '../../state/transport/useBeat'
 import { Microphone } from '../../state/transport/useMicrophone'
+import { useRecordingPrefs } from '../../state/transport/useRecordingPrefs'
 import { useTransport } from '../../state/transport/useTransport'
 import { grownBy, useBottomPanelHeight } from '../../state/ui/sidePanels'
 import { ExportDialog } from '../ExportDialog'
@@ -101,7 +103,9 @@ export function RecordScreen({
     [setBottomHeight]
   )
   const songChords = useChords(open?.data, audio)
+  const { prefs: afterTake } = useRecordingPrefs()
   const transport = useTransport(song, mic.source, {
+    afterTake,
     latencySec: mic.latencySec,
     hearSelf: mic.hearSelf,
     onLinedUp: mic.learnLatency,
@@ -142,13 +146,23 @@ export function RecordScreen({
   }, [active, mode, transport])
 
   const idle = mode === 'idle'
-  // Auto polish listens only when asked, for the vocal the Polish panel shows.
+  // Auto polish listens when asked, for the vocal the Polish panel shows, and after each
+  // take on the track it went to if the singer chose that.
   const autoPolish = useAutoPolish(
     open?.data,
     audio,
     polishTrack?.role === 'vocal' ? polishTrack.id : undefined,
     (next) => song.edit(next)
   )
+  const polishAfterTake = afterTake.polish && isEnabled('autoPolish', plan)
+  const listenTo = useRef(autoPolish.listenTo)
+  useEffect(() => {
+    listenTo.current = autoPolish.listenTo
+  })
+  const { checkedTake } = transport
+  useEffect(() => {
+    if (checkedTake && polishAfterTake) listenTo.current(checkedTake.trackId)
+  }, [checkedTake, polishAfterTake])
   const canEdit = (idle || mode === 'playing') && !busy && !!open
   const lanes = open ? selectLanes(open.data, audio, processed) : []
   const canRecord = canStartRecording({

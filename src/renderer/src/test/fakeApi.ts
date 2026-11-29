@@ -4,6 +4,11 @@ import { KeymapOverrides, parseOverrides } from '@shared/preferences/keymap'
 import type { MenuAction } from '@shared/preferences/menu'
 import type { LyricsResult } from '@shared/online/lyrics'
 import type { TextSize, Theme } from '@shared/preferences/appearance'
+import {
+  RECORDING_DEFAULTS,
+  type AfterTake,
+  type RecordingPrefs
+} from '@shared/preferences/recording'
 import type { TasteExample } from '@shared/preferences/polishTaste'
 import { FREE_STATUS, LicenseStatus } from '@shared/license/license'
 import type { ChosenProject } from '@shared/songs/project'
@@ -108,6 +113,7 @@ export function createFakeApi(): FakeApi {
     chooseExportsFolder: vi.fn(async (): Promise<string | null> => null),
     clearCache: vi.fn(async () => {}),
     clearAllData: vi.fn(async () => {}),
+    cacheSize: vi.fn(async () => 0),
     onTheme: vi.fn((listener: (theme: Theme) => void) => {
       listener('system')
       return () => {}
@@ -115,6 +121,14 @@ export function createFakeApi(): FakeApi {
     setTextSize: vi.fn(async (size: TextSize) => size),
     onTextSize: vi.fn((listener: (size: TextSize) => void) => {
       listener('medium')
+      return () => {}
+    }),
+    setRecordingPref: vi.fn(async (key: AfterTake, on: boolean) => ({
+      ...RECORDING_DEFAULTS,
+      [key]: on
+    })),
+    onRecordingPrefs: vi.fn((listener: (prefs: RecordingPrefs) => void) => {
+      listener(RECORDING_DEFAULTS)
       return () => {}
     }),
     onLicense: vi.fn((listener: (status: LicenseStatus) => void) => {

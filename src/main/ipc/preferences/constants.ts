@@ -14,3 +14,16 @@ export const TEXT_SIZE_ZOOM: Record<TextSize, number> = {
   medium: 1,
   large: 1.2
 }
+
+// Clear cache
+// Chromium's cache folders under userData, which Clear cache empties: downloaded
+// resources, compiled scripts and the GPU's shaders.
+export const CHROMIUM_CACHE_DIRS = [
+  'Cache',
+  'Code Cache',
+  'GPUCache',
+  'GPUPersistentCache',
+  'DawnGraphiteCache',
+  'DawnWebGPUCache',
+  'GraphiteDawnCache'
+] as const

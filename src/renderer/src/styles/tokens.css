@@ -26,8 +26,6 @@
   --color-good-wash: rgba(63, 191, 106, 0.14);
   --color-accent-wash: rgba(242, 169, 59, 0.16);
   --color-danger-wash: rgba(229, 83, 75, 0.35);
-  /* Barely red: a surface for steps that can't be undone (the Danger zone). */
-  --color-danger-tint: rgba(229, 83, 75, 0.1);
   --color-clip-backing: #2c2b29;
   /* Deeper than a selected lane, so an instrumental's blocks never fade into it. */
   --color-clip-chords: #3d3a36;
@@ -244,7 +242,6 @@
     --color-good-wash: rgba(42, 157, 85, 0.12);
     --color-accent-wash: rgba(237, 160, 51, 0.18);
     --color-danger-wash: rgba(210, 59, 51, 0.25);
-    --color-danger-tint: rgba(210, 59, 51, 0.07);
     --color-clip-backing: #efe6da;
     --color-clip-chords: #e3d4c0;
     --color-wave-backing: #8f7f70;

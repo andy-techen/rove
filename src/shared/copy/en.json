@@ -468,12 +468,19 @@
     },
     "groups": {
       "recording": "Recording",
-      "folders": "Folders",
       "look": "Look",
-      "danger": "Danger zone"
+      "storage": "Storage"
     },
     "micAndHeadphones": "Mic and headphones",
     "recordingHint": "Your mic, your headphones and your level",
+    "afterTake": {
+      "lineUp": "Line up takes with the music",
+      "lineUpHint": "Nudges each take into time with the music.",
+      "syncHarmony": "Sync harmonies with the lead",
+      "syncHarmonyHint": "Matches each harmony to the lead without asking.",
+      "polish": "Polish each take",
+      "polishHint": "Sets Polish after each take, replacing your own tweaks."
+    },
     "soundCheck": "Sound check",
     "freeSpace": "Free up space",
     "freeSpaceDetail": "Clears what Rove can rebuild as you go.",

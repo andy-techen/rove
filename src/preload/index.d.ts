@@ -7,6 +7,7 @@ import type { ExportsApi } from '../shared/exportFormats'
 import type { KeymapOverrides } from '../shared/preferences/keymap'
 import type { LyricsResult } from '../shared/online/lyrics'
 import type { TextSize, Theme } from '../shared/preferences/appearance'
+import type { AfterTake, RecordingPrefs } from '../shared/preferences/recording'
 import type { ActivationResult, LicenseStatus } from '../shared/license/license'
 import type { WishlistItem } from '../shared/preferences/wishlist'
 import type { VoiceApi } from '../shared/songs/voice'
@@ -124,12 +125,18 @@ export interface RoveApi {
   clearCache(): Promise<void>
   /** Forgets the singer's choices, keeping songs, folders and the license, then restarts Rove. */
   clearAllData(): Promise<void>
+  /** How many bytes Clear cache would free. */
+  cacheSize(): Promise<number>
   /** Listens for the chosen theme (now, then on each change); returns an unsubscribe. */
   onTheme(listener: (theme: Theme) => void): () => void
   /** Makes everything in the window bigger or smaller, remembered for next time. */
   setTextSize(size: TextSize): Promise<TextSize>
   /** Listens for the chosen text size (now, then on each change); returns an unsubscribe. */
   onTextSize(listener: (size: TextSize) => void): () => void
+  /** Turns one of the things Rove does after each take on or off, remembered for next time. */
+  setRecordingPref(key: AfterTake, on: boolean): Promise<RecordingPrefs>
+  /** Listens for what Rove does after each take (now, then on each change). */
+  onRecordingPrefs(listener: (prefs: RecordingPrefs) => void): () => void
   /** Listens for this Mac's plan and key hint (now, then on each change). */
   onLicense(listener: (status: LicenseStatus) => void): () => void
   /** Activates a license key on this Mac; premium turns on if it's accepted. */

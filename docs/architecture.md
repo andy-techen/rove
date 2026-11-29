@@ -194,7 +194,7 @@ contract is `src/shared/songs/voice.ts`.
 
 ## Exports: saved anywhere, followed by the Playlist
 
-Exporting asks where to save, opening in the Exports folder (Settings ▸ Folders, by
+Exporting asks where to save, opening in the Exports folder (Settings ▸ Storage, by
 default `~/Music/Rove Exports`); the singer can save anywhere. The Playlist (a Songbook
 view) is Rove's own list of what it exported, `userData/exports.json`, so it shows only
 Rove's exports, wherever they were saved. The contract is `src/shared/exportFormats.ts`;
@@ -322,13 +322,14 @@ before anything is tuned for playback or export.
 | `userData/state.json`              | Which songs were open, in tab order, and the active one |
 | `userData/keymap.json`             | Shortcuts the singer rebound                            |
 | `userData/appearance.json`         | Match System, Light or Dark                             |
+| `userData/recording.json`          | What Rove does after each take (line up, sync, polish)  |
 | `userData/license.json`            | The license key that unlocks premium on this Mac        |
 | `userData/window.json`             | The window's size and place, and whether it's maximized |
 | `userData/settings.json`           | Where songs and exports are saved                       |
 | `userData/wishlist.json`           | Songs the singer wants to try later                     |
 | `userData/voice.json`              | A summary of each take, so none is analysed twice       |
 
-Settings ▸ Saved data clears these by the kind `USER_DATA_FILES`
+Settings ▸ Storage clears these by the kind `USER_DATA_FILES`
 (`main/ipc/files/userData.ts`) gives each: Clear cache removes what Rove rebuilds
 (`voice.json`, Chromium's caches); Clear all data also removes the singer's choices and
 the window's storage (onboarding, the sound check, layout) and restarts Rove. The

@@ -52,6 +52,7 @@ const fakeTransport = (position: number, mode: Mode): Transport => ({
   offer: null,
   applyOffer: vi.fn(),
   dismissOffer: vi.fn(),
+  checkedTake: null,
   fixTiming: vi.fn(async () => {}),
   retrySave: vi.fn(async () => {}),
   discardPending: vi.fn()
