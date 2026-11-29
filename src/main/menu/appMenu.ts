@@ -5,6 +5,7 @@ import { Keymap, ShortcutId, isInAppAccelerator } from '@shared/preferences/keym
 import { MenuAction, MENU_CHANNELS } from '@shared/preferences/menu'
 import { THEMES } from '@shared/preferences/appearance'
 import { currentTheme, setTheme } from '../ipc/preferences/appearance'
+import { menuSymbol } from './menuSymbol'
 import { separator } from './separator'
 
 /** Sends a menu choice to the focused window; the renderer decides what it means. */
@@ -48,6 +49,7 @@ export function installMenu(keymap: Keymap): void {
         // One item per section of the settings dialog; ⌘, opens Settings itself.
         {
           label: t('menu.settingsMenu'),
+          ...menuSymbol('gearshape'),
           submenu: [
             { label: t('menu.voice'), click: () => send('voice') },
             shortcut('settings'),
@@ -55,7 +57,7 @@ export function installMenu(keymap: Keymap): void {
             { label: t('menu.shortcuts'), click: () => send('shortcuts') }
           ]
         },
-        { label: t('menu.soundCheck'), click: () => send('micCheck') },
+        { label: t('menu.soundCheck'), ...menuSymbol('mic'), click: () => send('micCheck') },
         separator,
         { role: 'services' },
         separator,
