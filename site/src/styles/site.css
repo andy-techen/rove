@@ -60,7 +60,7 @@
   --site-size-knobs-max: 420px;
   --site-size-range: 64px;
   --site-size-keys: 18px;
-  /* The community page's evening sky, where singers take turns along the horizon. */
+  /* The community page's evening sky, where singers sit side by side along the horizon. */
   --site-size-singers: clamp(90px, 16vw, 180px);
   --site-size-singers-gap: clamp(12px, 3vw, 40px);
 
