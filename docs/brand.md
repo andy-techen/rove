@@ -1,24 +1,36 @@
 # Brand
 
+**Mission:** Help everyone have fun, feel safe, and celebrate their love of singing, and
+stop putting up walls for ourselves.
+
 Who Rove is for, how it should feel, and how to tell whether a feature belongs. This is
 the why; `docs/design.md` turns it into interface rules.
+
+At its heart: **belonging over performance.** Rove lowers the walls that stop people
+from singing and sharing.
 
 ## Who it's for
 
 People who love to sing: in the car, at karaoke, in a choir, alone in their room. They
 aren't trying to go pro and don't know what a compressor is. They want a recording
-they're proud of, and to share their voice with people who'll cheer them on. Many of
-them sing in the time after work: their own hours, spent on music they love.
+they're proud of and feel confident sharing, not one that has to be perfect first, and
+to share their voice with people who'll cheer them on. Many of them sing in the time
+after work: their own hours, spent on music they love.
+
+Many of them love to sing but hold back: unconfident in their voice, unsure they're good
+enough to be heard. Rove helps them get past that.
 
 ## What Rove is, and isn't
 
 - **Today:** record over a backing track, layer harmonies, polish the sound, export.
-- **Next:** share it. Video and phone-ready exports first, then a community of amateur
-  singers.
+- **Next:** share it. Video and phone-ready exports first, then, in time, a place to
+  sing with people who love it too.
 - **Not a studio.** No feature should need audio engineering to understand.
 - **Not a platform for producers.** Rove is about a person's voice, not tracks,
   beats or the music industry.
 - **Not a contest.** Singing for fun should never feel graded.
+- **Not a social platform, for now.** Sharing goes out through exports, to your phone,
+  as video, or wherever you already share. No feed or posting in the app.
 
 ## Personality
 
@@ -82,9 +94,13 @@ Values live in `src/renderer/src/styles/tokens.css`; how to apply them is in
 - **Wordmark (on trial):** lowercase "rove" in round strokes, drawn by `Logo`.
 - The icon's source is `build/icon.svg`; the app icons in `build/` are exported from it.
 
-## Sharing and community (later)
+## Where it's going
 
-To be defined when sharing is designed.
+Rove is more than an app. The app is where it starts, not the limit of what Rove can
+be: it grows into a brand for people who love to sing, not a platform. Whatever comes
+after the app has to be fun, feel safe, and celebrate singing over skill. Belonging over
+performance: no rankings, no public scoreboards, no one put on the spot. Rove grows
+through people who love it, not through chasing scale.
 
 ## Designing a feature
 
@@ -95,3 +111,4 @@ Before building, check it against these:
    control?
 3. Can the default be right, so most people never touch it?
 4. Does it keep the singer's voice the star?
+5. Does this make it easier or harder for an unconfident singer to sing and share?
