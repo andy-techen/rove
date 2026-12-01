@@ -60,12 +60,6 @@ export function Wishlist({ query, onStart }: Props): React.JSX.Element {
                 {item.note && <span className="songbook-note-text">{item.note}</span>}
               </span>
               <IconButton
-                icon="edit"
-                iconSize="secondary"
-                label={t('songbook.editLabel', { name: item.name })}
-                onClick={() => setEditing(item)}
-              />
-              <IconButton
                 icon="mic"
                 iconSize="secondary"
                 label={t('songbook.startLabel', { name: item.name })}
@@ -74,6 +68,12 @@ export function Wishlist({ query, onStart }: Props): React.JSX.Element {
                     onStart(item.name, item.artist, item.note)
                   }
                 }}
+              />
+              <IconButton
+                icon="edit"
+                iconSize="secondary"
+                label={t('songbook.editLabel', { name: item.name })}
+                onClick={() => setEditing(item)}
               />
               <IconButton
                 icon="delete"
