@@ -213,12 +213,23 @@ export function Timeline({
     follow,
     keyboard
   })
+  // A group draws as one selected block only when all of it is picked; a line picked on
+  // its own (a double-click) is outlined by itself.
+  const pickedBlockOf = (track: LaneView, clipId: string): boolean =>
+    track.blocks.some(
+      (b) =>
+        b.clipIds.includes(clipId) &&
+        b.clipIds.every((id) => includesClip(selectedClips, { trackId: track.id, clipId: id }))
+    )
+  // Choosing a take for each line, on a lane that still has Best take lines.
+  const choosingHere = (track: LaneView): boolean =>
+    !!bestTake && bestTake.choosingTrackId === track.id && track.clips.some((c) => c.take !== null)
   // The Best take line whose takes are showing.
   const [takesOpen, setTakesOpen] = useState<(ClipRef & { anchor: HTMLElement }) | null>(null)
   const pickerFor = ({ anchor, ...ref }: ClipRef & { anchor: HTMLElement }): ReactNode => {
     const clip = tracks.find((tr) => tr.id === ref.trackId)?.clips.find((c) => c.id === ref.clipId)
     const choices = bestTake?.choicesFor(ref) ?? []
-    if (!bestTake || !clip || choices.length < 2) return null
+    if (!bestTake || !clip || !choices.length) return null
     return (
       <TakePicker
         choices={choices}
@@ -626,7 +637,7 @@ export function Timeline({
                 kind={clipKind}
                 pxPerSec={pxPerSec}
                 scrollX={scrollX}
-                selected={includesClip(selectedClips, first)}
+                selected={pickedBlockOf(track, first.clipId)}
                 liftY={includesClip(selectedClips, first) ? liftY : null}
                 editable={canEdit && !isRecording}
                 onSelect={(mode) => onSelect(first, mode)}
@@ -645,11 +656,15 @@ export function Timeline({
               scrollX={scrollX}
               viewWidth={areaWidth}
               height={CLIP_HEIGHT}
-              selected={includesClip(selectedClips, { trackId: track.id, clipId: c.id })}
+              selected={
+                includesClip(selectedClips, { trackId: track.id, clipId: c.id }) &&
+                !pickedBlockOf(track, c.id)
+              }
               liftY={
                 includesClip(selectedClips, { trackId: track.id, clipId: c.id }) ? liftY : null
               }
               editable={canEdit && !isRecording}
+              showLine={choosingHere(track)}
               takesOpen={takesOpen?.clipId === c.id}
               openTakes={bestTake?.showTakesOf?.clipId === c.id}
               onTakes={(anchor) => {
@@ -672,6 +687,30 @@ export function Timeline({
               onApply={onApplyOffer}
               onDismiss={() => onDismissOffer?.()}
             />
+          )}
+          {canEdit && bestTake && choosingHere(track) && (
+            <span
+              className="take-offer take-done"
+              // Pressing it isn't a click on the lane (a seek) or the start of a box.
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Tooltip text={shortcuts.label(t('bestTake.finishHint'), 'deselect')}>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  icon="check"
+                  onClick={() => {
+                    setTakesOpen(null)
+                    bestTake.stopChoosing()
+                    // The part reads as one clip again, so no line stays picked on its own.
+                    onSelect(null, 'only')
+                  }}
+                >
+                  {t('bestTake.finish')}
+                </Button>
+              </Tooltip>
+            </span>
           )}
           {canEdit && bestTake?.offerTrackId === track.id && offer?.trackId !== track.id && (
             <TakeOfferBar

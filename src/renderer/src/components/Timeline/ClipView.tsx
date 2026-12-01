@@ -23,6 +23,8 @@ export interface Props {
   /** Dragged this far up or down (px) towards another lane; null when not lifted. */
   liftY: number | null
   editable: boolean
+  /** Its lane is choosing takes: show where its line starts, and its take number. */
+  showLine?: boolean
   /** Its take picker is open. */
   takesOpen?: boolean
   /** Open its take picker now: Best take just split the part. */
@@ -54,6 +56,7 @@ export function ClipView({
   selected,
   liftY,
   editable,
+  showLine = false,
   takesOpen = false,
   openTakes = false,
   onTakes,
@@ -66,9 +69,13 @@ export function ClipView({
   // The on-screen slice of the clip, in px from its left edge.
   const visibleFrom = Math.max(0, -left)
   const visibleTo = Math.min(width, viewWidth - left)
-  const fadeInPx = clip.fadeIn * pxPerSec
-  const fadeOutPx = clip.fadeOut * pxPerSec
+  // A join's fades only smooth one line into the next; they have no handle, so no shape.
+  const fadeInPx = clip.joinedBefore ? 0 : clip.fadeIn * pxPerSec
+  const fadeOutPx = clip.joinedAfter ? 0 : clip.fadeOut * pxPerSec
   const takeButton = useRef<HTMLButtonElement>(null)
+  const takeLabel =
+    clip.take &&
+    t(clip.take.alone ? 'bestTake.onlyTake' : 'bestTake.fromTake', { number: clip.take.number })
   const latestOnTakes = useRef(onTakes)
   useEffect(() => {
     latestOnTakes.current = onTakes
@@ -116,23 +123,24 @@ export function ClipView({
           {fadeOutPx > 0 && <line x1={width - fadeOutPx} y1={0} x2={width} y2={height} />}
         </svg>
       )}
-      {editable && clip.take !== null && onTakes && (
+      {showLine && clip.joinedBefore && <span className="clip-line-start" aria-hidden="true" />}
+      {editable && showLine && clip.take && takeLabel && onTakes && (
         // Not a press on the clip: no drag, no selection, no seek. Stopped out here, so
         // the tooltip inside still hears the press and gets out of the picker's way.
         <span className="clip-take-anchor" onPointerDown={(e) => e.stopPropagation()}>
-          <Tooltip text={t('bestTake.fromTake', { number: clip.take })}>
+          <Tooltip text={takeLabel}>
             <button
               ref={takeButton}
               type="button"
               className="clip-take"
               aria-expanded={takesOpen}
-              aria-label={t('bestTake.fromTake', { number: clip.take })}
+              aria-label={takeLabel}
               onClick={(e) => {
                 e.stopPropagation()
                 onTakes(e.currentTarget)
               }}
             >
-              {clip.take}
+              {clip.take.number}
             </button>
           </Tooltip>
         </span>

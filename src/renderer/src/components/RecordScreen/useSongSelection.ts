@@ -23,6 +23,8 @@ export interface SongSelection {
   panelShown: boolean
   hidePanel(): void
   selectClip(clip: ClipRef | null, how: SelectMode): void
+  /** Selects one clip on its own, even out of a group (a Best take line). */
+  selectLine(clip: ClipRef): void
   selectBox(clips: ClipRef[], add: boolean): void
   /** Sets the clips picked outright, as a drag or paste leaves them. */
   setClips(clips: ClipRef[]): void
@@ -100,6 +102,11 @@ export function useSongSelection(
     panelShown: panelHiddenOn !== selectedTrackIds,
     hidePanel: () => setPanelHiddenOn(selectedTrackIds),
     selectClip,
+    selectLine: (clip) => {
+      setSelection([clip])
+      setSelectedTrackIds([clip.trackId])
+      setDeleteFocus('clip')
+    },
     selectBox: (clips, add) => {
       if (!open) return
       const picked = withGroupmates(open.data, clips)
@@ -119,8 +126,13 @@ export function useSongSelection(
       if (focus !== undefined) setDeleteFocus(focus)
     },
     selectForMenu: (target, trackId, clip) => {
-      if (clip) selectClip(clip, 'only')
-      else if (target === 'track') {
+      if (clip) {
+        selectClip(clip, 'only')
+        // Right-clicking inside the selection keeps it, but what the menu acts on alone
+        // (Choose Takes, a split) is the clip under the pointer.
+        if (includesClip(selectedClips, clip))
+          setSelection([...selectedClips.filter((r) => !includesClip([clip], r)), clip])
+      } else if (target === 'track') {
         // Right-clicking one of several selected tracks keeps them all selected.
         if (!selectedTrackIds.includes(trackId)) setSelectedTrackIds([trackId])
         setSelection([])

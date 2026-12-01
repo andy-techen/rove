@@ -124,10 +124,16 @@ it's used or closed; right-clicking a clip sung over more than once offers it ag
   are never touched.
 
 The choice is the singer's: each line first plays the newest take, marked with Rove's
-pick (`pick` on the clip), and the first line's take picker opens. A line's take number
-opens its picker again, where choosing another take swaps it in, at that take's level,
-and plays it from just before. With "Use Rove's best take" on (Settings ▸ Recording,
-off at first), Rove lays its picks right after the take, without the offer.
+pick (`pick` on the clip), and the lane starts choosing: its lines and their take
+numbers show, and the first line's take picker opens. Done (or Esc) stops choosing, and
+the part reads as one clip again. Best Take on a line's right-click menu picks that line
+alone, out of the group, and starts choosing again with its picker open, keeping what
+was picked; on a part not split yet, the same item runs Best take. A line's take
+number opens its picker too. Choosing another take there swaps it in, at that take's
+level, and plays it from just before. A line only one take sang all of still shows its
+number, and its picker says why there's nothing to choose. With "Use Rove's best take"
+on (Settings ▸ Recording, off at first), Rove lays its picks right after the take,
+without the offer.
 
 ## Lyrics: searched online, by the main process
 

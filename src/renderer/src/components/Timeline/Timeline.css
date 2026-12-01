@@ -580,6 +580,24 @@
   opacity: 1;
 }
 
+/* Where a Best take line starts, while choosing a take for each line. */
+.clip-line-start {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--size-hairline);
+  background: var(--color-text);
+  opacity: var(--opacity-fade-line);
+  pointer-events: none;
+}
+
+/* One line of a group, picked on its own (double-click). */
+.clip.joined-before.selected,
+.clip.joined-after.selected {
+  outline: var(--size-focus-ring) solid var(--color-accent);
+}
+
 /* The box dragged across the timeline to select clips. */
 .select-box {
   position: fixed;
@@ -661,6 +679,12 @@
   background: var(--color-surface-raised);
 }
 
+/* Leaving take choosing: top right of the lane, clear of the first line's take number. */
+.take-offer.take-done {
+  right: var(--space-2);
+  left: auto;
+}
+
 /* The takes a line could come from, under its take number (placed on the page, so the
    timeline's scrolling can't cut it off). */
 .take-picker {
@@ -704,6 +728,15 @@
   display: flex;
   width: var(--size-icon-secondary);
   color: var(--color-accent-text);
+}
+
+/* Why there's nothing to choose; kept to the picker's narrowest width so it wraps. */
+.take-picker-note {
+  max-width: var(--layout-dialog-min-width);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
 }
 
 .take-choice-pick {

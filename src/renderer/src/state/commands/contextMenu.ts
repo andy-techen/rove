@@ -19,7 +19,10 @@ export interface MenuState {
   canLineUp: boolean
   /** The clicked clip is a harmony take with a lead under it. */
   canSyncHarmony: boolean
-  /** The clicked clip was sung over more than once, and Best take is on this Mac's plan. */
+  /**
+   * Best take is on this Mac's plan, and the clicked clip was sung over more than once or
+   * is a line Best take already laid (to choose its takes again).
+   */
   canBestTake: boolean
   /** The selected track's part, when it's a vocal track. */
   vocalPart: VocalPart | null

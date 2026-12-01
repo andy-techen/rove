@@ -37,7 +37,15 @@ export interface BestTake {
   /** Splits the stretch sung more than once where this clip is (the right-click menu). */
   applyAt(clip: ClipRef): void
   dismiss(): void
-  /** The line whose take picker should open by itself, once, after splitting. */
+  /**
+   * The lane where the singer is choosing a take for each line: its lines and their take
+   * numbers show there. Splitting a part starts it; Done (or Esc) ends it.
+   */
+  choosingTrackId: string | null
+  /** Starts choosing on this line's lane, and opens the line's takes. */
+  startChoosing(line: ClipRef): void
+  stopChoosing(): void
+  /** The line whose take picker should open by itself, once. */
   showTakesOf: ClipRef | null
   /** Its picker opened. */
   shownTakes(): void
@@ -113,6 +121,11 @@ export function useBestTake({
   const [offer, setOffer] = useState<Offer | null>(null)
   const [busy, setBusy] = useState(false)
   const [showTakesOf, setShowTakesOf] = useState<ClipRef | null>(null)
+  const [choosingTrackId, setChoosingTrackId] = useState<string | null>(null)
+  const startChoosing = (line: ClipRef): void => {
+    setChoosingTrackId(line.trackId)
+    setShowTakesOf(line)
+  }
   // The song as it is now, for work that lands after listening.
   const latest = useRef(project)
   useEffect(() => {
@@ -180,7 +193,7 @@ export function useBestTake({
       const first = next.tracks
         .find((tr) => tr.id === offer.trackId)
         ?.clips.find((c) => c.pick && c.start === lines[0].from)
-      if (first) setShowTakesOf({ trackId: offer.trackId, clipId: first.id })
+      if (first) startChoosing({ trackId: offer.trackId, clipId: first.id })
       showSnack(t('bestTake.pickEach'))
     } finally {
       setBusy(false)
@@ -210,6 +223,12 @@ export function useBestTake({
       void pick(retakeOf(track, { from: clip.start, to: clip.start + clip.duration }))
     },
     dismiss: () => setOffer(null),
+    choosingTrackId,
+    startChoosing,
+    stopChoosing: () => {
+      setChoosingTrackId(null)
+      setShowTakesOf(null)
+    },
     showTakesOf,
     shownTakes: () => setShowTakesOf(null),
     choicesFor: (ref) => (project ? takeChoices(project, ref.trackId, ref.clipId) : []),

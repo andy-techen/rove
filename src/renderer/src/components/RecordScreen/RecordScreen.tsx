@@ -23,6 +23,7 @@ import {
   canLineUpClip,
   canSyncHarmonyClip,
   canBestTakeClip,
+  isBestTakeLine,
   hasMusicChoice,
   selectLanes
 } from '../../state/song/selectors'
@@ -265,7 +266,9 @@ export function RecordScreen({
           canLineUp: oneClip !== null && canLineUpClip(open.data, oneClip),
           canSyncHarmony: oneClip !== null && canSyncHarmonyClip(open.data, oneClip),
           canBestTake:
-            isEnabled('bestTake', plan) && oneClip !== null && canBestTakeClip(open.data, oneClip),
+            isEnabled('bestTake', plan) &&
+            ((selection.selected !== null && isBestTakeLine(open.data, selection.selected)) ||
+              (oneClip !== null && canBestTakeClip(open.data, oneClip))),
           vocalPart: selectedVocal ? (selectedVocal.part ?? 'lead') : null
         }
       : null
@@ -282,7 +285,16 @@ export function RecordScreen({
     // Navigation follows the selected clip's track, else the selected track, else every track.
     navTrack: selection.selected?.trackId ?? selectedTrackId,
     behindDialog: exportOpen,
-    bestTake: bestTake.applyAt,
+    bestTake: () => {
+      const clip = selection.selected
+      if (!open || !clip) return
+      // A part Best take already split: back to choosing, keeping what was picked.
+      // Running it again would put every line back on the newest take.
+      if (isBestTakeLine(open.data, clip)) {
+        selection.selectLine(clip)
+        bestTake.startChoosing(clip)
+      } else if (oneClip) bestTake.applyAt(oneClip)
+    },
     copy: clipboard.copy,
     cut: clipboard.cut,
     paste: clipboard.paste,
@@ -296,7 +308,10 @@ export function RecordScreen({
     },
     removeSelectedTracks: () => edits.removeTracks(selectedTrackIds),
     selectOnlyTrack: selection.selectOnlyTrack,
-    deselect: selection.deselect,
+    deselect: () => {
+      selection.deselect()
+      bestTake.stopChoosing()
+    },
     selectAll: selection.selectAll,
     openExport,
     toggleLyrics: () => setLyricsChoice(!lyricsOpen),

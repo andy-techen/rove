@@ -76,7 +76,7 @@ describe('useBestTake', () => {
         b.applyAt({ trackId: p.tracks[0].id, clipId: p.tracks[0].clips[0].id })
     ]
   ])(
-    'splits into lines that keep the last take, marks the best, and opens the first, %s',
+    'splits into lines that keep the last take, marks the best, and starts choosing, %s',
     async (_, use) => {
       const { project, audio } = sung(twoLines(SHARP, A4, 0.5), twoLines(A4, SHARP))
       const { result, edit } = renderBestTake(project, audio)
@@ -88,6 +88,7 @@ describe('useBestTake', () => {
         ['take-2.wav', 'take-1.wav']
       ])
       expect(result.current.showTakesOf?.clipId).toBe(lines[0].id)
+      expect(result.current.choosingTrackId).toBe(project.tracks[0].id)
     }
   )
 

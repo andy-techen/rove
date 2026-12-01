@@ -83,6 +83,11 @@ export function TakePicker({
           )}
         </button>
       ))}
+      {choices.length === 1 && (
+        <p className="take-picker-note">
+          {t('bestTake.onlyTakeNote', { number: choices[0].number })}
+        </p>
+      )}
       {playing && (
         <Button variant="quiet" size="sm" onClick={() => onThroughout(playing.file)}>
           {t('bestTake.throughout', { number: playing.number })}

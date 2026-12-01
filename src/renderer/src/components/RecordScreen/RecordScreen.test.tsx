@@ -72,6 +72,16 @@ function song(): Project {
   return withRecordedClip(backing.project, backing.track.id, music)
 }
 
+/** The song after Best take: Vocal 1 sung twice, its line marked with Rove's pick. */
+function songWithBestTake(): Project {
+  const project = song()
+  const sung = { start: 0, offset: 0, duration: 4 }
+  const takes = ['audio/take-001.wav', 'audio/take-002.wav'].map((file) => ({ file, ...sung }))
+  const [vocal, ...rest] = project.tracks
+  const clips = vocal.clips.map((clip) => ({ ...clip, pick: 'audio/take-002.wav' }))
+  return { ...project, tracks: [{ ...vocal, takes, clips }, ...rest] }
+}
+
 /** The song with an instrumental playing `chart`, written as a chord sheet. */
 function songWithChords(chart: string): Project {
   const { project, track } = withChordBacking(song(), chartFromText(chart).bars[0][0])
@@ -187,6 +197,22 @@ describe('RecordScreen', () => {
         ])
       )
     )
+  })
+
+  it('goes back to choosing takes from Best Take on a line it laid', async () => {
+    vi.mocked(window.api.onLicense).mockImplementation((listener) => {
+      listener({ plan: 'premium', keyHint: '•••• 1234' })
+      return () => {}
+    })
+    const project = await openSong({ project: songWithBestTake() })
+    rightClickTake(project)
+    await waitFor(() =>
+      expect(window.api.showContextMenu).toHaveBeenCalledWith(
+        expect.arrayContaining([{ action: 'bestTake', enabled: true }])
+      )
+    )
+    fireMenu('bestTake')
+    expect(await screen.findByRole('button', { name: t('bestTake.finish') })).toBeInTheDocument()
   })
 
   it('deletes the right-clicked take when the menu sends Delete', async () => {

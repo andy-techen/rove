@@ -460,12 +460,18 @@ describe('Timeline', () => {
     chooseThroughout: vi.fn(),
     showTakesOf: null,
     shownTakes: vi.fn(),
+    choosingTrackId: 'v1',
+    startChoosing: vi.fn(),
+    stopChoosing: vi.fn(),
     ...overrides
   })
 
   it('opens the takes of the line Best take points to', () => {
     const best = bestTake({ showTakesOf: { trackId: 'v1', clipId: 'c1' } })
-    renderTimeline({ tracks: [lane({ clips: [{ ...take, take: 2 }] })], bestTake: best })
+    renderTimeline({
+      tracks: [lane({ clips: [{ ...take, take: { number: 2, alone: false } }] })],
+      bestTake: best
+    })
     expect(screen.getByRole('group', { name: t('bestTake.lineTakes') })).toBeInTheDocument()
     expect(best.shownTakes).toHaveBeenCalled()
   })
@@ -477,9 +483,41 @@ describe('Timeline', () => {
     expect(best.apply).toHaveBeenCalled()
   })
 
+  it('shows take numbers only while the lane is choosing takes', () => {
+    const line = { ...take, take: { number: 2, alone: false } }
+    renderTimeline({
+      tracks: [lane({ clips: [line] })],
+      bestTake: bestTake({ choosingTrackId: null })
+    })
+    const number = { name: t('bestTake.fromTake', { number: 2 }) }
+    expect(screen.queryByRole('button', number)).not.toBeInTheDocument()
+  })
+
+  it('stops choosing takes with Done, leaving no line picked', async () => {
+    const best = bestTake()
+    const line = { ...take, take: { number: 2, alone: false } }
+    const props = renderTimeline({ tracks: [lane({ clips: [line] })], bestTake: best })
+    await userEvent.click(screen.getByRole('button', { name: t('bestTake.finish') }))
+    expect(best.stopChoosing).toHaveBeenCalled()
+    expect(props.onSelect).toHaveBeenLastCalledWith(null, 'only')
+  })
+
+  it('says when only one take sang all of a line', async () => {
+    const choicesFor = () => [{ number: 4, file: 'take-4.wav', playing: true, pick: true }]
+    const line = { ...take, take: { number: 4, alone: true } }
+    renderTimeline({ tracks: [lane({ clips: [line] })], bestTake: bestTake({ choicesFor }) })
+    await userEvent.click(
+      screen.getByRole('button', { name: t('bestTake.onlyTake', { number: 4 }) })
+    )
+    expect(screen.getByText(t('bestTake.onlyTakeNote', { number: 4 }))).toBeInTheDocument()
+  })
+
   it('swaps a Best take line to another take from its take number', async () => {
     const best = bestTake()
-    renderTimeline({ tracks: [lane({ clips: [{ ...take, take: 2 }] })], bestTake: best })
+    renderTimeline({
+      tracks: [lane({ clips: [{ ...take, take: { number: 2, alone: false } }] })],
+      bestTake: best
+    })
     await userEvent.click(
       screen.getByRole('button', { name: t('bestTake.fromTake', { number: 2 }) })
     )

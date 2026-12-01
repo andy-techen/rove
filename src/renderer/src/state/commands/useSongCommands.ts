@@ -27,7 +27,8 @@ export interface SongCommandContext {
    * and the dialog handles its own (the picture editor's undo).
    */
   behindDialog: boolean
-  bestTake(clip: ClipRef): void
+  /** Best take on the right-clicked clip: run it, or choose its takes again. */
+  bestTake(): void
   copy(): void
   cut(): void
   paste(): void
@@ -89,7 +90,7 @@ export function songCommands(c: SongCommandContext): Partial<Record<Command, () 
     lineUp: fixTiming('lineUp'),
     syncHarmony: fixTiming('syncHarmony'),
     bestTake: () => {
-      if (canEdit && c.oneClip) c.bestTake(c.oneClip)
+      if (canEdit) c.bestTake()
     },
     moveTrackUp: () => c.nudgeTrack(-1),
     moveTrackDown: () => c.nudgeTrack(1),

@@ -37,8 +37,11 @@ export interface ClipShape {
   /** Joined to the clip before / after it in the lane: same group, so drawn as one. */
   joinedBefore: boolean
   joinedAfter: boolean
-  /** A Best take line another take could replace: the number of the take it plays. */
-  take: number | null
+  /**
+   * A Best take line: the number of the take it plays, and whether that's the only take
+   * that sang all of it (so there's nothing to swap it for yet).
+   */
+  take: { number: number; alone: boolean } | null
 }
 
 /** Grouped clips next to each other in a lane, drawn as one block behind them. */
@@ -214,11 +217,12 @@ export function selectLanes(
   })
 }
 
-/** The take a Best take line plays, when there's another it could come from. */
-function lineTake(track: Track, clip: Clip): number | null {
+/** The take a Best take line plays, and whether another could replace it. */
+function lineTake(track: Track, clip: Clip): ClipShape['take'] {
   if (!clip.pick) return null
   const takes = takesCovering(track, clip.start, clip.start + clip.duration)
-  return takes.length > 1 ? (takes.find((take) => take.file === clip.file)?.number ?? null) : null
+  const playing = takes.find((take) => take.file === clip.file)
+  return playing ? { number: playing.number, alone: takes.length < 2 } : null
 }
 
 /**
@@ -264,6 +268,11 @@ export function canLineUpClip(project: Project, ref: ClipRef): boolean {
 }
 
 /** Best take needs a clip sung over more than once. */
+/** A line Best take laid, so its takes can be chosen again. */
+export function isBestTakeLine(project: Project, ref: ClipRef): boolean {
+  return !!findClip(project, ref.trackId, ref.clipId)?.pick
+}
+
 export function canBestTakeClip(project: Project, ref: ClipRef): boolean {
   const track = project.tracks.find((t) => t.id === ref.trackId)
   const clip = findClip(project, ref.trackId, ref.clipId)
