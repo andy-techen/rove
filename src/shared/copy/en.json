@@ -1051,7 +1051,7 @@
       "clearGroup": "Clear",
       "removeFilter": "Remove {name}: {value}",
       "clearAll": "Clear all",
-      "voiceLabel": "Voice",
+      "voiceLabel": "Gender",
       "voices": {
         "female": "Female",
         "male": "Male",
