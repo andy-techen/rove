@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { t } from '@shared/copy'
-import { SongLyrics, lyricsFromResult, searchFromName } from '../../state/lyrics/lyrics'
+import { SongLyrics, lyricsFromResult, searchFromSong } from '../../state/lyrics/lyrics'
 import { formatDuration } from '../../state/ui/format'
 import { useLyricsSearch } from '../../state/lyrics/useLyricsSearch'
 import { Button } from '../ui/Button'
@@ -10,14 +10,15 @@ import { SearchField } from '../ui/SearchField'
 interface Props {
   /** The song's name, to search for to begin with. */
   songName: string
+  artist?: string | null
   disabled: boolean
   onPick(lyrics: SongLyrics): void
 }
 
 /** Find lyrics online by song and artist. */
-export function LyricsSearch({ songName, disabled, onPick }: Props): React.JSX.Element {
+export function LyricsSearch({ songName, artist, disabled, onPick }: Props): React.JSX.Element {
   const { state, search } = useLyricsSearch()
-  const [query, setQuery] = useState(() => searchFromName(songName))
+  const [query, setQuery] = useState(() => searchFromSong(songName, artist))
 
   return (
     <div className="lyrics-body">

@@ -75,6 +75,7 @@ export function SidePanels({
         <div className={cx('side-panel-slot', chordsOpen && 'side-panel-top')}>
           <LyricsPanel
             songName={project.name}
+            artist={project.artist}
             lyrics={project.lyrics}
             position={position}
             locked={lyricsLocked}

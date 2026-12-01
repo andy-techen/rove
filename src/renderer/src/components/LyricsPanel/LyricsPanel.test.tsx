@@ -109,10 +109,11 @@ describe('LyricsPanel', () => {
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ title: 'Other' }))
   })
 
-  it('starts the search with the song’s name', () => {
+  it('starts the search with the song’s name and artist', () => {
     render(
       <LyricsPanel
         songName="Golden Hour"
+        artist="JVKE"
         lyrics={null}
         position={0}
         locked={false}
@@ -122,6 +123,6 @@ describe('LyricsPanel', () => {
         onClose={vi.fn()}
       />
     )
-    expect(searchBox()).toHaveValue('Golden Hour')
+    expect(searchBox()).toHaveValue('Golden Hour JVKE')
   })
 })

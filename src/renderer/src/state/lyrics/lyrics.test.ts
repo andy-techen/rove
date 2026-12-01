@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeLineIndex, lyricsFromResult, parseLyricsText, searchFromName } from './lyrics'
+import { activeLineIndex, lyricsFromResult, parseLyricsText, searchFromSong } from './lyrics'
 
 const LRC = `[ar:Singer]
 [ti:Song]
@@ -79,9 +79,10 @@ describe('song lyrics', () => {
   })
 })
 
-describe('searchFromName', () => {
-  it('searches for the song by name, but not for an untitled one', () => {
-    expect(searchFromName('Golden Hour')).toBe('Golden Hour')
-    expect(searchFromName('Untitled Song 2')).toBe('')
+describe('searchFromSong', () => {
+  it('searches by name and artist, but not for an untitled song', () => {
+    expect(searchFromSong('Golden Hour', 'JVKE')).toBe('Golden Hour JVKE')
+    expect(searchFromSong('Golden Hour')).toBe('Golden Hour')
+    expect(searchFromSong('Untitled Song 2', 'JVKE')).toBe('')
   })
 })

@@ -12,6 +12,7 @@ import './LyricsPanel.css'
 
 interface Props {
   songName: string
+  artist?: string | null
   lyrics: SongLyrics | null | undefined
   /** Playhead position in seconds. */
   position: number
@@ -27,6 +28,7 @@ interface Props {
 /** The song’s words beside the timeline, found online and following the playhead. */
 export function LyricsPanel({
   songName,
+  artist,
   lyrics,
   position,
   locked,
@@ -78,6 +80,7 @@ export function LyricsPanel({
       {!shown ? (
         <LyricsSearch
           songName={songName}
+          artist={artist}
           disabled={locked}
           onPick={(picked) => {
             onChange(picked)

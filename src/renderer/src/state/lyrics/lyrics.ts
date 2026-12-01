@@ -84,6 +84,11 @@ export function formatOffset(sec: number): string {
   return t('lyrics.offset', { sign, seconds: Math.abs(sec).toFixed(2) })
 }
 
-/** What the lyrics search starts with: the song's name, unless it hasn't been named yet. */
-export const searchFromName = (songName: string): string =>
-  songName.startsWith(t('dialogs.untitledSong')) ? '' : songName
+/**
+ * What the lyrics search starts with: the song's name and artist, since a name alone
+ * often matches covers and other songs of the same name. Nothing for an untitled song.
+ */
+export function searchFromSong(songName: string, artist?: string | null): string {
+  if (songName.startsWith(t('dialogs.untitledSong'))) return ''
+  return [songName, artist?.trim()].filter(Boolean).join(' ')
+}
