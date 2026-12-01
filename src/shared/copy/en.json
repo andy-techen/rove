@@ -203,9 +203,9 @@
     "followSlider": "Follow the slider again",
     "auto": {
       "label": "Auto-polish",
-      "title": "Listen to your takes and set Polish for your voice",
-      "titleStale": "Listen again to include your new takes",
-      "titleNoTakes": "Record a take first, then Rove can listen.",
+      "title": "Auto-polish your voice",
+      "titleStale": "Auto-polish again to include your new takes",
+      "titleNoTakes": "Record a take first to auto-polish",
       "listening": "Listening…",
       "turnedUp": "Auto-polish turned this up a little for your voice.",
       "turnedDown": "Auto-polish turned this down a little for your voice.",
