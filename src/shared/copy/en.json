@@ -510,11 +510,11 @@
     "micAndHeadphones": "Mic and headphones",
     "recordingHint": "Your mic, your headphones and your level",
     "afterTake": {
-      "lineUp": "Line up takes with the music",
+      "lineUp": "Let Rove line up takes",
       "lineUpHint": "Nudges each take into time with the music.",
-      "syncHarmony": "Sync harmonies with the lead",
+      "syncHarmony": "Let Rove sync harmonies",
       "syncHarmonyHint": "Matches each harmony to the lead without asking.",
-      "polish": "Polish each take",
+      "polish": "Auto-polish each take",
       "polishHint": "Sets Polish after each take, replacing your own tweaks.",
       "bestTake": "Use Rove's best take",
       "bestTakeHint": "When you sing a part again, plays Rove's pick for each line without asking."
