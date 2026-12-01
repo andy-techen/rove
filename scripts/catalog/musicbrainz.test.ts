@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pickRecording } from './musicbrainz'
+import { pickRecording, voiceOf } from './musicbrainz'
 import { recording } from './testing'
 
 describe('pickRecording', () => {
@@ -53,5 +53,21 @@ describe('pickRecording', () => {
     })
     expect(pickRecording([duet], 'Shallow', 'Lady Gaga & Bradley Cooper').kind).toBe('match')
     expect(pickRecording([duet], 'Shallow', 'Lady Gaga').kind).toBe('none')
+  })
+})
+
+describe('voiceOf', () => {
+  const woman = { type: 'Person', gender: 'Female' }
+  const man = { type: 'Person', gender: 'Male' }
+  it.each([
+    ['one woman', [woman], 'female'],
+    ['two men', [man, man], 'male'],
+    ['a woman and a man', [woman, man], 'mixed'],
+    ['a band', [{ type: 'Group' }], null],
+    ['a duet with a band', [woman, { type: 'Group' }], null],
+    ['a person of another gender', [{ type: 'Person', gender: 'Non-binary' }], null],
+    ['nobody credited', [], null]
+  ])('%s → %s', (_, artists, voice) => {
+    expect(voiceOf(artists)).toBe(voice)
   })
 })

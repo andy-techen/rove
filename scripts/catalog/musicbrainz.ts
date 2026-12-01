@@ -3,6 +3,7 @@
 // review rather than guessing, because a wrong recording means wrong lyrics timing,
 // key and length later on.
 
+import type { CatalogVoice } from '../../src/shared/online/catalog'
 import { MS_PER_SEC, SEC_PER_MIN } from '../../src/shared/units'
 import { SAME_TAKE_SEC, SEARCH_LIMIT } from './constants'
 
@@ -16,8 +17,15 @@ export interface MbRecording {
   disambiguation?: string
   video?: boolean
   isrcs?: string[]
-  'artist-credit'?: { name: string; joinphrase?: string }[]
+  'artist-credit'?: { name: string; joinphrase?: string; artist?: { id: string } }[]
   'first-release-date'?: string
+}
+
+export interface MbArtist {
+  /** "Person", "Group", "Character" (a virtual singer), …; null when unknown. */
+  type?: string | null
+  /** "Male", "Female", "Non-binary", "Other", …; only people have one. */
+  gender?: string | null
 }
 
 export type Lookup =
@@ -35,11 +43,48 @@ export interface LookupInput {
 /** A JSON GET that returns null for "not found"; the caller handles caching and pacing. */
 export type FetchJson = (url: string) => Promise<unknown | null>
 
+function recordingUrl(mbid: string): string {
+  return `${API}/recording/${encodeURIComponent(mbid)}?inc=isrcs+artist-credits&fmt=json`
+}
+
+/** Who sings on a recording, from its credited artists; null when MusicBrainz can't say. */
+export async function lookupVoice(
+  mbid: string,
+  fetchJson: FetchJson
+): Promise<CatalogVoice | null> {
+  const recording = (await fetchJson(recordingUrl(mbid))) as MbRecording | null
+  const ids = new Set((recording?.['artist-credit'] ?? []).flatMap((c) => c.artist?.id ?? []))
+  const artists: MbArtist[] = []
+  for (const id of ids) {
+    const artist = (await fetchJson(
+      `${API}/artist/${encodeURIComponent(id)}?fmt=json`
+    )) as MbArtist | null
+    if (!artist) return null
+    artists.push(artist)
+  }
+  return voiceOf(artists)
+}
+
+/**
+ * Female or male when every credited artist is a person of that gender, mixed when
+ * they differ. A group says nothing about who sings lead, and other genders don't map
+ * to these filters, so those stay unknown for a human to set.
+ */
+export function voiceOf(artists: MbArtist[]): CatalogVoice | null {
+  const voices = new Set<CatalogVoice>()
+  for (const artist of artists) {
+    const gender = artist.gender?.toLowerCase()
+    if (artist.type !== 'Person' || (gender !== 'female' && gender !== 'male')) return null
+    voices.add(gender)
+  }
+  if (voices.size > 1) return 'mixed'
+  const [voice] = voices
+  return voice ?? null
+}
+
 export async function lookupRecording(input: LookupInput, fetchJson: FetchJson): Promise<Lookup> {
   if (input.mbid) {
-    const recording = (await fetchJson(
-      `${API}/recording/${encodeURIComponent(input.mbid)}?inc=isrcs+artist-credits&fmt=json`
-    )) as MbRecording | null
+    const recording = (await fetchJson(recordingUrl(input.mbid))) as MbRecording | null
     return recording ? { kind: 'match', recording } : { kind: 'none', candidates: [] }
   }
   if (input.isrc) {

@@ -3,6 +3,7 @@ import {
   CATALOG_GENRES,
   CATALOG_LANGUAGES,
   CATALOG_TAGS,
+  CATALOG_VOICES,
   CatalogFacets,
   CatalogSearchOptions,
   CatalogSearchResult,
@@ -11,6 +12,7 @@ import {
   isLanguage,
   isSongType,
   isTag,
+  isVoice,
   CatalogTag
 } from '@shared/online/catalog'
 import { DEFAULT_LIMIT } from './constants'
@@ -22,6 +24,7 @@ interface SongRow {
   aliases: string
   language: string | null
   song_type: string
+  voice: string | null
   genre: string | null
   duration_sec: number | null
   has_synced_lyrics: number
@@ -50,6 +53,7 @@ export function searchCatalog(
   }
   anyOf('language', options.languages)
   anyOf('song_type', options.songTypes)
+  anyOf('voice', options.voices)
   anyOf('genre', options.genres)
   if (options.syncedLyrics) where.push('has_synced_lyrics = 1')
   if (options.tags?.length) {
@@ -63,7 +67,7 @@ export function searchCatalog(
   const { n: total } = db.prepare(`SELECT COUNT(*) AS n ${from}`).get(...params) as { n: number }
   const rows = db
     .prepare(
-      `SELECT id, title, artist, aliases, language, song_type, genre, duration_sec, has_synced_lyrics
+      `SELECT id, title, artist, aliases, language, song_type, voice, genre, duration_sec, has_synced_lyrics
        ${from} ORDER BY popularity DESC NULLS LAST, title, id LIMIT ? OFFSET ?`
     )
     .all(...params, options.limit ?? DEFAULT_LIMIT, options.offset ?? 0) as unknown as SongRow[]
@@ -75,18 +79,20 @@ export function searchCatalog(
   return { items: rows.flatMap((row) => toSong(row, tags.get(row.id) ?? [])), total }
 }
 
-/** The languages, genres and tags of the songs the app shows, in the lists' order. */
+/** The languages, voices, genres and tags of the songs the app shows, in the lists' order. */
 export function catalogFacets(db: DatabaseSync): CatalogFacets {
   const present = (sql: string): Set<unknown> =>
     new Set((db.prepare(sql).all() as { value: unknown }[]).map((row) => row.value))
   const ok = "FROM songs WHERE status = 'ok'"
   const languages = present(`SELECT DISTINCT language AS value ${ok}`)
+  const voices = present(`SELECT DISTINCT voice AS value ${ok}`)
   const genres = present(`SELECT DISTINCT genre AS value ${ok}`)
   const tags = present(
     `SELECT DISTINCT tag AS value FROM song_tags WHERE song_id IN (SELECT id ${ok})`
   )
   return {
     languages: CATALOG_LANGUAGES.filter((value) => languages.has(value)),
+    voices: CATALOG_VOICES.filter((value) => voices.has(value)),
     genres: CATALOG_GENRES.filter((value) => genres.has(value)),
     tags: CATALOG_TAGS.filter((value) => tags.has(value)),
     syncedLyrics: db.prepare(`SELECT 1 ${ok} AND has_synced_lyrics = 1 LIMIT 1`).get() !== undefined
@@ -118,6 +124,7 @@ function toSong(row: SongRow, tags: CatalogTag[]): CatalogSong[] {
       artist: row.artist,
       language: row.language,
       songType: row.song_type,
+      ...(isVoice(row.voice) && { voice: row.voice }),
       ...(aliases.length && { nameAlts: aliases }),
       ...(isGenre(row.genre) && { genre: row.genre }),
       ...(tags.length && { tags }),

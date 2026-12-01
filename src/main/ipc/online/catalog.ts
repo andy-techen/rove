@@ -41,6 +41,6 @@ export function registerCatalogIpc(): void {
     const catalog = open()
     return catalog
       ? catalogFacets(catalog)
-      : { languages: [], genres: [], tags: [], syncedLyrics: false }
+      : { languages: [], voices: [], genres: [], tags: [], syncedLyrics: false }
   })
 }

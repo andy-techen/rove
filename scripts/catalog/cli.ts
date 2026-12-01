@@ -7,16 +7,19 @@ import {
   CATALOG_LANGUAGES,
   CATALOG_SONG_TYPES,
   CATALOG_TAGS,
+  CATALOG_VOICES,
   CatalogTag,
   isGenre,
   isLanguage,
   isSongType,
-  isTag
+  isTag,
+  isVoice
 } from '../../src/shared/online/catalog'
 import { addSong, AddRequest, AddResult } from './add'
 import { cachedFetchJson } from './http'
 import { ArtistPick, importArtist } from './importArtists'
 import { findSyncedLyrics } from './lrclib'
+import { lookupVoice } from './musicbrainz'
 import { readRejections, saveRejection } from './rejected'
 import {
   editSong,
@@ -26,6 +29,7 @@ import {
   removeSong,
   reviewList,
   setSyncedLyrics,
+  setVoice,
   songsToEnrich
 } from './store'
 
@@ -47,9 +51,11 @@ const USAGE = `Usage:
       adds each artist's most played songs (Deezer), pinned by ISRC; one per line:
       "<deezer artist id> <lang> <type> [genre]   # name"
   catalog:edit -- <id> [--lang <lang>] [--type <type>] [--genre <genre>] [--tags a,b]
+      [--voice ${CATALOG_VOICES.join('|')}]
       --tags replaces the song's tags; tags are one of: ${CATALOG_TAGS.join(', ')}
   catalog:enrich [-- --id <id>] [--refresh]
-      checks LRCLIB for synced lyrics of the exact recording (by its length)
+      checks LRCLIB for synced lyrics of the exact recording (by its length), and
+      MusicBrainz for who sings it, for songs with no voice yet (bands need --voice)
   catalog:reject -- <id> "<reason>"
       removes a song and keeps it out of later adds and imports
   catalog:remove -- <id>
@@ -185,7 +191,8 @@ function edit(args: string[]): void {
       lang: { type: 'string' },
       type: { type: 'string' },
       genre: { type: 'string' },
-      tags: { type: 'string' }
+      tags: { type: 'string' },
+      voice: { type: 'string' }
     }
   })
   const id = Number(positionals[0])
@@ -200,7 +207,10 @@ function edit(args: string[]): void {
     ...(values.genre !== undefined && {
       genre: required(values.genre, isGenre, '--genre', CATALOG_GENRES)
     }),
-    ...(values.tags !== undefined && { tags: parseTags(values.tags) })
+    ...(values.tags !== undefined && { tags: parseTags(values.tags) }),
+    ...(values.voice !== undefined && {
+      voice: required(values.voice, isVoice, '--voice', CATALOG_VOICES)
+    })
   }
   if (!Object.keys(changes).length) throw new UsageError('Nothing to change.')
   const db = openCatalog(CATALOG)
@@ -223,15 +233,25 @@ async function enrich(args: string[]): Promise<void> {
   const db = openCatalog(CATALOG)
   const fetchJson = cachedFetchJson(CACHE, values.refresh)
   let synced = 0
+  let unvoiced = 0
   try {
     const songs = songsToEnrich(db, id)
     for (const song of songs) {
       const lrclibId = await findSyncedLyrics(song, fetchJson)
       setSyncedLyrics(db, song.id, lrclibId)
       if (lrclibId !== null) synced++
-      console.log(`${lrclibId === null ? '  ' : '♪ '}#${song.id} ${song.title} — ${song.artist}`)
+      // A voice set by hand (or found before) is kept; only gaps are looked up.
+      let voice = song.voice
+      if (voice === null && song.mbid) {
+        voice = await lookupVoice(song.mbid, fetchJson)
+        if (voice) setVoice(db, song.id, voice)
+      }
+      if (voice === null) unvoiced++
+      console.log(
+        `${lrclibId === null ? '  ' : '♪ '}${(voice ?? '?').padEnd(6)} #${song.id} ${song.title} — ${song.artist}`
+      )
     }
-    console.log(`\nSynced lyrics for ${synced} of ${songs.length}.`)
+    console.log(`\nSynced lyrics for ${synced} of ${songs.length}; ${unvoiced} without a voice.`)
   } finally {
     finishWrite(db)
     db.close()

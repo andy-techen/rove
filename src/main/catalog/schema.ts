@@ -34,6 +34,10 @@ const MIGRATIONS: readonly string[] = [
     tag TEXT NOT NULL,
     PRIMARY KEY (song_id, tag)
   );
+  `,
+  `
+  -- 'female' | 'male' | 'mixed'; NULL when unknown (a band, say, until set by hand).
+  ALTER TABLE songs ADD COLUMN voice TEXT;
   `
 ]
 

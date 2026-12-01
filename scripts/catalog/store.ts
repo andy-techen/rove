@@ -5,7 +5,8 @@ import type {
   CatalogGenre,
   CatalogLanguage,
   CatalogSongType,
-  CatalogTag
+  CatalogTag,
+  CatalogVoice
 } from '../../src/shared/online/catalog'
 
 // Writes to the catalog. Only the curation scripts use this; the app opens the file
@@ -121,14 +122,17 @@ export function saveSong(
 }
 
 /** What `catalog:edit` can change by hand. Tags replace the song's tags. */
-export type SongEdit = Partial<Pick<SongInput, 'language' | 'songType' | 'genre' | 'tags'>>
+export type SongEdit = Partial<
+  Pick<SongInput, 'language' | 'songType' | 'genre' | 'tags'> & { voice: CatalogVoice }
+>
 
 /** Applies hand fixes to a song. False when there's no song with that id. */
 export function editSong(db: DatabaseSync, id: number, edit: SongEdit): boolean {
   const columns = {
     language: edit.language,
     song_type: edit.songType,
-    genre: edit.genre
+    genre: edit.genre,
+    voice: edit.voice
   }
   return transaction(db, () => {
     if (!db.prepare('SELECT 1 FROM songs WHERE id = ?').get(id)) return false
@@ -150,13 +154,15 @@ export interface EnrichRow {
   title: string
   artist: string
   durationSec: number | null
+  mbid: string | null
+  voice: CatalogVoice | null
 }
 
 /** Songs to look up again: one by id, or every song. */
 export function songsToEnrich(db: DatabaseSync, id: number | null = null): EnrichRow[] {
   return db
     .prepare(
-      `SELECT id, title, artist, duration_sec AS durationSec FROM songs
+      `SELECT id, title, artist, duration_sec AS durationSec, mbid, voice FROM songs
        WHERE ? IS NULL OR id = ? ORDER BY id`
     )
     .all(id, id) as unknown as EnrichRow[]
@@ -169,6 +175,10 @@ export function setSyncedLyrics(db: DatabaseSync, id: number, lrclibId: number |
     lrclibId === null ? 0 : 1,
     id
   )
+}
+
+export function setVoice(db: DatabaseSync, id: number, voice: CatalogVoice): void {
+  db.prepare('UPDATE songs SET voice = ? WHERE id = ?').run(voice, id)
 }
 
 /** The names and ISRC of a song, or undefined when there's no song with that id. */

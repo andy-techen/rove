@@ -9,6 +9,14 @@ export type CatalogLanguage = (typeof CATALOG_LANGUAGES)[number]
 export const CATALOG_SONG_TYPES = ['solo', 'duet', 'band'] as const
 export type CatalogSongType = (typeof CATALOG_SONG_TYPES)[number]
 
+/**
+ * Who sings on the original recording, from MusicBrainz artist data or set by hand.
+ * It describes the recording, never who may sing the song: any song can be moved into
+ * your key.
+ */
+export const CATALOG_VOICES = ['female', 'male', 'mixed'] as const
+export type CatalogVoice = (typeof CATALOG_VOICES)[number]
+
 export const CATALOG_GENRES = [
   'pop',
   'rock',
@@ -49,6 +57,7 @@ export interface CatalogSong {
   nameAlts?: string[]
   language: CatalogLanguage
   songType: CatalogSongType
+  voice?: CatalogVoice
   /** The song's genre; free-form on disk but narrowed to CATALOG_GENRES so filters stay tidy. */
   genre?: CatalogGenre
   tags?: CatalogTag[]
@@ -64,6 +73,8 @@ export interface CatalogSearchOptions {
   languages?: CatalogLanguage[]
   /** Any of these song types (OR). */
   songTypes?: CatalogSongType[]
+  /** Any of these voices (OR). */
+  voices?: CatalogVoice[]
   /** Any of these genres (OR). */
   genres?: CatalogGenre[]
   /** Any of these tags (OR): a song matches when it has at least one of them. */
@@ -84,6 +95,7 @@ export interface CatalogSearchResult {
 /** The filter values at least one song has, so Explore never offers an empty filter. */
 export interface CatalogFacets {
   languages: CatalogLanguage[]
+  voices: CatalogVoice[]
   genres: CatalogGenre[]
   tags: CatalogTag[]
   /** Some songs have synced lyrics, so filtering by them can match something. */
@@ -100,12 +112,14 @@ export function parseSearchOptions(raw: unknown): CatalogSearchOptions {
   const r = (raw ?? {}) as Partial<CatalogSearchOptions>
   const languages = pickArray(r.languages, isLanguage)
   const songTypes = pickArray(r.songTypes, isSongType)
+  const voices = pickArray(r.voices, isVoice)
   const genres = pickArray(r.genres, isGenre)
   const tags = pickArray(r.tags, isTag)
   return {
     query: typeof r.query === 'string' ? r.query : '',
     ...(languages.length && { languages }),
     ...(songTypes.length && { songTypes }),
+    ...(voices.length && { voices }),
     ...(genres.length && { genres }),
     ...(tags.length && { tags }),
     ...(r.syncedLyrics === true && { syncedLyrics: true }),
@@ -125,6 +139,10 @@ export function isLanguage(value: unknown): value is CatalogLanguage {
 
 export function isSongType(value: unknown): value is CatalogSongType {
   return (CATALOG_SONG_TYPES as readonly string[]).includes(value as string)
+}
+
+export function isVoice(value: unknown): value is CatalogVoice {
+  return (CATALOG_VOICES as readonly string[]).includes(value as string)
 }
 
 export function isGenre(value: unknown): value is CatalogGenre {

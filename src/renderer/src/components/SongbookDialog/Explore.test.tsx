@@ -26,7 +26,7 @@ const yueliang: CatalogSong = {
 
 const filtersButton = () => screen.getByRole('button', { name: t('songbook.explore.filters') })
 const openFilters = (): Promise<void> => userEvent.click(filtersButton())
-const filter = (label: 'languageLabel' | 'genreLabel' | 'tagLabel') =>
+const filter = (label: 'languageLabel' | 'voiceLabel' | 'genreLabel' | 'tagLabel') =>
   screen.queryByRole('button', { name: new RegExp(t(`songbook.explore.${label}`)) })
 
 /** Explore with the first page of the catalog shown. */
@@ -43,6 +43,7 @@ describe('Explore', () => {
     })
     vi.mocked(window.api.catalogFacets).mockResolvedValue({
       languages: ['en', 'zh-Hant'],
+      voices: ['female', 'male'],
       genres: ['rock', 'ballad'],
       tags: ['love'],
       syncedLyrics: true
@@ -65,6 +66,7 @@ describe('Explore', () => {
   it('only offers filters that some catalog song has', async () => {
     vi.mocked(window.api.catalogFacets).mockResolvedValue({
       languages: ['en'],
+      voices: [],
       genres: ['rock'],
       tags: [],
       syncedLyrics: false
@@ -114,26 +116,18 @@ describe('Explore', () => {
     expect(filter('tagLabel')).toBeInTheDocument()
   })
 
-  it('narrows to a genre chosen from its dropdown', async () => {
+  it.each([
+    ['voiceLabel', ['voices.female', 'voices.male'], { voices: ['female', 'male'] }],
+    ['genreLabel', ['genres.ballad', 'genres.rock'], { genres: ['ballad', 'rock'] }],
+    ['tagLabel', ['tags.love'], { tags: ['love'] }]
+  ] as const)('narrows by the values ticked in the %s dropdown', async (label, keys, options) => {
     await renderExplore()
     await openFilters()
-    await userEvent.click(filter('genreLabel')!)
-    await userEvent.click(
-      screen.getByRole('checkbox', { name: t('songbook.explore.genres.ballad') })
-    )
-    await userEvent.click(screen.getByRole('checkbox', { name: t('songbook.explore.genres.rock') }))
-    expect(window.api.searchCatalog).toHaveBeenLastCalledWith({
-      query: '',
-      genres: ['ballad', 'rock']
-    })
-  })
-
-  it('narrows to any song with one of the ticked tags', async () => {
-    await renderExplore()
-    await openFilters()
-    await userEvent.click(filter('tagLabel')!)
-    await userEvent.click(screen.getByRole('checkbox', { name: t('songbook.explore.tags.love') }))
-    expect(window.api.searchCatalog).toHaveBeenLastCalledWith({ query: '', tags: ['love'] })
+    await userEvent.click(filter(label)!)
+    for (const key of keys) {
+      await userEvent.click(screen.getByRole('checkbox', { name: t(`songbook.explore.${key}`) }))
+    }
+    expect(window.api.searchCatalog).toHaveBeenLastCalledWith({ query: '', ...options })
   })
 
   it('narrows to songs with synced lyrics when that filter is on', async () => {

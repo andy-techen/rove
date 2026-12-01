@@ -1051,6 +1051,12 @@
       "clearGroup": "Clear",
       "removeFilter": "Remove {name}: {value}",
       "clearAll": "Clear all",
+      "voiceLabel": "Voice",
+      "voices": {
+        "female": "Female",
+        "male": "Male",
+        "mixed": "Mixed"
+      },
       "genreLabel": "Genre",
       "genres": {
         "pop": "Pop",

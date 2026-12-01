@@ -63,6 +63,7 @@ export function createFakeApi(): FakeApi {
     searchCatalog: vi.fn(async () => ({ items: [], total: 0 })),
     catalogFacets: vi.fn(async () => ({
       languages: [],
+      voices: [],
       genres: [],
       tags: [],
       syncedLyrics: false

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { openCatalog, saveSong, setSyncedLyrics } from '../../../scripts/catalog/store'
+import { editSong, openCatalog, saveSong, setSyncedLyrics } from '../../../scripts/catalog/store'
 import { song } from '../../../scripts/catalog/testing'
 import { catalogFacets, searchCatalog } from './query'
 
@@ -54,6 +54,16 @@ describe('searchCatalog', () => {
     ])
   })
 
+  it('narrows by voice, leaving out songs whose voice is unknown', () => {
+    const db = catalog(dreams, shallow, yueliang)
+    editSong(db, 2, { voice: 'mixed' })
+    editSong(db, 3, { voice: 'female' })
+    expect(names(db, { query: '', voices: ['female', 'mixed'] })).toEqual([
+      'Shallow',
+      '月亮代表我的心'
+    ])
+  })
+
   it('narrows to songs with synced lyrics', () => {
     const db = catalog(dreams, yueliang)
     setSyncedLyrics(db, 2, 99)
@@ -77,6 +87,7 @@ describe('searchCatalog', () => {
 
   it('returns a song in the shape the app shows', () => {
     const db = catalog({ ...yueliang, genre: 'ballad', durationSec: 213 })
+    editSong(db, 1, { voice: 'female' })
     expect(searchCatalog(db, { query: '' }).items[0]).toEqual({
       id: '1',
       name: '月亮代表我的心',
@@ -84,6 +95,7 @@ describe('searchCatalog', () => {
       nameAlts: ['Yue Liang Dai Biao Wo De Xin'],
       language: 'zh-Hant',
       songType: 'solo',
+      voice: 'female',
       genre: 'ballad',
       tags: ['love'],
       durationSec: 213,
@@ -99,8 +111,11 @@ describe('catalogFacets', () => {
       { ...yueliang, genre: 'ballad' },
       { ...shallow, genre: 'pop', tags: ['wedding'], status: 'review' }
     )
+    editSong(db, 2, { voice: 'female' })
+    editSong(db, 3, { voice: 'mixed' })
     expect(catalogFacets(db)).toEqual({
       languages: ['en', 'zh-Hant'],
+      voices: ['female'],
       genres: ['rock', 'ballad'],
       tags: ['love', 'classic'],
       syncedLyrics: false

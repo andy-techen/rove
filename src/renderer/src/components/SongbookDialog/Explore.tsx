@@ -4,7 +4,8 @@ import type {
   CatalogGenre,
   CatalogLanguage,
   CatalogSong,
-  CatalogTag
+  CatalogTag,
+  CatalogVoice
 } from '@shared/online/catalog'
 import { t } from '@shared/copy'
 import type { WishlistItem } from '@shared/preferences/wishlist'
@@ -23,7 +24,7 @@ type State =
 // matches something. Each group holds a set of selected values; an empty set means
 // "don't narrow by this group".
 type CopyKey = Parameters<typeof t>[0]
-type GroupId = 'language' | 'genre' | 'tag'
+type GroupId = 'language' | 'voice' | 'genre' | 'tag'
 interface FilterOption {
   value: string
   labelKey: CopyKey
@@ -35,7 +36,7 @@ interface FilterGroup {
 }
 
 type Filters = Record<GroupId, string[]>
-const EMPTY_FILTERS: Filters = { language: [], genre: [], tag: [] }
+const EMPTY_FILTERS: Filters = { language: [], voice: [], genre: [], tag: [] }
 
 /**
  * A curated catalog to browse. The singer searches by song or artist, and the filter
@@ -367,6 +368,7 @@ function toSearchOptions(
     query,
     ...(syncedOnly && { syncedLyrics: true }),
     ...(filters.language.length && { languages: filters.language as CatalogLanguage[] }),
+    ...(filters.voice.length && { voices: filters.voice as CatalogVoice[] }),
     ...(filters.genre.length && { genres: filters.genre as CatalogGenre[] }),
     ...(filters.tag.length && { tags: filters.tag as CatalogTag[] })
   }
@@ -380,6 +382,14 @@ function filterGroups(facets: CatalogFacets): FilterGroup[] {
       options: facets.languages.map((value) => ({
         value,
         labelKey: `songbook.explore.languages.${value}`
+      }))
+    },
+    {
+      id: 'voice',
+      labelKey: 'songbook.explore.voiceLabel',
+      options: facets.voices.map((value) => ({
+        value,
+        labelKey: `songbook.explore.voices.${value}`
       }))
     },
     {
