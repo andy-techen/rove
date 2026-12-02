@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plan } from '@shared/license/features'
-import { SongKey } from '../../audio/pitch/key'
 import { hasRender } from '../../audio/dsp/renderCache'
 import { changeMusicBuffer, musicKey } from '../../audio/music/stretch'
 import { tuneBuffer, tuningKey } from '../../audio/pitch/tuning'
 import { Project, musicOf } from '../song/project'
 import { tuningOf } from './tuning'
+import { SongPitch } from './songKey'
 import { RENDER_DEBOUNCE_MS } from './constants'
 
 /** Changed copies of recordings, by track id and then clip file. */
@@ -29,13 +29,13 @@ interface Job {
 function jobsFor(
   project: Project,
   audio: Record<string, AudioBuffer>,
-  key: SongKey | null,
+  song: SongPitch,
   plan: Plan
 ): Job[] {
   const music = musicOf(project)
   const musicChanged = music.speed !== 1 || music.semitones !== 0
   return project.tracks.flatMap((track) => {
-    const tuning = tuningOf(track, key, plan)
+    const tuning = tuningOf(track, song, plan)
     const changesMusic = track.role === 'backing' && musicChanged
     if (!tuning && !changesMusic) return []
     return track.clips.flatMap((clip): Job[] => {
@@ -65,11 +65,11 @@ function jobsFor(
 export async function processProject(
   project: Project,
   audio: Record<string, AudioBuffer>,
-  key: SongKey | null,
+  song: SongPitch,
   plan: Plan
 ): Promise<ProcessedAudio> {
   const result: ProcessedAudio = {}
-  for (const job of jobsFor(project, audio, key, plan)) {
+  for (const job of jobsFor(project, audio, song, plan)) {
     const buffer = await job.render()
     result[job.trackId] = { ...result[job.trackId], [job.file]: buffer }
   }
@@ -100,7 +100,7 @@ export interface Processing {
 export function useProcessedAudio(
   project: Project | undefined,
   audio: Record<string, AudioBuffer>,
-  key: SongKey | null,
+  song: SongPitch,
   plan: Plan
 ): Processing {
   const [rendered, setRendered] = useState<{ processed: ProcessedAudio; keys: string[] }>({
@@ -108,19 +108,19 @@ export function useProcessedAudio(
     keys: []
   })
   const [busy, setBusy] = useState(false)
-  const jobs = project ? jobsFor(project, audio, key, plan) : []
+  const jobs = project ? jobsFor(project, audio, song, plan) : []
   // Only what rendering depends on, so unrelated edits (a fade, a volume) don't re-render.
   const signature = jobs.map((j) => `${j.trackId}:${j.file}:${j.key}`).join(';')
 
   useEffect(() => {
     if (!project) return
     let cancelled = false
-    const current = jobsFor(project, audio, key, plan)
+    const current = jobsFor(project, audio, song, plan)
     const pending = current.some((j) => !hasRender(j.buffer, j.key))
     const timer = setTimeout(
       () => {
         if (pending) setBusy(true)
-        processProject(project, audio, key, plan)
+        processProject(project, audio, song, plan)
           .then((processed) => {
             if (!cancelled) setRendered({ processed, keys: current.map(jobId) })
           })

@@ -9,7 +9,7 @@ import { clamp } from '../dsp/units'
 const SR = 48000
 const HOP = 0.01
 const ANY_NOTE = scaleOf(null)
-const snappy = { strength: 1, retuneSec: 0, scale: ANY_NOTE }
+const snappy = { strength: 1, retuneSec: 0, scale: ANY_NOTE, reference: 0 }
 
 /** A pitch track holding `hz` for `frames` hops. */
 const held = (hz: number, frames = 50): { hopSec: number; f0: Float32Array } => ({
@@ -73,6 +73,31 @@ describe('tuning corrections', () => {
     const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
     const ratios = correctionRatios(track, snappy)
     expect(Math.abs(centsOf(ratios[57]))).toBeLessThan(5)
+  })
+
+  it('lands each note of a quick melody on pitch, not just the long ones', () => {
+    // Quarter-second notes sung legato, each a different amount off, with a quick
+    // slide between them.
+    const notes = [60.25, 61.7, 64.2, 64.75, 67.2]
+    const sung = Array.from({ length: notes.length * 25 }, (_, i) => {
+      const n = Math.floor(i / 25)
+      const into = clamp((i % 25) / 3, 0, 1)
+      return n === 0 ? notes[0] : notes[n - 1] + (notes[n] - notes[n - 1]) * into
+    })
+    const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
+    const ratios = correctionRatios(track, snappy)
+    notes.forEach((note, n) => {
+      const settled = sung
+        .slice(n * 25 + 8, n * 25 + 22)
+        .map((m, k) => m + Math.log2(ratios[n * 25 + 8 + k]) * 12)
+      expect(Math.abs(mean(settled) - Math.round(note))).toBeLessThan(0.03)
+    })
+  })
+
+  it("lands notes where the music is when it's tuned away from concert pitch", () => {
+    // The music sits 30 cents flat; a note sung right with it is left alone.
+    const ratios = correctionRatios(held(midiToHz(60 - 0.3)), { ...snappy, reference: -0.3 })
+    expect(Math.abs(centsOf(ratios[10]))).toBeLessThan(1)
   })
 
   it('does not touch unpitched sounds', () => {

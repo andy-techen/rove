@@ -1,20 +1,40 @@
 import { useEffect, useState } from 'react'
 import { SongKey, detectKey, transposeKey } from '../../audio/pitch/key'
+import { detectReference } from '../../audio/pitch/reference'
 import { Project, musicOf, tracksOf } from '../song/project'
 
-const heard = new WeakMap<AudioBuffer, Promise<SongKey | null>>()
+/** What Tuning pulls toward: the notes of the song's key, tuned where the music is. */
+export interface SongPitch {
+  key: SongKey | null
+  /** How far the music sits from concert pitch, in semitones. */
+  reference: number
+}
 
-/** The music's key as recorded, heard once per recording and remembered. */
-function keyOfRecording(buffer: AudioBuffer): Promise<SongKey | null> {
-  let key = heard.get(buffer)
-  if (!key) {
+const NO_MUSIC: SongPitch = { key: null, reference: 0 }
+
+const heard = new WeakMap<AudioBuffer, Promise<SongPitch>>()
+
+/** The music's key and tuning as recorded, heard once per recording and remembered. */
+function pitchOfRecording(buffer: AudioBuffer): Promise<SongPitch> {
+  let pitch = heard.get(buffer)
+  if (!pitch) {
     const channels = Array.from({ length: buffer.numberOfChannels }, (_, ch) =>
       buffer.getChannelData(ch)
     )
-    key = detectKey([{ channels, sampleRate: buffer.sampleRate }]).catch(() => null)
-    heard.set(buffer, key)
+    const sources = [{ channels, sampleRate: buffer.sampleRate }]
+    pitch = Promise.all([detectKey(sources), detectReference(sources)])
+      .then(([key, reference]) => ({ key, reference }))
+      .catch(() => NO_MUSIC)
+    heard.set(buffer, pitch)
   }
-  return key
+  return pitch
+}
+
+/** The song's pitch from the music as recorded: a chosen key wins, Key moves the heard one. */
+function asPlayed(project: Project, recorded: SongPitch): SongPitch {
+  const key =
+    project.key ?? (recorded.key && transposeKey(recorded.key, musicOf(project).semitones))
+  return { key, reference: recorded.reference }
 }
 
 /** The first loaded recording of the backing music, if any. */
@@ -29,38 +49,35 @@ function musicRecording(
 }
 
 /**
- * The key Tuning pulls toward: heard from the music, moved with the Key knob. Songs
- * saved with a chosen key keep it. Null without music: Tuning then uses any note.
+ * What Tuning pulls toward: the key heard from the music, moved with the Key knob, and
+ * the music's tuning. Songs saved with a chosen key keep it. Without music, Tuning uses
+ * any note at concert pitch.
  */
-export async function songKeyOf(
+export async function songPitchOf(
   project: Project,
   audio: Record<string, AudioBuffer>
-): Promise<SongKey | null> {
-  if (project.key) return project.key
+): Promise<SongPitch> {
   const recording = musicRecording(project, audio)
-  const original = recording ? await keyOfRecording(recording) : null
-  return original && transposeKey(original, musicOf(project).semitones)
+  return asPlayed(project, recording ? await pitchOfRecording(recording) : NO_MUSIC)
 }
 
-/** `songKeyOf`, kept up to date as the music or its key changes. */
-export function useSongKey(
+/** `songPitchOf`, kept up to date as the music or its key changes. */
+export function useSongPitch(
   project: Project | undefined,
   audio: Record<string, AudioBuffer>
-): SongKey | null {
+): SongPitch {
   const recording = project ? musicRecording(project, audio) : undefined
-  const [result, setResult] = useState<{ recording: AudioBuffer; key: SongKey | null } | null>(null)
+  const [result, setResult] = useState<{ recording: AudioBuffer; pitch: SongPitch } | null>(null)
   useEffect(() => {
     if (!recording) return
     let cancelled = false
-    void keyOfRecording(recording).then((key) => {
-      if (!cancelled) setResult({ recording, key })
+    void pitchOfRecording(recording).then((pitch) => {
+      if (!cancelled) setResult({ recording, pitch })
     })
     return () => {
       cancelled = true
     }
   }, [recording])
-  if (!project) return null
-  if (project.key) return project.key
-  const original = result && result.recording === recording ? result.key : null
-  return original && transposeKey(original, musicOf(project).semitones)
+  if (!project) return NO_MUSIC
+  return asPlayed(project, result && result.recording === recording ? result.pitch : NO_MUSIC)
 }

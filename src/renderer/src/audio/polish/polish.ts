@@ -123,7 +123,7 @@ const SLIDER_MAP: Record<
   // quickly. Even the top stops short of an instant retune, which steps the pitch
   // between hops and makes a voice sound robotic; Advanced can still go there.
   tuneStrength: { control: 'tuning', at0: 0, at1: 1 },
-  retuneMs: { control: 'tuning', at0: 250, at1: 40 }
+  retuneMs: { control: 'tuning', at0: 250, at1: 20 }
 }
 
 /** The plain-language control that moves a real parameter. Makeup follows Smoothness. */

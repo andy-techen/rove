@@ -12,7 +12,7 @@ import { usePlan } from '../../state/license/useFeature'
 import { useChordBacking } from '../../state/chords/instruments/useChordBacking'
 import { useChords } from '../../state/chords/heard/useChords'
 import { useProcessedAudio } from '../../state/processing/processedAudio'
-import { useSongKey } from '../../state/processing/songKey'
+import { useSongPitch } from '../../state/processing/songKey'
 import { useAutoPolish } from '../../state/processing/useAutoPolish'
 import { useBestTake } from '../../state/processing/useBestTake'
 import { useVocalRemoval } from '../../state/processing/useVocalRemoval'
@@ -88,9 +88,10 @@ export function RecordScreen({
 }: Props): React.JSX.Element {
   const song = useSong(initial)
   const { song: open, audio, skipBacking, busy } = song
-  const songKey = useSongKey(open?.data, audio)
+  const songPitch = useSongPitch(open?.data, audio)
+  const songKey = songPitch.key
   const plan = usePlan()
-  const { processed, waiting } = useProcessedAudio(open?.data, audio, songKey, plan)
+  const { processed, waiting } = useProcessedAudio(open?.data, audio, songPitch, plan)
   const { beat, file: beatFile } = useBeat(open?.data, audio)
   const chordBacking = useChordBacking(open?.data)
   const timing = songTiming(open?.data, beatFile, beat)

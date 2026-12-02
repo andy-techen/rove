@@ -4,7 +4,7 @@ import { showSnack } from '../ui/snackbar'
 import { ExportFormat, ExportLoudness, ExportStage, exportMix } from '../../audio/export/exportMix'
 import { mixdownOf } from './selectors'
 import { processProject } from '../processing/processedAudio'
-import { songKeyOf } from '../processing/songKey'
+import { songPitchOf } from '../processing/songKey'
 import { usePlan } from '../license/useFeature'
 import { useExportPrefs } from './useExportPrefs'
 import { Song } from './useSong'
@@ -77,8 +77,8 @@ export function useExport(song: Song, parts: ChordPart[], watching: () => boolea
       try {
         // Usually already tuned for playback, so this is quick.
         setState({ status: 'working', stage: { stage: 'tuning' } })
-        const key = await songKeyOf(open.data, song.audio)
-        const processed = await processProject(open.data, song.audio, key, plan)
+        const pitch = await songPitchOf(open.data, song.audio)
+        const processed = await processProject(open.data, song.audio, pitch, plan)
         const { tracks, lengthSec } = mixdownOf(open.data, song.audio, processed, parts)
         const video = options.video && (await sceneOf(options.video, open.data.lyrics))
         let encodingSince = 0

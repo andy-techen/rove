@@ -40,6 +40,12 @@ export const CHROMA_FRAMES_PER_CHUNK = 20
 // Less total energy than this across a song means there's nothing to hear a key in.
 export const MIN_CHROMA = 1e-3
 
+// Finding the music's tuning
+// Below this, a bin spans too many cents to place a partial.
+export const REFERENCE_MIN_HZ = 150
+// Partials this far under the loudest in their moment are too faint to place well.
+export const REFERENCE_PEAK_SHARE = 0.1
+
 // Tuning
 // Tuning fixes notes; it never moves one far enough to change the melody.
 export const MAX_CORRECTION_SEMITONES = 1
@@ -52,5 +58,7 @@ export const GRAIN_HOP_SEC = 0.01
 // Tuning listens to this much of a note to hear which note is meant: long enough to
 // span a cycle of vibrato (about 5–7 per second), short enough to follow quick notes.
 export const NOTE_WINDOW_SEC = 0.2
-// A note moving this fast is a slide to the next one, and is left as sung.
-export const GLIDE_SEMITONES_PER_SEC = 10
+// A hop this far from the middle of the note around it is on its way somewhere (a
+// slide, a scoop into the note, the peak of a wide vibrato): it's moved with the note
+// around it rather than judged on its own.
+export const SETTLED_SEMITONES = 0.3

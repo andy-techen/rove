@@ -7,7 +7,7 @@ import { exportMix } from '../../audio/export/exportMix'
 import { withExportPrefs } from '../../test/fakeApi'
 import type { Song } from './useSong'
 
-vi.mock('../processing/songKey', () => ({ songKeyOf: async () => null }))
+vi.mock('../processing/songKey', () => ({ songPitchOf: async () => ({ key: null, reference: 0 }) }))
 vi.mock('../processing/processedAudio', () => ({ processProject: async () => ({}) }))
 vi.mock('./selectors', () => ({ mixdownOf: () => ({ tracks: [], lengthSec: 1 }) }))
 vi.mock('../license/useFeature', () => ({ usePlan: () => 'free' }))

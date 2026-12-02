@@ -8,9 +8,9 @@ import {
   HYSTERESIS_SEMITONES,
   GRAIN_HOP_SEC,
   NOTE_WINDOW_SEC,
-  GLIDE_SEMITONES_PER_SEC
+  SETTLED_SEMITONES
 } from './constants'
-import { mean } from '../dsp/stats'
+import { mean, median } from '../dsp/stats'
 import { SEMITONES_PER_OCTAVE } from '@shared/units'
 
 /** How hard and how fast to pull notes in tune, and which notes count as in tune. */
@@ -21,29 +21,110 @@ export interface Tuning {
   retuneSec: number
   /** Allowed pitch classes (0 = C). */
   scale: readonly number[]
+  /** How far the music sits from concert pitch, in semitones: the notes move with it. */
+  reference: number
+}
+
+/** The sung pitch hop by hop, in MIDI, NaN where nothing is sung. */
+const midiOf = (track: PitchTrack): Float32Array =>
+  track.f0.map((hz) => (hz > 0 ? hzToMidi(hz) : NaN))
+
+/** A stretch of hops sung as one note, and the note it's heard as. */
+interface NoteSpan {
+  start: number
+  end: number
+  target: number
 }
 
 /**
- * The note the singer is aiming at, hop by hop: the average sung pitch (MIDI) of the
- * pitched hops around each one, within the same phrase, or NaN where nothing is sung.
- * Vibrato and small wobbles average out, so tuning moves the note, not the waver.
+ * Splits the singing into notes: a new note starts where the voice, heard a vibrato
+ * cycle at a time, moves clearly closer to another note of the scale. A slide passes
+ * through short notes of its own, which hold no settled hops and are let through.
  */
-function aimedPitch(track: PitchTrack): Float32Array {
-  const reach = Math.max(1, Math.round(NOTE_WINDOW_SEC / track.hopSec / 2))
-  const aimed = new Float32Array(track.f0.length).fill(NaN)
+function noteSpans(pitch: Float32Array, tuning: Tuning, reach: number): NoteSpan[] {
+  const spans: NoteSpan[] = []
   let runStart = 0
-  for (let i = 0; i <= track.f0.length; i++) {
-    if (i < track.f0.length && track.f0[i] > 0) continue
+  for (let i = 0; i <= pitch.length; i++) {
+    if (i < pitch.length && !Number.isNaN(pitch[i])) continue
+    let span: NoteSpan | null = null
     for (let j = runStart; j < i; j++) {
-      const near: number[] = []
-      for (let k = Math.max(runStart, j - reach); k < Math.min(i, j + reach + 1); k++) {
-        near.push(hzToMidi(track.f0[k]))
-      }
-      aimed[j] = mean(near)
+      const lo = Math.max(runStart, j - reach)
+      // The middle value, unlike the average, moves to a new note right where it starts.
+      const heard = median(Array.from(pitch.subarray(lo, Math.min(i, j + reach + 1))))
+      const nearest = nearestNote(heard - tuning.reference, tuning.scale) + tuning.reference
+      if (
+        !span ||
+        Math.abs(heard - span.target) > Math.abs(heard - nearest) + HYSTERESIS_SEMITONES
+      ) {
+        span = { start: j, end: j + 1, target: nearest }
+        spans.push(span)
+      } else span.end = j + 1
     }
     runStart = i + 1
   }
+  return spans
+}
+
+/**
+ * Where the singer is aiming within a note, hop by hop, or NaN for a hop that's on its
+ * way somewhere (a slide, a scoop into the note). Settled hops are averaged over about a
+ * vibrato cycle, never reaching into the notes either side, so vibrato and small
+ * wobbles average out and a short note is judged on itself alone.
+ */
+function aimedWithin(pitch: Float32Array, span: NoteSpan, reach: number): Float32Array {
+  const { start, end } = span
+  const width = Math.min(end - start, 2 * reach + 1)
+  // The window slides to stay inside the note rather than shrinking at its edges, so it
+  // still spans a whole vibrato cycle there.
+  const windowAt = (j: number): [number, number] => {
+    const lo = clamp(j - reach, start, end - width)
+    return [lo, lo + width]
+  }
+  const settled = new Uint8Array(end - start)
+  for (let j = start; j < end; j++) {
+    const [lo, hi] = windowAt(j)
+    const middle = median(Array.from(pitch.subarray(lo, hi)))
+    settled[j - start] = Math.abs(pitch[j] - middle) <= SETTLED_SEMITONES ? 1 : 0
+  }
+  const aimed = new Float32Array(end - start).fill(NaN)
+  for (let j = start; j < end; j++) {
+    if (!settled[j - start]) continue
+    const [lo, hi] = windowAt(j)
+    const near: number[] = []
+    for (let k = lo; k < hi; k++) if (settled[k - start]) near.push(pitch[k])
+    aimed[j - start] = mean(near)
+  }
   return aimed
+}
+
+/**
+ * Fills the hops between settled notes (NaN) by easing from one note's correction to
+ * the next, within each sung phrase: a slide keeps its shape as sung, and the pull
+ * never flips from one note to the next mid-way.
+ */
+function bridgeGaps(wanted: Float32Array, voiced: (i: number) => boolean): void {
+  let i = 0
+  while (i < wanted.length) {
+    if (!voiced(i) || !Number.isNaN(wanted[i])) {
+      i++
+      continue
+    }
+    let j = i
+    while (j < wanted.length && voiced(j) && Number.isNaN(wanted[j])) j++
+    const before = i > 0 && voiced(i - 1) ? wanted[i - 1] : NaN
+    const after = j < wanted.length && voiced(j) ? wanted[j] : NaN
+    for (let k = i; k < j; k++) {
+      const share = (k - i + 1) / (j - i + 1)
+      wanted[k] = Number.isNaN(before)
+        ? Number.isNaN(after)
+          ? 0
+          : after
+        : Number.isNaN(after)
+          ? before
+          : before + (after - before) * share
+    }
+    i = j
+  }
 }
 
 /**
@@ -54,39 +135,28 @@ function aimedPitch(track: PitchTrack): Float32Array {
 export function correctionRatios(track: PitchTrack, tuning: Tuning): Float32Array {
   const ratios = new Float32Array(track.f0.length).fill(1)
   if (tuning.strength <= 0) return ratios
-  const aimed = aimedPitch(track)
-  // One-pole smoothing: covers ~63% of the way to a new correction per `retuneSec`.
-  const follow = tuning.retuneSec > 0 ? 1 - Math.exp(-track.hopSec / tuning.retuneSec) : 1
-  let target: number | null = null
-  let correction = 0
-  for (let i = 0; i < track.f0.length; i++) {
-    const sung = aimed[i]
-    let wanted = 0
-    if (!Number.isNaN(sung)) {
-      const nearest = nearestNote(sung, tuning.scale)
-      if (
-        target === null ||
-        Math.abs(sung - target) > Math.abs(sung - nearest) + HYSTERESIS_SEMITONES
-      ) {
-        target = nearest
-      }
-      // While the voice slides between notes, let the slide through: correcting it
-      // mid-way flips from one note's pull to the next and steps the pitch.
-      const near = (j: number): number => {
-        const pitch = aimed[j]
-        return pitch === undefined || Number.isNaN(pitch) ? sung : pitch
-      }
-      const slope = Math.abs(near(i + 1) - near(i - 1)) / (2 * track.hopSec)
-      const settled = clamp(1 - slope / GLIDE_SEMITONES_PER_SEC, 0, 1)
-      wanted = clamp(
-        (target - sung) * tuning.strength * settled,
+  const pitch = midiOf(track)
+  const reach = Math.max(1, Math.round(NOTE_WINDOW_SEC / track.hopSec / 2))
+  const wanted = new Float32Array(pitch.length).fill(NaN)
+  for (const span of noteSpans(pitch, tuning, reach)) {
+    const aimed = aimedWithin(pitch, span, reach)
+    aimed.forEach((sung, k) => {
+      if (Number.isNaN(sung)) return
+      wanted[span.start + k] = clamp(
+        (span.target - sung) * tuning.strength,
         -MAX_CORRECTION_SEMITONES,
         MAX_CORRECTION_SEMITONES
       )
-    } else {
-      target = null
-    }
-    correction += follow * (wanted - correction)
+    })
+  }
+  const voiced = (i: number): boolean => !Number.isNaN(pitch[i])
+  bridgeGaps(wanted, voiced)
+
+  // One-pole smoothing: covers ~63% of the way to a new correction per `retuneSec`.
+  const follow = tuning.retuneSec > 0 ? 1 - Math.exp(-track.hopSec / tuning.retuneSec) : 1
+  let correction = 0
+  for (let i = 0; i < pitch.length; i++) {
+    correction += follow * ((voiced(i) ? wanted[i] : 0) - correction)
     ratios[i] = 2 ** (correction / SEMITONES_PER_OCTAVE)
   }
   return ratios
@@ -143,7 +213,7 @@ export function shiftPitch(
 const pitchTracks = new WeakMap<AudioBuffer, Promise<PitchTrack>>()
 
 export const tuningKey = (tuning: Tuning): string =>
-  `tuning:${tuning.strength.toFixed(3)}|${tuning.retuneSec.toFixed(3)}|${tuning.scale.join(',')}`
+  `tuning:${tuning.strength.toFixed(3)}|${tuning.retuneSec.toFixed(3)}|${tuning.scale.join(',')}|${tuning.reference.toFixed(2)}`
 
 /** The sung pitch of a take, measured once and remembered. */
 export function pitchOf(buffer: AudioBuffer): Promise<PitchTrack> {
