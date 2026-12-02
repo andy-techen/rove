@@ -39,6 +39,15 @@ export const A_ROOT = 9
 export const UP_STRUM_LOWEST_STRING = 2
 // A new chord is struck a little harder, so the change is heard.
 export const STRUM_CHANGE_ACCENT = 1
+// A chord change between the pattern's strokes gets one of its own, as firm as a beat.
+export const CHANGE_STRENGTH = 0.85
+// A stroke and a chord change this close (in beats) are the same moment.
+export const SAME_STROKE_BEATS = 0.05
+// "Bounce" strikes the bass on the beat: the chord's lowest strings.
+export const LOW_STRUM_STRINGS = 3
+// A palm-muted chug is stopped a little before the next eighth; a chop sooner still.
+export const PALM_MUTE_BEATS = 0.35
+export const CHOP_BEATS = 0.2
 // Each fingerpicked step is half a beat.
 export const PICK_STEP_BEATS = 0.5
 // A barre is drawn when one finger plainly holds several strings: the lowest fret
@@ -49,7 +58,6 @@ export const BARRE_MIN_SPAN = 3
 
 // Players never strike two notes exactly alike: a small, repeatable variation in level.
 export const VARIATION = 0.08
-export const GOLDEN = 0.618034
 
 // Drums
 

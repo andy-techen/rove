@@ -89,9 +89,14 @@ export function playBeat(
   return () => source.stop()
 }
 
-function play(ctx: AudioContext, samples: Float32Array<ArrayBuffer>): AudioBufferSourceNode {
-  const buffer = ctx.createBuffer(1, samples.length, ctx.sampleRate)
-  buffer.copyToChannel(samples, 0)
+/** Plays a sound once: one channel, or the guitar's two. */
+function play(
+  ctx: AudioContext,
+  sound: Float32Array<ArrayBuffer> | Float32Array<ArrayBuffer>[]
+): AudioBufferSourceNode {
+  const channels = Array.isArray(sound) ? sound : [sound]
+  const buffer = ctx.createBuffer(channels.length, channels[0].length, ctx.sampleRate)
+  channels.forEach((channel, i) => buffer.copyToChannel(channel, i))
   const source = ctx.createBufferSource()
   const gain = ctx.createGain()
   gain.gain.value = PREVIEW_LEVEL

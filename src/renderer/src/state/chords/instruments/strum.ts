@@ -1,14 +1,19 @@
 import { PITCH_CLASSES } from '@shared/units'
 import { Chord, ChordSegment } from '../../../audio/music/chords'
-import { ChordFeel } from '../../song/project'
+import { ChordFeel, GuitarFeel, guitarFeel } from '../../song/project'
 import { StrumEvent, StrumNote } from '../../../audio/music/guitar'
 import { fretsOf } from './guitarShapes'
+import { GOLDEN } from '../../../audio/music/constants'
 import {
   A_STRING,
-  GOLDEN,
+  CHANGE_STRENGTH,
+  CHOP_BEATS,
   LOW_E,
+  LOW_STRUM_STRINGS,
   OPEN_STRINGS,
+  PALM_MUTE_BEATS,
   PICK_STEP_BEATS,
+  SAME_STROKE_BEATS,
   STRUM_CHANGE_ACCENT,
   UP_STRUM_LOWEST_STRING,
   VARIATION
@@ -38,33 +43,102 @@ export function guitarNotes(chord: Chord): StrumNote[] {
   return [bass, ...notes.filter((n) => n.string > bassString && n.midi > bass.midi)]
 }
 
+/** Which of a chord's strings a stroke catches. */
+type Reach = 'all' | 'low' | 'high'
+
 interface Step {
   /** Where in the bar, in beats from its first. */
   beat: number
   direction: 'down' | 'up'
   /** How hard, 0 to 1, before the accent on a chord change. */
   strength: number
+  /** Which strings it catches; unset, a down strum takes them all and an up the top ones. */
+  reach?: Reach
+  /** Beats until the hand stops the strings: a chop or a palm-muted chug. Unset rings on. */
+  holdBeats?: number
 }
 
-// The "Strum" feel: the classic down, down-up, up-down-up of campfire guitar, and its
-// waltz-time cousin.
-const STRUM: Record<number, Step[]> = {
-  4: [
-    { beat: 0, direction: 'down', strength: 0.85 },
-    { beat: 1, direction: 'down', strength: 0.7 },
-    { beat: 1.5, direction: 'up', strength: 0.5 },
-    { beat: 2.5, direction: 'up', strength: 0.5 },
-    { beat: 3, direction: 'down', strength: 0.7 },
-    { beat: 3.5, direction: 'up', strength: 0.5 }
-  ],
-  3: [
-    { beat: 0, direction: 'down', strength: 0.85 },
-    { beat: 1, direction: 'down', strength: 0.65 },
-    { beat: 1.5, direction: 'up', strength: 0.45 },
-    { beat: 2, direction: 'down', strength: 0.65 },
-    { beat: 2.5, direction: 'up', strength: 0.45 }
-  ]
+const down = (beat: number, strength: number, more: Partial<Step> = {}): Step => ({
+  beat,
+  direction: 'down',
+  strength,
+  ...more
+})
+const up = (beat: number, strength: number, more: Partial<Step> = {}): Step => ({
+  beat,
+  direction: 'up',
+  strength,
+  ...more
+})
+const chug = (beat: number): Step =>
+  down(beat, beat % 1 ? 0.5 : 0.75, { holdBeats: PALM_MUTE_BEATS })
+const chop = (beat: number, strength: number): Step => up(beat, strength, { holdBeats: CHOP_BEATS })
+
+/**
+ * The strummed feels, bar by bar in fours and threes. The beat is always firmer than
+ * the strokes between, so the pulse is clear.
+ */
+const PATTERNS: Record<Exclude<GuitarFeel, 'pick'>, Record<number, Step[]>> = {
+  // The classic down, down-up, up-down-up of campfire guitar.
+  strum: {
+    4: [down(0, 0.9), down(1, 0.7), up(1.5, 0.45), up(2.5, 0.5), down(3, 0.7), up(3.5, 0.45)],
+    3: [down(0, 0.9), down(1, 0.65), up(1.5, 0.4), down(2, 0.65), up(2.5, 0.4)]
+  },
+  // A slow song's guitar: one full strum left to ring, and a softer one halfway.
+  gentle: {
+    4: [down(0, 0.8), down(2, 0.5)],
+    3: [down(0, 0.8)]
+  },
+  // Driving eighths, every one down and damped by the palm: rock and upbeat pop.
+  drive: {
+    4: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].map(chug),
+    3: [0, 0.5, 1, 1.5, 2, 2.5].map(chug)
+  },
+  // The bass strings on the strong beats, short chops of the top strings between:
+  // island, ska and bouncy pop.
+  bounce: {
+    4: [
+      down(0, 0.75, { reach: 'low' }),
+      chop(0.5, 0.5),
+      chop(1.5, 0.55),
+      down(2, 0.65, { reach: 'low' }),
+      chop(2.5, 0.5),
+      chop(3.5, 0.55)
+    ],
+    3: [down(0, 0.75, { reach: 'low' }), chop(0.5, 0.5), chop(1.5, 0.5), chop(2.5, 0.5)]
+  }
 }
+
+/** The strings a stroke catches, in the order the pick crosses them. */
+function struck(notes: StrumNote[], step: Step): StrumNote[] {
+  const reach = step.reach ?? (step.direction === 'up' ? 'high' : 'all')
+  const caught =
+    reach === 'all'
+      ? notes
+      : reach === 'high'
+        ? notes.filter((n) => n.string >= UP_STRUM_LOWEST_STRING)
+        : notes.slice(0, LOW_STRUM_STRINGS)
+  return step.direction === 'up' ? [...caught].reverse() : caught
+}
+
+/**
+ * A bar's strokes with every chord change in it (in beats) struck on time: a player
+ * hits the new chord as it arrives, with a full down strum, rather than waiting for the
+ * pattern's next stroke.
+ */
+function withChanges(steps: Step[], changes: number[]): Step[] {
+  const near = (a: number, b: number): boolean => Math.abs(a - b) < SAME_STROKE_BEATS
+  const kept = steps.map((step) =>
+    changes.some((c) => near(c, step.beat))
+      ? { ...step, direction: 'down' as const, reach: undefined }
+      : step
+  )
+  const added = changes
+    .filter((c) => !steps.some((step) => near(c, step.beat)))
+    .map((c) => down(c, CHANGE_STRENGTH))
+  return [...kept, ...added].sort((a, b) => a.beat - b.beat)
+}
+
 const chordAt = (chords: ChordSegment[], sec: number): number =>
   chords.findIndex((c) => sec >= c.start && sec < c.end)
 
@@ -96,6 +170,7 @@ interface Stroke {
   notes: StrumNote[]
   strength: number
   direction: 'down' | 'up'
+  holdBeats?: number
 }
 
 /**
@@ -103,49 +178,55 @@ interface Stroke {
  * (strummed unless `feels` says otherwise).
  */
 export function eventsFor(timeline: StrumTimeline, feels: ChordFeel[] = []): StrumEvent[] {
-  const barSec = timeline.secPerBeat * timeline.beatsPerBar
+  const { secPerBeat, beatsPerBar } = timeline
+  const barSec = secPerBeat * beatsPerBar
   const bars = Math.round((timeline.endSec - timeline.startSec) / barSec)
   const events: StrumEvent[] = []
   let lastSegment = -1
   const play = (time: number, stroke: (notes: StrumNote[], changed: boolean) => Stroke): void => {
-    const segment = chordAt(timeline.chords, time)
+    // Looked up a hair late, so a stroke on a change, a rounding error early, plays the
+    // new chord.
+    const segment = chordAt(timeline.chords, time + SAME_STROKE_BEATS * secPerBeat)
     const chord = timeline.chords[segment]?.chord
     if (!chord) return
     const changed = segment !== lastSegment
     lastSegment = segment
-    const { notes, strength, direction } = stroke(guitarNotes(chord), changed)
+    const { notes, strength, direction, holdBeats } = stroke(guitarNotes(chord), changed)
     if (!notes.length) return
     const wobble = 1 - VARIATION * ((events.length * GOLDEN) % 1)
     events.push({
       time,
       notes,
-      velocity: (changed ? STRUM_CHANGE_ACCENT : strength) * wobble,
-      direction
+      velocity: (changed ? Math.max(strength, STRUM_CHANGE_ACCENT) : strength) * wobble,
+      direction,
+      ...(holdBeats ? { holdSec: holdBeats * secPerBeat } : {})
     })
   }
   for (let bar = 0; bar < bars; bar++) {
     const barStart = timeline.startSec + bar * barSec
-    if (feels[bar] === 'pick') {
-      const steps = PICK[timeline.beatsPerBar] ?? PICK[4]
+    const feel = guitarFeel(feels[bar] ?? 'strum')
+    if (feel === 'pick') {
+      const steps = PICK[beatsPerBar] ?? PICK[4]
       steps.forEach((pick, i) =>
-        play(barStart + i * PICK_STEP_BEATS * timeline.secPerBeat, (notes, changed) => {
+        play(barStart + i * PICK_STEP_BEATS * secPerBeat, (notes, changed) => {
           // A new chord always starts on its bass, wherever in the pattern it lands.
           const note = pickedNote(notes, changed ? 'T' : pick)
           return { notes: note ? [note] : [], strength: PICK_LEVEL[pick], direction: 'down' }
         })
       )
-    } else {
-      const steps = STRUM[timeline.beatsPerBar] ?? STRUM[4]
-      for (const step of steps)
-        play(barStart + step.beat * timeline.secPerBeat, (notes) => ({
-          notes:
-            step.direction === 'up'
-              ? notes.filter((n) => n.string >= UP_STRUM_LOWEST_STRING).reverse()
-              : notes,
-          strength: step.strength,
-          direction: step.direction
-        }))
+      continue
     }
+    const changes = timeline.chords
+      .map((c) => (c.start - barStart) / secPerBeat)
+      .filter((beat) => beat > SAME_STROKE_BEATS && beat < beatsPerBar - SAME_STROKE_BEATS)
+    const pattern = PATTERNS[feel][beatsPerBar] ?? PATTERNS[feel][4]
+    for (const step of withChanges(pattern, changes))
+      play(barStart + step.beat * secPerBeat, (notes) => ({
+        notes: struck(notes, step),
+        strength: step.strength,
+        direction: step.direction,
+        holdBeats: step.holdBeats
+      }))
   }
   return events
 }

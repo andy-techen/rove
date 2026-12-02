@@ -39,21 +39,26 @@ function remember(signature: string, part: ChordPart | null): void {
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value as string)
 }
 
-/** The instrument's part over `timeline`, rendered from its start, with its last notes ringing. */
+/**
+ * The instrument's part over `timeline`, rendered from its start, with its last notes
+ * ringing: one channel, or two for the guitar, which plays on both sides.
+ */
 async function renderPart(
   track: Track,
   timeline: ChartTimeline
-): Promise<Float32Array<ArrayBuffer>> {
+): Promise<Float32Array<ArrayBuffer>[]> {
   const { startSec } = timeline
   const span = timeline.endSec - startSec
   const instrument = instrumentOf(track)
   if (instrument === 'beats' && track.beats)
-    return renderDrums(beatHits(timeline, track.beats), startSec, span + DRUM_TAIL_SEC, SAMPLE_RATE)
+    return [
+      renderDrums(beatHits(timeline, track.beats), startSec, span + DRUM_TAIL_SEC, SAMPLE_RATE)
+    ]
   const feels = track.chart?.feels
   if (instrument === 'piano') {
     const samples = await loadPianoSamples(SAMPLE_RATE)
     const events = pianoEvents(timeline, feels)
-    return renderPiano(events, samples, startSec, span + PIANO_RING_OUT_SEC, SAMPLE_RATE)
+    return [await renderPiano(events, samples, startSec, span + PIANO_RING_OUT_SEC, SAMPLE_RATE)]
   }
   return renderStrums(eventsFor(timeline, feels), startSec, span + RING_OUT_SEC, SAMPLE_RATE)
 }
@@ -61,13 +66,13 @@ async function renderPart(
 async function render(project: Project, track: Track): Promise<ChordPart | null> {
   const timeline = instrumentalTimeline(project, track)
   if (!timeline) return null
-  const samples = await renderPart(track, timeline)
+  const channels = await renderPart(track, timeline)
   const buffer = new AudioBuffer({
-    length: samples.length,
-    numberOfChannels: 1,
+    length: channels[0].length,
+    numberOfChannels: channels.length,
     sampleRate: SAMPLE_RATE
   })
-  buffer.copyToChannel(samples, 0)
+  channels.forEach((channel, i) => buffer.copyToChannel(channel, i))
   return { trackId: track.id, buffer, start: timeline.startSec }
 }
 

@@ -19,9 +19,9 @@ import type {
 
 /** A bar's feel as the guitar plays it: rolling piano parts are fingerpicked. */
 export const guitarFeel = (feel: ChordFeel): GuitarFeel =>
-  feel === 'pick' || feel === 'flowing' ? 'pick' : 'strum'
+  feel === 'flowing' ? 'pick' : feel === 'chords' ? 'strum' : feel
 
-/** A bar's feel as the piano plays it: a strum is struck chords, a pick rolls. */
+/** A bar's feel as the piano plays it: any strum is struck chords, a pick rolls. */
 export const pianoFeel = (feel: ChordFeel): PianoFeel =>
   feel === 'pick' || feel === 'flowing' ? 'flowing' : 'chords'
 

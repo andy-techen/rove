@@ -1,3 +1,4 @@
+import { GOLDEN } from '../../../audio/music/constants'
 import { PITCH_CLASSES } from '@shared/units'
 import { CHORD_TONES, Chord } from '../../../audio/music/chords'
 import { ChordFeel, PianoFeel, pianoFeel } from '../../song/project'
@@ -9,7 +10,6 @@ import {
   CHORD_LOWEST,
   FLOWING_BASS_LEVEL,
   FLOWING_LEVEL,
-  GOLDEN,
   PIANO_CHANGE_ACCENT,
   PREVIEW_BEATS,
   SAME_TIME,

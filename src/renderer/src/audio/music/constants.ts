@@ -20,14 +20,23 @@ export const SEED_STEPS = 100
 // A strum isn't instant: the pick crosses the strings one after another.
 export const DOWN_SPREAD_SEC = 0.012
 export const UP_SPREAD_SEC = 0.008
-// Each voice's level in the mix: six strings, each doubled, stay under full scale.
-export const GUITAR_NOTE_LEVEL = 0.16
+// Each voice's level in the mix: six strings on a side, with the other side's bleed,
+// stay under full scale.
+export const GUITAR_NOTE_LEVEL = 0.2
+// Where the pick strikes, as a share of the string from the bridge: the harmonics with a
+// still point there go quiet, which gives a plucked string its hollow, woody colour.
+export const PICK_POSITION = 0.14
 // Every note is played twice, the second a touch sharp and a moment late, as when a part
 // is double-tracked: the two beat gently against each other and the guitar sounds full
-// rather than thin.
+// rather than thin. Each is on its own side; mixed into one, a fixed gap between them
+// would sound hollow and phasey, so the gap changes from stroke to stroke.
 export const DOUBLE_CENTS = 7
-export const DOUBLE_DELAY_SEC = 0.009
-export const DOUBLE_LEVEL = 0.75
+export const DOUBLE_DELAY_SEC = 0.008
+export const DOUBLE_DELAY_VARIES_SEC = 0.012
+// Each side carries this much of the other.
+export const SIDE_BLEED = 0.3
+// Spreads stroke numbers evenly over 0 to 1 without repeating (the golden ratio).
+export const GOLDEN = 0.618034
 // A guitar body's warmth: the low end, under about 250 Hz, lifted by half again.
 export const WARMTH_HZ = 250
 export const WARMTH = 0.5

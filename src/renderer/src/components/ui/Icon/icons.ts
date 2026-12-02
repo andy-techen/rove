@@ -93,6 +93,12 @@ export const STROKE_ICONS = {
     'M9 3h6v3H9zM9 4.5H6.5A1.5 1.5 0 0 0 5 6v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H15',
   // A guitar pick: strummed.
   strum: 'M12 21c-2.6-2.7-7-8.2-7-12.4C5 5.3 8.1 3 12 3s7 2.3 7 5.6c0 4.2-4.4 9.7-7 12.4z',
+  // A leaf: a gentle strum, left to ring.
+  gentle: 'M5 19C5 10 10 5 20 4c-1 10-6 15-15 15zM5 19l8-8',
+  // A lightning bolt: driving, palm-muted eighths.
+  drive: 'M13 3 5 13.5h6L10 21l8-10.5h-6z',
+  // A ball bouncing lower each time: bass on the beat, chops between.
+  bounce: 'M3 20c2-7 5-7 7 0 1.5-4.5 4-4.5 5.5 0 1-2.5 3-2.5 4 0M15 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   lyrics: 'M4 6h14M4 10h14M4 14h6M14 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0M18 18v-6h3',
   // One singer, and two: a lead vocal and a harmony.
   lead: 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',

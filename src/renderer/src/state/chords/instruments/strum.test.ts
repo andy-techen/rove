@@ -50,6 +50,19 @@ describe('strumEvents', () => {
     expect(up.notes[0].midi).toBeGreaterThan(up.notes.at(-1)!.midi)
   })
 
+  it('strikes a chord change in the middle of a bar on its beat', () => {
+    // C for two beats, then G on beat 3, where the pattern has only an up after it.
+    const events = eventsFor(
+      twoBars([
+        { start: 0, end: 2, chord: C },
+        { start: 2, end: 8, chord: G }
+      ])
+    )
+    const atThree = events.find((e) => e.time === 2)!
+    expect(atThree.direction).toBe('down')
+    expect(atThree.notes).toEqual(guitarNotes(G))
+  })
+
   it('counts three to a bar in waltz time', () => {
     const waltz = { ...twoBars(), beatsPerBar: 3, endSec: 6 }
     expect(
@@ -57,6 +70,31 @@ describe('strumEvents', () => {
         .filter((e) => e.time < 3)
         .map((e) => e.time)
     ).toEqual([0, 1, 1.5, 2, 2.5])
+  })
+})
+
+describe('other strums', () => {
+  const played = (feel: 'gentle' | 'drive' | 'bounce') => eventsFor(twoBars(), [feel, feel])
+
+  it('strums gently twice a bar and lets it ring', () => {
+    const events = played('gentle')
+    expect(events.map((e) => e.time)).toEqual([0, 2, 4, 6])
+    expect(events.every((e) => e.holdSec === undefined)).toBe(true)
+  })
+
+  it('drives straight eighths, all down and muted short, firmer on the beat', () => {
+    const events = played('drive').filter((e) => e.time < 4)
+    expect(events.map((e) => e.time)).toEqual([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5])
+    expect(events.every((e) => e.direction === 'down' && e.holdSec! < 0.5)).toBe(true)
+    expect(events[2].velocity).toBeGreaterThan(events[3].velocity)
+  })
+
+  it('bounces between the bass strings on the beat and short chops between', () => {
+    const [bass, chop] = played('bounce')
+    expect(bass.notes).toEqual(guitarNotes(C).slice(0, 3))
+    expect(chop.time).toBe(0.5)
+    expect(chop.notes.every((n) => n.string >= 2)).toBe(true)
+    expect(chop.holdSec).toBeLessThan(0.5)
   })
 })
 

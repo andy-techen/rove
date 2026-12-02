@@ -42,7 +42,7 @@ describe('renderStrums', () => {
   const chord = [40, 47, 52, 56, 59, 64].map((midi, string) => ({ string, midi }))
 
   it('aims a strum so it lands on its beat, measured from the render’s start', async () => {
-    const out = await renderStrums(
+    const [out] = await renderStrums(
       [{ time: 1.5, notes: chord, velocity: 1, direction: 'down' }],
       1,
       2,
@@ -61,8 +61,37 @@ describe('renderStrums', () => {
       velocity: 1,
       direction: 'down' as const
     }))
-    const out = await renderStrums(events, 0, 5, RATE)
-    expect(out.every((v) => Number.isFinite(v))).toBe(true)
-    expect(peak(out)).toBeLessThan(1)
+    for (const side of await renderStrums(events, 0, 5, RATE)) {
+      expect(side.every((v) => Number.isFinite(v))).toBe(true)
+      expect(peak(side)).toBeLessThan(1)
+    }
+  })
+
+  it('plays the part on both sides, a little different on each', async () => {
+    const [left, right] = await renderStrums(
+      [{ time: 0.5, notes: chord, velocity: 1, direction: 'down' }],
+      0,
+      1,
+      RATE
+    )
+    expect(peak(right)).toBeGreaterThan(peak(left) / 2)
+    expect(right.some((v, i) => Math.abs(v - left[i]) > 0.01)).toBe(true)
+  })
+
+  it('stops a held stroke when the hand damps it', async () => {
+    const [ringing] = await renderStrums(
+      [{ time: 0, notes: chord, velocity: 1, direction: 'down' }],
+      0,
+      1,
+      RATE
+    )
+    const [muted] = await renderStrums(
+      [{ time: 0, notes: chord, velocity: 1, direction: 'down', holdSec: 0.1 }],
+      0,
+      1,
+      RATE
+    )
+    const late = (side: Float32Array) => peak(side.subarray(RATE / 2))
+    expect(late(muted)).toBeLessThan(late(ringing) / 20)
   })
 })

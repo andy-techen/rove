@@ -616,6 +616,9 @@
     "beats": "Beats",
     "feel": "How these bars are played",
     "strum": "Strum",
+    "gentle": "Gentle strum",
+    "drive": "Driving strum",
+    "bounce": "Bouncy strum",
     "pick": "Fingerpick",
     "chords": "Chords",
     "flowing": "Ballad"
