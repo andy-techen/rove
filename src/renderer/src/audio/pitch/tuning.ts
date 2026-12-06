@@ -8,7 +8,15 @@ import {
   HYSTERESIS_SEMITONES,
   GRAIN_HOP_SEC,
   NOTE_WINDOW_SEC,
-  GLIDE_SEMITONES_PER_SEC
+  GLIDE_SEMITONES_PER_SEC,
+  FLATTEN_FROM_STRENGTH,
+  VIBRATO_SMOOTH_SEC,
+  VIBRATO_CYCLE_SEC,
+  VIBRATO_LISTEN_SEC,
+  VIBRATO_MIN_HZ,
+  VIBRATO_MAX_HZ,
+  VIBRATO_ECHO_FROM,
+  VIBRATO_ECHO_FULL
 } from './constants'
 import { mean } from '../dsp/stats'
 import { SEMITONES_PER_OCTAVE } from '@shared/units'
@@ -17,20 +25,19 @@ import { SEMITONES_PER_OCTAVE } from '@shared/units'
 export interface Tuning {
   /** 0 leaves the voice alone, 1 lands exactly on the note. */
   strength: number
-  /** How long a correction takes to settle; 0 is instant ("snappy"). */
+  /** How long a note takes to be pulled in once it starts; 0 is instant ("snappy"). */
   retuneSec: number
   /** Allowed pitch classes (0 = C). */
   scale: readonly number[]
 }
 
 /**
- * The note the singer is aiming at, hop by hop: the average sung pitch (MIDI) of the
- * pitched hops around each one, within the same phrase, or NaN where nothing is sung.
- * Vibrato and small wobbles average out, so tuning moves the note, not the waver.
+ * The average sung pitch (MIDI) of the pitched hops within `windowSec` around each hop,
+ * within the same phrase, or NaN where nothing is sung.
  */
-function aimedPitch(track: PitchTrack): Float32Array {
-  const reach = Math.max(1, Math.round(NOTE_WINDOW_SEC / track.hopSec / 2))
-  const aimed = new Float32Array(track.f0.length).fill(NaN)
+function phraseMean(track: PitchTrack, windowSec: number): Float32Array {
+  const reach = Math.max(1, Math.round(windowSec / track.hopSec / 2))
+  const means = new Float32Array(track.f0.length).fill(NaN)
   let runStart = 0
   for (let i = 0; i <= track.f0.length; i++) {
     if (i < track.f0.length && track.f0[i] > 0) continue
@@ -39,29 +46,80 @@ function aimedPitch(track: PitchTrack): Float32Array {
       for (let k = Math.max(runStart, j - reach); k < Math.min(i, j + reach + 1); k++) {
         near.push(hzToMidi(track.f0[k]))
       }
-      aimed[j] = mean(near)
+      means[j] = mean(near)
     }
     runStart = i + 1
   }
-  return aimed
+  return means
+}
+
+/**
+ * The vibrato in the voice, hop by hop (semitones either side of the note, 0 where
+ * there's none). The swing between a short and a long average holds both vibrato and
+ * unsteady waver at the same speeds; vibrato is the part that repeats evenly, cycle
+ * after cycle, so the swing is kept only where it echoes itself a cycle later.
+ */
+function vibratoOf(track: PitchTrack): Float32Array {
+  const quick = phraseMean(track, VIBRATO_SMOOTH_SEC)
+  const slow = phraseMean(track, VIBRATO_CYCLE_SEC)
+  const swing = quick.map((q, i) => (Number.isNaN(q) ? 0 : q - slow[i]))
+  const reach = Math.round(VIBRATO_LISTEN_SEC / track.hopSec / 2)
+  const shortest = Math.round(1 / VIBRATO_MAX_HZ / track.hopSec)
+  const longest = Math.round(1 / VIBRATO_MIN_HZ / track.hopSec)
+  const vibrato = new Float32Array(swing.length)
+  for (let i = 0; i < swing.length; i++) {
+    if (Number.isNaN(quick[i])) continue
+    const from = Math.max(0, i - reach)
+    const to = Math.min(swing.length, i + reach)
+    let best = 0
+    for (let lag = shortest; lag <= longest; lag++) {
+      let both = 0
+      let self = 0
+      let other = 0
+      for (let k = from; k + lag < to; k++) {
+        both += swing[k] * swing[k + lag]
+        self += swing[k] ** 2
+        other += swing[k + lag] ** 2
+      }
+      if (self > 0 && other > 0) best = Math.max(best, both / Math.sqrt(self * other))
+    }
+    const regular = clamp(
+      (best - VIBRATO_ECHO_FROM) / (VIBRATO_ECHO_FULL - VIBRATO_ECHO_FROM),
+      0,
+      1
+    )
+    vibrato[i] = swing[i] * regular
+  }
+  return vibrato
 }
 
 /**
  * How much to scale the pitch at each hop of a pitch track: 1 leaves it, 2^(1/12)
- * raises it a semitone. Each note is moved as a whole, so its vibrato and expression
- * survive even at full strength; unpitched sounds (breaths, consonants) are left alone.
+ * raises it a semitone. Each note is moved as a whole; the top strengths also iron out
+ * its waver, but never its vibrato. Unpitched sounds (breaths, consonants) are left alone.
  */
 export function correctionRatios(track: PitchTrack, tuning: Tuning): Float32Array {
   const ratios = new Float32Array(track.f0.length).fill(1)
   if (tuning.strength <= 0) return ratios
-  const aimed = aimedPitch(track)
-  // One-pole smoothing: covers ~63% of the way to a new correction per `retuneSec`.
+  // The note the singer is aiming at: vibrato and small wobbles average out.
+  const aimed = phraseMean(track, NOTE_WINDOW_SEC)
+  const flatten = clamp(
+    (tuning.strength - FLATTEN_FROM_STRENGTH) / (1 - FLATTEN_FROM_STRENGTH),
+    0,
+    1
+  )
+  // The voice moment to moment with its vibrato taken out, so ironing out the rest
+  // leaves the vibrato as sung.
+  const vibrato = vibratoOf(track)
+  const sungNow = Float32Array.from(track.f0, (hz, i) => (hz > 0 ? hzToMidi(hz) - vibrato[i] : NaN))
+  // Each note's pull eases in, ~63% of the way per `retuneSec` (one-pole), then follows
+  // the voice hop by hop, so a held note's slow drift is corrected as it happens.
   const follow = tuning.retuneSec > 0 ? 1 - Math.exp(-track.hopSec / tuning.retuneSec) : 1
   let target: number | null = null
+  let engaged = 0
   let correction = 0
   for (let i = 0; i < track.f0.length; i++) {
     const sung = aimed[i]
-    let wanted = 0
     if (!Number.isNaN(sung)) {
       const nearest = nearestNote(sung, tuning.scale)
       if (
@@ -78,15 +136,19 @@ export function correctionRatios(track: PitchTrack, tuning: Tuning): Float32Arra
       }
       const slope = Math.abs(near(i + 1) - near(i - 1)) / (2 * track.hopSec)
       const settled = clamp(1 - slope / GLIDE_SEMITONES_PER_SEC, 0, 1)
-      wanted = clamp(
-        (target - sung) * tuning.strength * settled,
-        -MAX_CORRECTION_SEMITONES,
-        MAX_CORRECTION_SEMITONES
-      )
+      const now = sung + (sungNow[i] - sung) * flatten
+      engaged += follow * (1 - engaged)
+      correction =
+        clamp(
+          (target - now) * tuning.strength * settled,
+          -MAX_CORRECTION_SEMITONES,
+          MAX_CORRECTION_SEMITONES
+        ) * engaged
     } else {
       target = null
+      engaged = 0
+      correction -= follow * correction
     }
-    correction += follow * (wanted - correction)
     ratios[i] = 2 ** (correction / SEMITONES_PER_OCTAVE)
   }
   return ratios

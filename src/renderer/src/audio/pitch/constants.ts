@@ -45,7 +45,7 @@ export const MIN_CHROMA = 1e-3
 export const MAX_CORRECTION_SEMITONES = 1
 // A note has to drift this much closer to a neighbour before the target switches,
 // so vibrato across the midpoint doesn't flicker between two notes.
-export const HYSTERESIS_SEMITONES = 0.15
+export const HYSTERESIS_SEMITONES = 0.1
 // Grains of 20 ms overlapping by half: short enough to follow a changing note, long
 // enough to hold a couple of periods of a low voice.
 export const GRAIN_HOP_SEC = 0.01
@@ -54,3 +54,19 @@ export const GRAIN_HOP_SEC = 0.01
 export const NOTE_WINDOW_SEC = 0.2
 // A note moving this fast is a slide to the next one, and is left as sung.
 export const GLIDE_SEMITONES_PER_SEC = 10
+// Above this strength tuning also irons out the unsteady waver inside a note, reaching
+// a voice held right on the note at full strength. Vibrato always stays.
+export const FLATTEN_FROM_STRENGTH = 0.8
+// Telling vibrato (about 5–7 swings a second) from waver: smoothing over the first
+// takes out jitter faster than any vibrato, and averaging over the second, a little
+// longer than the slowest vibrato's cycle, finds the centre it swings around.
+export const VIBRATO_SMOOTH_SEC = 0.05
+export const VIBRATO_CYCLE_SEC = 0.25
+export const VIBRATO_MIN_HZ = 4
+export const VIBRATO_MAX_HZ = 8
+// Vibrato is heard over a few cycles; this much of the voice is listened to for it.
+export const VIBRATO_LISTEN_SEC = 0.5
+// How closely the swing must echo itself a cycle later to count as vibrato: none
+// below the first, all of it from the second.
+export const VIBRATO_ECHO_FROM = 0.3
+export const VIBRATO_ECHO_FULL = 0.6

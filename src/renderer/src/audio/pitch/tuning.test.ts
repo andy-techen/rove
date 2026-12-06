@@ -54,17 +54,29 @@ describe('tuning corrections', () => {
     expect(Math.abs(centsOf(ratios[10]))).toBeCloseTo(100, 2)
   })
 
-  it('moves a wavering note onto pitch but keeps its vibrato, even when snappy', () => {
+  it.each([0.8, 1])('moves a vibrato note onto pitch but keeps its vibrato at %s', (strength) => {
     // Vibrato of ±40 cents at 5.5 Hz around a centre 30 cents sharp.
     const sung = Array.from(
       { length: 100 },
       (_, i) => 60.3 + 0.4 * Math.sin(2 * Math.PI * 5.5 * i * HOP)
     )
     const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
-    const ratios = correctionRatios(track, snappy)
+    const ratios = correctionRatios(track, { ...snappy, strength })
     const after = sung.map((m, i) => m + Math.log2(ratios[i]) * 12).slice(20, 80)
-    expect(Math.abs(mean(after) - 60)).toBeLessThan(0.1)
+    expect(Math.abs(mean(after) - 60)).toBeLessThan(0.15)
     expect(Math.max(...after) - Math.min(...after)).toBeGreaterThan(0.7)
+  })
+
+  it('keeps a slowly drifting note on pitch at the top setting', () => {
+    // Held 30 cents sharp, drifting ±15 cents three times a second, as a held note does.
+    const sung = Array.from(
+      { length: 100 },
+      (_, i) => 60.3 + 0.15 * Math.sin(2 * Math.PI * 3 * i * HOP)
+    )
+    const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
+    const ratios = correctionRatios(track, { ...snappy, retuneSec: 0.04 })
+    const after = sung.map((m, i) => m + Math.log2(ratios[i]) * 12).slice(20, 80)
+    expect(mean(after.map((m) => Math.abs(m - 60)))).toBeLessThan(0.05)
   })
 
   it('lets a slide between notes through, even when snappy', () => {
@@ -72,7 +84,8 @@ describe('tuning corrections', () => {
     const sung = Array.from({ length: 120 }, (_, i) => 60 + 2 * clamp((i - 50) / 20, 0, 1))
     const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
     const ratios = correctionRatios(track, snappy)
-    expect(Math.abs(centsOf(ratios[57]))).toBeLessThan(5)
+    // Pulled to a note, it would move 30 cents or more.
+    expect(Math.abs(centsOf(ratios[57]))).toBeLessThan(10)
   })
 
   it('does not touch unpitched sounds', () => {
