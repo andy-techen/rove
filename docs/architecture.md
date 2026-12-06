@@ -261,7 +261,9 @@ which lead it sings from, in which voice, and where it's off.
   the backup joins the lines that come back, from their second time, or the second half
   without synced lyrics.
 - It plays a copy rendered in memory (`processedAudio`): the lead's take as tuned,
-  sung again by `audio/backup/backupVoice.ts`, then levelled as the backup asks. Until
+  sung again by `audio/backup/backupVoice.ts`, then levelled as the backup asks. A
+  harmony sings to the chords an instrumental plays, else the chords Rove hears in the
+  music (`chordsToSingTo`), and to the key where there are none. Until
   that's ready it waits, rather than play the lead's own take twice.
 
 ## Auto polish learns the singer's taste from finished songs
@@ -306,11 +308,11 @@ harmony `HARMONY_UNDER_LEAD_DB` under the lead.
 | `engine/`     | The AudioContext, mic devices and input, recorder setup, lining takes up                                                                        |
 | `mix/`        | The live graph: per-track gain, pan, mute and tone; playback; metronome clicks; meters and waveform peaks                                       |
 | `polish/`     | Polish settings mapped to the noise gate, EQ, compressor, de-esser, reverb and width; line levelling rendered offline                           |
-| `pitch/`      | Sung-note detection, key finding, tuned copies rendered offline                                                                                 |
+| `pitch/`      | Sung-note detection, key finding, tuned copies rendered offline, shifting a voice by whole notes in its own sound (`psola.ts`)                  |
 | `voice/`      | The voice profile: reading takes, summing what each played window adds (time per note, held notes, tone), adding summaries up; runs in a worker |
 | `separation/` | Vocal removal: SCNet in a worker with onnxruntime-web, on the CPU's threads                                                                     |
 | `takes/`      | Best take: lines across several takes, and the best take for each                                                                               |
-| `backup/`     | Backups Rove sings from a lead: the same notes a little late, or a harmony a third above or below in the song's key, rendered offline           |
+| `backup/`     | Backups Rove sings from a lead: the same notes a little late, or a harmony on the chords above or below, rendered offline                       |
 | `music/`      | Beat tracking, time-stretch and pitch-shift for the backing track, chord detection; instrumentals' guitar, sampled piano and drums              |
 | `export/`     | Offline mixdown and loudness levelling                                                                                                          |
 | `encode/`     | WAV and MP3 encoding (takes and exports)                                                                                                        |

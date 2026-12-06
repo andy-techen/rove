@@ -37,3 +37,30 @@ describe('harmony intervals', () => {
     expect(Math.max(...steps)).toBeLessThan(0.5)
   })
 })
+
+describe('harmony with the chords', () => {
+  const F = { root: 5, quality: 'major' } as const
+  const G = { root: 7, quality: 'major' } as const
+  // One held note, 0.4 s long, over one chord.
+  const over = (midi: number, chord: typeof F | typeof G, steps: number) => {
+    const track = { hopSec: HOP, f0: new Float32Array(40).fill(midiToHz(midi)) }
+    const chords = [{ start: 0, end: 1, chord }]
+    return semitonesOf(harmonyRatios(track, { tonic: 0, mode: 'major' }, steps, chords)[20])
+  }
+
+  it.each([
+    ['a C over F sings F above, not an E that rubs against it', 60, F, 2, 5],
+    ['a D over G sings G above, a note of the chord', 62, G, 2, 5],
+    ['a G over G sings B above', 67, G, 2, 4],
+    ['an A over F sings F below', 69, F, -2, -4],
+    ['a C over F sings A below', 72, F, -2, -3]
+  ] as const)('%s', (_, midi, chord, steps, interval) => {
+    expect(over(midi, chord, steps)).toBeCloseTo(interval, 3)
+  })
+
+  it('follows the key where no chord is playing', () => {
+    const track = { hopSec: HOP, f0: new Float32Array(40).fill(midiToHz(60)) }
+    const ratios = harmonyRatios(track, { tonic: 0, mode: 'major' }, 2, [])
+    expect(semitonesOf(ratios[20])).toBeCloseTo(4, 3)
+  })
+})

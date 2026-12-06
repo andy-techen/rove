@@ -20,6 +20,10 @@ export const WANDER_SEED_STEP = 104729
 // Harmonies
 // A third is two steps along the key's scale.
 export const THIRD_STEPS = 2
+// Over a chord, a harmony sings the chord's next note above (or below) the melody, as a
+// backing singer would: a third, or a fourth where the chord's notes are wider apart.
+// Nearer than a third it would rub against the melody.
+export const CHORD_HARMONY_SEMITONES = { min: 3, max: 5 } as const
 // A harmony already differs from the lead in pitch, so it needs less of the double's
 // lateness and wander to sound like its own voice rather than one pasted onto the lead.
 export const HARMONY_TIMING_SHARE = 0.5

@@ -19,7 +19,7 @@ const song = { song: { dir: '/songs/Moon', data: { name: 'Moon' } }, audio: {} }
 
 function exportWith(watching: boolean) {
   const { result } = renderHook(() => ({
-    exporter: useExport(song, [], () => watching),
+    exporter: useExport(song, [], [], () => watching),
     snack: useSnack()
   }))
   return result

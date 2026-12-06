@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plan } from '@shared/license/features'
 import { SongKey } from '../../audio/pitch/key'
+import type { ChordSegment } from '../../audio/music/chords'
 import { backupBuffer, backupKey, canSing } from '../../audio/backup/backupVoice'
 import { cachedRender, hasRender } from '../../audio/dsp/renderCache'
 import { changeMusicBuffer, musicKey } from '../../audio/music/stretch'
@@ -10,6 +11,14 @@ import { polishParams } from '../../audio/polish/polish'
 import { Project, Track, musicOf, polishOf } from '../song/project'
 import { tuningOf } from './tuning'
 import { RENDER_DEBOUNCE_MS } from './constants'
+
+/** What changed copies depend on beyond the project: the song's key and chords, and the plan. */
+export interface Hearing {
+  key: SongKey | null
+  plan: Plan
+  /** The chords a harmony sings to, on the timeline. */
+  chords: ChordSegment[]
+}
 
 /** Changed copies of recordings, by track id and then clip file. */
 export type ProcessedAudio = Record<string, Record<string, AudioBuffer>>
@@ -62,21 +71,21 @@ function backupVersion(
   buffer: AudioBuffer,
   backup: Track,
   lead: Track,
-  key: SongKey | null,
-  plan: Plan
+  { key, plan }: Hearing,
+  chords: ChordSegment[]
 ): Pick<Job, 'key' | 'render'> | null {
   if (!backup.made || !canSing(backup.made.voice, key)) return null
   const { voice, variant } = backup.made
   const sung = voiceVersion(buffer, tuningOf(lead, key, plan), null)
   const ride = rideOf(backup)
-  const version = [sung.key, backupKey(voice, key, variant), ride && rideKey(ride)]
+  const version = [sung.key, backupKey(voice, key, variant, chords), ride && rideKey(ride)]
     .filter(Boolean)
     .join('|')
   return {
     key: version,
     render: () =>
       cachedRender(buffer, version, async () => {
-        const made = await backupBuffer(await sung.render(), voice, key, variant)
+        const made = await backupBuffer(await sung.render(), voice, key, variant, chords)
         return ride ? rideBuffer(made, ride) : made
       })
   }
@@ -86,20 +95,22 @@ function backupVersion(
  * Every recording that plays changed: vocals tuned or levelled, backups Rove sings, and
  * music at a new speed or key.
  */
-function jobsFor(
-  project: Project,
-  audio: Record<string, AudioBuffer>,
-  key: SongKey | null,
-  plan: Plan
-): Job[] {
+function jobsFor(project: Project, audio: Record<string, AudioBuffer>, hearing: Hearing): Job[] {
+  const { key, plan } = hearing
   const music = musicOf(project)
   const musicChanged = music.speed !== 1 || music.semitones !== 0
   return project.tracks.flatMap((track) => {
     const lead = track.made && project.tracks.find((t) => t.id === track.made?.of)
     if (lead) {
+      // Where each take starts on the timeline, so it's sung over the chords it plays with.
+      const origins = new Map<string, number>()
+      for (const c of track.clips) if (!origins.has(c.file)) origins.set(c.file, c.start - c.offset)
       return track.clips.flatMap((clip): Job[] => {
         const buffer = audio[clip.file]
-        const version = buffer && backupVersion(buffer, track, lead, key, plan)
+        const chords = buffer
+          ? chordsOfTake(hearing.chords, origins.get(clip.file) ?? 0, buffer)
+          : []
+        const version = buffer && backupVersion(buffer, track, lead, hearing, chords)
         // Until it's sung, a backup is the lead's own take: it waits rather than play that.
         return version
           ? [{ trackId: track.id, file: clip.file, buffer, mustMatch: true, ...version }]
@@ -128,15 +139,20 @@ function jobsFor(
   })
 }
 
+/** The chords under a take that starts at `origin` on the timeline, in its own seconds. */
+const chordsOfTake = (chords: ChordSegment[], origin: number, take: AudioBuffer): ChordSegment[] =>
+  chords
+    .filter((c) => c.end > origin && c.start < origin + take.duration)
+    .map((c) => ({ ...c, start: c.start - origin, end: c.end - origin }))
+
 /** Makes every changed copy the project needs (remembered, so it's quick the second time). */
 export async function processProject(
   project: Project,
   audio: Record<string, AudioBuffer>,
-  key: SongKey | null,
-  plan: Plan
+  hearing: Hearing
 ): Promise<ProcessedAudio> {
   const result: ProcessedAudio = {}
-  for (const job of jobsFor(project, audio, key, plan)) {
+  for (const job of jobsFor(project, audio, hearing)) {
     const buffer = await job.render()
     result[job.trackId] = { ...result[job.trackId], [job.file]: buffer }
   }
@@ -167,27 +183,26 @@ export interface Processing {
 export function useProcessedAudio(
   project: Project | undefined,
   audio: Record<string, AudioBuffer>,
-  key: SongKey | null,
-  plan: Plan
+  hearing: Hearing
 ): Processing {
   const [rendered, setRendered] = useState<{ processed: ProcessedAudio; keys: string[] }>({
     processed: {},
     keys: []
   })
   const [busy, setBusy] = useState(false)
-  const jobs = project ? jobsFor(project, audio, key, plan) : []
+  const jobs = project ? jobsFor(project, audio, hearing) : []
   // Only what rendering depends on, so unrelated edits (a fade, a volume) don't re-render.
   const signature = jobs.map((j) => `${j.trackId}:${j.file}:${j.key}`).join(';')
 
   useEffect(() => {
     if (!project) return
     let cancelled = false
-    const current = jobsFor(project, audio, key, plan)
+    const current = jobsFor(project, audio, hearing)
     const pending = current.some((j) => !hasRender(j.buffer, j.key))
     const timer = setTimeout(
       () => {
         if (pending) setBusy(true)
-        processProject(project, audio, key, plan)
+        processProject(project, audio, hearing)
           .then((processed) => {
             if (!cancelled) setRendered({ processed, keys: current.map(jobId) })
           })

@@ -1,7 +1,15 @@
 import { Chord, ChordSegment } from '../../../audio/music/chords'
 import { PITCH_CLASSES, SEC_PER_MIN } from '@shared/units'
 import { ClickGrid } from '../../transport/metronome'
-import { ChordChart, Project, Track, instrumentOf, musicOf, tempoOf } from '../../song/project'
+import {
+  ChordChart,
+  Project,
+  Track,
+  chordsTracksOf,
+  instrumentOf,
+  musicOf,
+  tempoOf
+} from '../../song/project'
 import { TIME_PRECISION } from '../../song/project/constants'
 import { sameChord } from '../theory/chordText'
 import { EDGE_SEC, NUDGE_SEC } from './constants'
@@ -124,6 +132,18 @@ export interface ChartPlace {
 }
 
 /** The first and last bar a place covers, in order. */
+/**
+ * The chords a harmony sings to: the chart an instrumental plays, else the music's as
+ * Rove heard it.
+ */
+export function chordsToSingTo(project: Project, heard: ChordSegment[] | null): ChordSegment[] {
+  const played = chordsTracksOf(project)
+    .filter((t) => instrumentOf(t) !== 'beats')
+    .map((t) => chartTimeline(project, t.chart)?.chords ?? [])
+    .find((chords) => chords.some((c) => c.chord))
+  return played ?? heard ?? []
+}
+
 export function barRange(place: ChartPlace): [number, number] {
   const last = place.last ?? place.bar
   return [Math.min(place.bar, last), Math.max(place.bar, last)]

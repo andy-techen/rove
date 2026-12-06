@@ -23,7 +23,14 @@ import {
   withSongTempo
 } from '../../song/project'
 import { hasMusicChoice, mixdownOf, selectLanes, songEnd } from '../../song/selectors'
-import { chartClickGrid, chartTimeline, draggedBarStart, nudgedBarStart, placeAt } from './chart'
+import {
+  chartClickGrid,
+  chartTimeline,
+  chordsToSingTo,
+  draggedBarStart,
+  nudgedBarStart,
+  placeAt
+} from './chart'
 import { chartFromText } from '../theory/chordText'
 import { chordName } from '../theory/noteNames'
 import { t } from '@shared/copy'
@@ -309,5 +316,15 @@ describe('moving where the bars start', () => {
   it('nudges a little with the arrow keys', () => {
     expect(nudgedBarStart(1, 1, 1)).toBeCloseTo(1.02)
     expect(nudgedBarStart(0.01, -1, 1)).toBe(0)
+  })
+})
+
+describe('chordsToSingTo', () => {
+  const heard = [{ start: 0, end: 4, chord: { root: 7, quality: 'major' } as const }]
+
+  it('sings to the chart an instrumental plays, else the chords heard in the music', () => {
+    const charted = song('F | C')
+    expect(chordsToSingTo(charted, heard)).toEqual(lineOf(charted).chords)
+    expect(chordsToSingTo(createProject('Song', 48000), heard)).toEqual(heard)
   })
 })

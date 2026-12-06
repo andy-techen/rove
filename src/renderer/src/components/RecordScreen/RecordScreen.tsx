@@ -11,6 +11,7 @@ import { useSongClipboard } from '../../state/editing/useSongClipboard'
 import { usePlan } from '../../state/license/useFeature'
 import { useChordBacking } from '../../state/chords/instruments/useChordBacking'
 import { useChords } from '../../state/chords/heard/useChords'
+import { chordsToSingTo } from '../../state/chords/chart/chart'
 import { useProcessedAudio } from '../../state/processing/processedAudio'
 import { useSongKey } from '../../state/processing/songKey'
 import { useAutoPolish } from '../../state/processing/useAutoPolish'
@@ -91,7 +92,13 @@ export function RecordScreen({
   const { song: open, audio, skipBacking, busy } = song
   const songKey = useSongKey(open?.data, audio)
   const plan = usePlan()
-  const { processed, waiting } = useProcessedAudio(open?.data, audio, songKey, plan)
+  const songChords = useChords(open?.data, audio)
+  const singTo = open ? chordsToSingTo(open.data, songChords.chords) : []
+  const { processed, waiting } = useProcessedAudio(open?.data, audio, {
+    key: songKey,
+    plan,
+    chords: singTo
+  })
   const { beat, file: beatFile } = useBeat(open?.data, audio)
   const chordBacking = useChordBacking(open?.data)
   const timing = songTiming(open?.data, beatFile, beat)
@@ -106,7 +113,6 @@ export function RecordScreen({
     (missingPx: number) => setBottomHeight((height) => grownBy(height, missingPx)),
     [setBottomHeight]
   )
-  const songChords = useChords(open?.data, audio)
   const { prefs: afterTake } = useRecordingPrefs()
   const transport = useTransport(song, mic.source, {
     afterTake,
@@ -135,7 +141,7 @@ export function RecordScreen({
   useEffect(() => {
     exportShown.current = exportOpen
   }, [exportOpen])
-  const exporter = useExport(song, chordBacking.parts, () => exportShown.current)
+  const exporter = useExport(song, chordBacking.parts, singTo, () => exportShown.current)
   const hearBeat = useBeatPlayer()
 
   const name = open?.data.name
