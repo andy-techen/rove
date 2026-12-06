@@ -45,6 +45,24 @@ describe('linesIn', () => {
       [expect.closeTo(1.1, 1), 2.2]
     ])
   })
+
+  it('joins a line too short to choose a take for to the neighbour it sits closest to', async () => {
+    // A line, a short sound 0.3 s after it, then the next line 0.6 s later.
+    const blip = join(
+      silence(0.3, RATE),
+      voice(A4, 1, RATE),
+      silence(0.3, RATE),
+      voice(A4, 0.2, RATE),
+      silence(0.6, RATE),
+      voice(A4, 1, RATE),
+      silence(0.3, RATE)
+    )
+    const lines = linesIn({ from: 0, to: 3.7 }, [await take('blip.wav', blip)])
+    expect(lines.map((l) => [l.from, l.to])).toEqual([
+      [0, expect.closeTo(2.1, 1)],
+      [expect.closeTo(2.1, 1), 3.7]
+    ])
+  })
 })
 
 describe('bestTakeLines', () => {

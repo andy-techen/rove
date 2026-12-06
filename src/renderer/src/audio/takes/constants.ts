@@ -4,6 +4,9 @@
 // Sung parts of different takes closer than this belong to the same line: a breath between
 // words, or one take coming in a little early. Joins only go in pauses longer than this.
 export const MIN_LINE_GAP_SEC = 0.25
+// A line shorter than this, cut to cut, is a stray sound (a breath, a word sung early) or
+// too short to hear a take in, so it joins the line beside it.
+export const MIN_LINE_SEC = 1
 // How far a take may fall short of a line and still count as singing all of it.
 export const TAKE_EDGE_TOLERANCE_SEC = 0.001
 

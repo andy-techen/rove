@@ -13,6 +13,7 @@ import {
   MATCHED_PEAK_MAX,
   MAX_LEVEL_MATCH_DB,
   MIN_LINE_GAP_SEC,
+  MIN_LINE_SEC,
   NEWER_BONUS,
   NO_PITCH_SEMITONES,
   QUIET_BELOW_DB,
@@ -60,7 +61,8 @@ export interface BestTakeResult {
 
 /**
  * The lines sung across `from` to `to`: every take's sung parts, merged where they
- * overlap or nearly touch, cut halfway through each pause between them.
+ * overlap or nearly touch, cut halfway through each pause between them. A line too short
+ * to choose a take for joins the neighbour across the shorter pause.
  */
 export function linesIn(window: { from: number; to: number }, takes: TakeAudio[]): Line[] {
   const sung = takes
@@ -80,12 +82,37 @@ export function linesIn(window: { from: number; to: number }, takes: TakeAudio[]
   }
   const cuts = merged.slice(1).map((run, i) => (merged[i].to + run.from) / 2)
   const edges = [window.from, ...cuts, window.to]
-  return merged.map((run, i) => ({
-    from: edges[i],
-    to: edges[i + 1],
-    sungFrom: run.from,
-    sungTo: run.to
-  }))
+  return withoutShortLines(
+    merged.map((run, i) => ({
+      from: edges[i],
+      to: edges[i + 1],
+      sungFrom: run.from,
+      sungTo: run.to
+    }))
+  )
+}
+
+/** Joins the shortest line to a neighbour until every line is long enough (or one is left). */
+function withoutShortLines(lines: Line[]): Line[] {
+  const out = [...lines]
+  const span = (line: Line): number => line.to - line.from
+  while (out.length > 1) {
+    const i = out.reduce((s, line, k) => (span(line) < span(out[s]) ? k : s), 0)
+    if (span(out[i]) >= MIN_LINE_SEC) break
+    const prev = out[i - 1]
+    const next = out[i + 1]
+    const gapBefore = prev ? out[i].sungFrom - prev.sungTo : Infinity
+    const gapAfter = next ? next.sungFrom - out[i].sungTo : Infinity
+    const j = gapBefore <= gapAfter ? i - 1 : i + 1
+    const [a, b] = j < i ? [out[j], out[i]] : [out[i], out[j]]
+    out.splice(Math.min(i, j), 2, {
+      from: a.from,
+      to: b.to,
+      sungFrom: a.sungFrom,
+      sungTo: b.sungTo
+    })
+  }
+  return out
 }
 
 /** A take's samples from `from` to `to` on the timeline. */
