@@ -118,8 +118,12 @@ export interface ChordChart {
 
 export type BeatsPerBar = 3 | 4
 
-/** Strummed across the strings, or fingerpicked a string at a time. */
-export const GUITAR_FEELS = ['strum', 'pick'] as const
+/**
+ * Strummed across the strings (the everyday strum, a gentle one for ballads, a driving
+ * one for upbeat songs), or a string at a time (fingerpicked, or rolled up the chord and
+ * back).
+ */
+export const GUITAR_FEELS = ['strum', 'gentle', 'driving', 'pick', 'rolling'] as const
 export type GuitarFeel = (typeof GUITAR_FEELS)[number]
 /** One held chord a bar, or the chord's notes rolled up one a beat (shown as "Ballad"). */
 export const PIANO_FEELS = ['chords', 'flowing'] as const

@@ -174,6 +174,20 @@ describe('ChartEditor', () => {
     )
   })
 
+  it('plays the picked bars with a new feel, and shows it chosen', async () => {
+    renderEditor('| C | G | Am | F |')
+    await userEvent.click(bar(2))
+    await userEvent.click(screen.getByRole('button', { name: t('instrumental.driving') }))
+    expect(screen.getByRole('button', { name: t('instrumental.driving') })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    expect(screen.getByRole('button', { name: t('instrumental.strum') })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    )
+  })
+
   it('offers the piano its own feels, reading a strummed bar as Chords', async () => {
     renderEditor('| C | G | Am | F |', 4, 'piano')
     await userEvent.click(bar(1))

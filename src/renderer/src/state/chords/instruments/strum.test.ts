@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { ChordSegment } from '../../../audio/music/chords'
+import { ChordFeel } from '../../song/project'
 import { eventsFor, guitarNotes } from './strum'
+import { LOOSEN_STROKE_SEC, PHRASE_BARS } from './constants'
 
 const C = { root: 0, quality: 'major' } as const
 const G = { root: 7, quality: 'major' } as const
@@ -26,25 +28,53 @@ const rounded = {
   endSec: 3.71294
 }
 
+// `count` bars of 4/4 at 60 bpm: C throughout, or C and G taking turns a bar each.
+const manyBars = (count: number, changing = false) => ({
+  chords: changing
+    ? Array.from({ length: count }, (_, i) => ({
+        start: i * 4,
+        end: (i + 1) * 4,
+        chord: i % 2 ? G : C
+      }))
+    : [{ start: 0, end: count * 4, chord: C }],
+  secPerBeat: 1,
+  beatsPerBar: 4,
+  startSec: 0,
+  endSec: count * 4
+})
+const played = (count: number, feel: ChordFeel, changing = false) =>
+  eventsFor(manyBars(count, changing), Array(count).fill(feel))
+const inBar = (events: ReturnType<typeof eventsFor>, bar: number) =>
+  events.filter(
+    (e) => e.time >= bar * 4 - LOOSEN_STROKE_SEC && e.time < (bar + 1) * 4 - LOOSEN_STROKE_SEC
+  )
+
 describe('strumEvents', () => {
-  it('strums down, down-up, up-down-up in every bar of four', () => {
+  it('strums down, down-up, up-down-up in the first bar', () => {
     const events = eventsFor(twoBars())
-    expect(events.slice(0, 6).map((e) => [e.time, e.direction])).toEqual([
-      [0, 'down'],
-      [1, 'down'],
-      [1.5, 'up'],
-      [2.5, 'up'],
-      [3, 'down'],
-      [3.5, 'up']
-    ])
-    expect(events).toHaveLength(12)
+    expect(events.slice(0, 6).map((e) => [e.time, e.direction])).toEqual(
+      [
+        [0, 'down'],
+        [1, 'down'],
+        [1.5, 'up'],
+        [2.5, 'up'],
+        [3, 'down'],
+        [3.5, 'up']
+      ].map(([time, direction]) => [expect.closeTo(time as number, 2), direction])
+    )
   })
 
   it('plays each chord in its own bar, and strikes a new chord harder', () => {
     const events = eventsFor(twoBars())
     const atFour = events.find((e) => e.time === 4)!
     expect(atFour.notes).toEqual(guitarNotes(G))
-    expect(atFour.velocity).toBeGreaterThan(events.find((e) => e.time === 5)!.velocity)
+    expect(atFour.velocity).toBeGreaterThan(
+      Math.max(
+        ...inBar(events, 1)
+          .slice(1)
+          .map((e) => e.velocity)
+      )
+    )
   })
 
   it('strums the new chord from its bar’s first beat', () => {
@@ -74,7 +104,76 @@ describe('strumEvents', () => {
       eventsFor(waltz)
         .filter((e) => e.time < 3)
         .map((e) => e.time)
-    ).toEqual([0, 1, 1.5, 2, 2.5])
+    ).toEqual([0, 1, 1.5, 2, 2.5].map((t) => expect.closeTo(t, 2)))
+  })
+})
+
+describe('the other feels', () => {
+  const beatsOf = (feel: ChordFeel) =>
+    inBar(played(1, feel), 0).map((e) => [Math.round(e.time * 2) / 2, e.direction])
+
+  it('strums gently on beats one and three, with a soft lift into the next bar', () => {
+    expect(beatsOf('gentle')).toEqual([
+      [0, 'down'],
+      [2, 'down'],
+      [3.5, 'up']
+    ])
+  })
+
+  it('drives on every half beat, down on the beat and up between', () => {
+    expect(beatsOf('driving')).toEqual(
+      [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].map((t) => [t, t % 1 ? 'up' : 'down'])
+    )
+  })
+
+  it('rolls one string at a time up the chord from its bass and back down', () => {
+    const strings = guitarNotes(C).map((n) => n.string)
+    const rolled = inBar(played(1, 'rolling'), 0).map((e) => e.notes[0].string)
+    expect(rolled).toEqual([...strings, ...strings.slice(1, -1).reverse()].slice(0, 8))
+  })
+
+  it('reads a piano bar as its nearest guitar feel', () => {
+    expect(eventsFor(twoBars(), ['flowing', 'chords'])).toEqual(
+      eventsFor(twoBars(), ['pick', 'strum'])
+    )
+  })
+})
+
+describe('playing like a person', () => {
+  const feels: ChordFeel[] = ['strum', 'gentle', 'driving', 'pick', 'rolling']
+
+  it.each(feels)('plays each bar of %s a little differently', (feel) => {
+    const events = played(PHRASE_BARS, feel)
+    const bars = [1, 2, 3].map((b) =>
+      inBar(events, b).map((e) => [e.time - b * 4, e.velocity, e.notes.length])
+    )
+    expect(bars[0]).not.toEqual(bars[1])
+    expect(bars[1]).not.toEqual(bars[2])
+  })
+
+  it.each(feels)('keeps %s on the beat and every chord change on its bar line', (feel) => {
+    const events = played(PHRASE_BARS * 2, feel, true)
+    for (let bar = 0; bar < PHRASE_BARS * 2; bar++) {
+      const first = inBar(events, bar)[0]
+      expect(first).toMatchObject({ time: bar * 4, newChord: true })
+      expect(first.notes[0]).toEqual(guitarNotes(bar % 2 ? G : C)[0])
+    }
+    for (const e of events)
+      expect(Math.abs(e.time - Math.round(e.time * 2) / 2)).toBeLessThanOrEqual(LOOSEN_STROKE_SEC)
+  })
+
+  it('leaves out a light stroke now and then, but plays the phrase’s first bar in full', () => {
+    const events = played(PHRASE_BARS * 4, 'strum')
+    expect(events.length).toBeLessThan(PHRASE_BARS * 4 * 6)
+    for (let phrase = 0; phrase < 4; phrase++)
+      expect(inBar(events, phrase * PHRASE_BARS)).toHaveLength(6)
+  })
+
+  it('strikes the first beat of a phrase hardest, even on the same chord', () => {
+    const events = played(PHRASE_BARS + 1, 'strum')
+    const phraseStart = inBar(events, PHRASE_BARS)[0]
+    const loudest = Math.max(...inBar(events, 1).map((e) => e.velocity))
+    expect(phraseStart.velocity).toBeGreaterThan(loudest)
   })
 })
 
@@ -94,7 +193,9 @@ describe('fingerpicking', () => {
     const events = picked()
     expect(events).toHaveLength(16)
     expect(events.every((e) => e.notes.length === 1)).toBe(true)
-    expect(events.slice(0, 4).map((e) => e.time)).toEqual([0, 0.5, 1, 1.5])
+    expect(events.slice(0, 4).map((e) => e.time)).toEqual(
+      [0, 0.5, 1, 1.5].map((t) => expect.closeTo(t, 2))
+    )
     expect(events[0].notes[0]).toEqual(guitarNotes(C)[0])
   })
 

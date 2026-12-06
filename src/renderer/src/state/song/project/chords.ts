@@ -1,6 +1,7 @@
 // The chord chart, the chords track that plays it, and its drums.
 import type { Chord } from '../../../audio/music/chords'
 import { CHART_MAX_BARS, DEFAULT_TEMPO, NEW_CHART_BARS } from './constants'
+import { GUITAR_FEELS } from './types'
 import { tempoFrom } from './tempo'
 import { tracksOf, withNewTrack } from './tracks'
 import type {
@@ -17,13 +18,16 @@ import type {
   Track
 } from './types'
 
+const isGuitarFeel = (feel: ChordFeel): feel is GuitarFeel =>
+  (GUITAR_FEELS as readonly ChordFeel[]).includes(feel)
+
 /** A bar's feel as the guitar plays it: rolling piano parts are fingerpicked. */
 export const guitarFeel = (feel: ChordFeel): GuitarFeel =>
-  feel === 'pick' || feel === 'flowing' ? 'pick' : 'strum'
+  isGuitarFeel(feel) ? feel : feel === 'flowing' ? 'pick' : 'strum'
 
-/** A bar's feel as the piano plays it: a strum is struck chords, a pick rolls. */
+/** A bar's feel as the piano plays it: strums are struck chords; picked strings roll. */
 export const pianoFeel = (feel: ChordFeel): PianoFeel =>
-  feel === 'pick' || feel === 'flowing' ? 'flowing' : 'chords'
+  feel === 'pick' || feel === 'rolling' || feel === 'flowing' ? 'flowing' : 'chords'
 
 /** The part a bar plays to hear `beat`. */
 export const mineOf = (beat: MyBeat): BarBeat => `mine-${beat.n}`

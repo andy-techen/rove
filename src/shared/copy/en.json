@@ -628,7 +628,10 @@
     "beats": "Beats",
     "feel": "How these bars are played",
     "strum": "Strum",
+    "gentle": "Gentle",
+    "driving": "Driving",
     "pick": "Fingerpick",
+    "rolling": "Rolling",
     "chords": "Chords",
     "flowing": "Ballad"
   },

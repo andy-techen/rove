@@ -73,9 +73,14 @@ describe('pianoEvents', () => {
     for (const e of first) expect(e.holdSec).toBe(4)
   })
 
-  it('reads a strummed bar as "Chords" and a fingerpicked one as "Flowing"', () => {
-    expect(timesOf('strum')).toEqual(timesOf('chords'))
-    expect(timesOf('pick')).toEqual(timesOf('flowing'))
+  it.each([
+    ['strum', 'chords'],
+    ['gentle', 'chords'],
+    ['driving', 'chords'],
+    ['pick', 'flowing'],
+    ['rolling', 'flowing']
+  ] as const)('reads a guitar bar played "%s" as "%s"', (guitar, piano) => {
+    expect(timesOf(guitar)).toEqual(timesOf(piano))
   })
 
   it('rolls the chord up one note a beat over the bass for "Flowing"', () => {
