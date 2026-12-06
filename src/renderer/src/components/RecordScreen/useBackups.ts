@@ -75,11 +75,11 @@ export function useBackups({ song, canEdit, selection, songKey, prepare }: Optio
       const lead = picking.id
       const mine = ++attempt.current
       setMaking(choice)
-      prepare(withNewBackup(open.data, lead, choice).project)
+      prepare(withNewBackup(open.data, lead, choice, song.audio).project)
         .then(() => {
           const now = latest.current
           if (attempt.current !== mine || !now.song) return
-          const { project, track } = withNewBackup(now.song.data, lead, choice)
+          const { project, track } = withNewBackup(now.song.data, lead, choice, now.audio)
           now.edit(project)
           selection.selectOnlyTrack(track.id)
           stop()

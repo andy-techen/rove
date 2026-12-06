@@ -256,8 +256,9 @@ which lead it sings from, in which voice, and where it's off.
   Every edit passes through `withBackupsInStep` in `useSong`, so a new take or a trim
   on the lead reaches its backups. Deleting or trimming a backup's own clip turns
   that stretch off instead.
-- It starts everywhere the lead sings; the singer deletes or trims the parts they
-  don't want. Its clips can only be trimmed or deleted, never moved.
+- It starts on every line the lead sings, left off in the pauses between them so each
+  line is a clip of its own; the singer deletes or trims the ones they don't want. Its
+  clips can only be trimmed or deleted, never moved.
 - It plays a copy rendered in memory (`processedAudio`): the lead's take as tuned,
   sung again by `audio/backup/backupVoice.ts`, then levelled as the backup asks. A
   harmony sings to the notes the music plays, beat by beat (`notesOf`), or the chords

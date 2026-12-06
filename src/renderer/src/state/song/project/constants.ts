@@ -22,6 +22,9 @@ export const HARMONY_PAN = 0.35
 
 /** Shortest clip an edit may leave behind, so a clip never vanishes by accident. */
 export const MIN_CLIP_SEC = 0.05
+// A new backup is left off in the pauses between the lead's lines, this far from the
+// singing either side, so a soft start or end of a line isn't cut.
+export const BACKUP_LINE_MARGIN_SEC = 0.15
 /**
  * The fade each side of a join Best take makes. The joins fall in the pause between
  * lines, so this only has to stop a click; any longer and it could dip a breath.
