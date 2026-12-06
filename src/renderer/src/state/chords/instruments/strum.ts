@@ -53,8 +53,8 @@ interface Step {
   /** How hard, 0 to 1, before the accent on a chord change. */
   strength: number
   /**
-   * How often a light stroke is played, 0 to 1; unset, always. A player lets light
-   * strokes go now and then, or only brushes them.
+   * How often an extra touch (a lift into the next bar) is played, 0 to 1. Unset for the
+   * strokes that make the pattern, which are always played.
    */
   chance?: number
   /** The strings a step picks, from the chord's notes (low string first); unset, a strum. */
@@ -67,17 +67,17 @@ const STRUM: Record<number, Step[]> = {
   4: [
     { beat: 0, direction: 'down', strength: 0.85 },
     { beat: 1, direction: 'down', strength: 0.7 },
-    { beat: 1.5, direction: 'up', strength: 0.5, chance: 0.8 },
-    { beat: 2.5, direction: 'up', strength: 0.5, chance: 0.85 },
+    { beat: 1.5, direction: 'up', strength: 0.5 },
+    { beat: 2.5, direction: 'up', strength: 0.5 },
     { beat: 3, direction: 'down', strength: 0.7 },
-    { beat: 3.5, direction: 'up', strength: 0.5, chance: 0.8 }
+    { beat: 3.5, direction: 'up', strength: 0.5 }
   ],
   3: [
     { beat: 0, direction: 'down', strength: 0.85 },
     { beat: 1, direction: 'down', strength: 0.65 },
-    { beat: 1.5, direction: 'up', strength: 0.45, chance: 0.8 },
+    { beat: 1.5, direction: 'up', strength: 0.45 },
     { beat: 2, direction: 'down', strength: 0.65 },
-    { beat: 2.5, direction: 'up', strength: 0.45, chance: 0.8 }
+    { beat: 2.5, direction: 'up', strength: 0.45 }
   ]
 }
 
@@ -101,7 +101,7 @@ const driving = (beatsPerBar: number): Step[] =>
   Array.from({ length: beatsPerBar / PICK_STEP_BEATS }, (_, k) => {
     const beat = k * PICK_STEP_BEATS
     return k % 2
-      ? { beat, direction: 'up', strength: 0.45, chance: 0.9 }
+      ? { beat, direction: 'up', strength: 0.45 }
       : { beat, direction: 'down', strength: beat ? 0.7 : 0.85 }
   })
 
@@ -184,8 +184,8 @@ const unit = (noise: number): number => (noise + 1) / 2
 /**
  * Every strum or pick over a chart, in timeline seconds, each bar played its own way
  * (strummed unless `feels` says otherwise), and played like a person: each stroke a
- * little softer or harder and a touch either side of the beat, light strokes left out or
- * brushed now and then, a phrase's first bar played in full. The variation comes from
+ * little softer or harder and a touch either side of the beat, an up strum only brushed
+ * now and then, a phrase's first bar played in full. Every stroke of the pattern plays. The variation comes from
  * each stroke's place, so a chart always renders the same, and the first stroke of every
  * bar and every new chord lands exactly on time.
  */
@@ -208,9 +208,10 @@ export function eventsFor(timeline: StrumTimeline, feels: ChordFeel[] = []): Str
       const noise = (kind: keyof typeof STROKE_NOISE): number =>
         unit(hashNoise(bar * SEEDS_PER_BAR + i + STROKE_NOISE[kind]))
       // A phrase's first bar and a new chord's first stroke are always played in full.
-      const light = step.chance !== undefined && !phraseStart && !changed
-      if (light && noise('skip') >= (step.chance ?? 1)) return
-      const brushed = light && noise('brush') < BRUSH_CHANCE
+      const free = !phraseStart && !changed
+      if (step.chance !== undefined && free && noise('skip') >= step.chance) return
+      const brushed =
+        free && step.direction === 'up' && !step.strings && noise('brush') < BRUSH_CHANCE
       const all = guitarNotes(chord)
       const notes = step.strings
         ? step.strings(all, changed)

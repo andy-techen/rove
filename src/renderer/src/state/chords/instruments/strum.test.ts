@@ -162,11 +162,12 @@ describe('playing like a person', () => {
       expect(Math.abs(e.time - Math.round(e.time * 2) / 2)).toBeLessThanOrEqual(LOOSEN_STROKE_SEC)
   })
 
-  it('leaves out a light stroke now and then, but plays the phrase’s first bar in full', () => {
-    const events = played(PHRASE_BARS * 4, 'strum')
-    expect(events.length).toBeLessThan(PHRASE_BARS * 4 * 6)
-    for (let phrase = 0; phrase < 4; phrase++)
-      expect(inBar(events, phrase * PHRASE_BARS)).toHaveLength(6)
+  it.each([
+    ['strum', 6],
+    ['driving', 8]
+  ] as const)('plays every stroke of %s in every bar, whatever the chord', (feel, strokes) => {
+    const events = played(PHRASE_BARS * 4, feel, true)
+    for (let bar = 0; bar < PHRASE_BARS * 4; bar++) expect(inBar(events, bar)).toHaveLength(strokes)
   })
 
   it('strikes the first beat of a phrase hardest, even on the same chord', () => {

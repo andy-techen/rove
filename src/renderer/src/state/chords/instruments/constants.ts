@@ -54,15 +54,14 @@ export const GOLDEN = 0.618034
 // sound late. The first stroke of a bar or of a new chord is always on time.
 export const LOOSEN_STROKE_SEC = 0.006
 // Songs move in phrases of four bars. A phrase's first bar is played in full, with its
-// first beat struck as hard as a chord change; later bars let light strokes go.
+// first beat struck as hard as a chord change; later bars brush an up strum now and then.
 export const PHRASE_BARS = 4
-// Of the light strokes a player keeps, some are only brushed: the top few strings,
-// softer.
+// Some up strums are only brushed: the top few strings, softer.
 export const BRUSH_CHANCE = 0.25
 export const BRUSH_STRINGS = 3
 export const BRUSH_LEVEL = 0.6
-// Each choice about a stroke draws its own noise, so its level, timing, whether it's
-// played and whether it's brushed don't move together.
+// Each choice about a stroke draws its own noise, so its level, timing, whether an extra
+// touch is played and whether it's brushed don't move together.
 export const STROKE_NOISE = { level: 0, time: 0.25, skip: 0.5, brush: 0.75 } as const
 
 // Drums
