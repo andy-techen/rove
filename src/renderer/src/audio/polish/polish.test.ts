@@ -15,6 +15,7 @@ const zero = {
   warmth: 0,
   smoothness: 0,
   space: 0,
+  double: 0,
   deEss: 0,
   tuning: 0
 }
@@ -25,6 +26,7 @@ const full = {
   warmth: 1,
   smoothness: 1,
   space: 1,
+  double: 1,
   deEss: 1,
   tuning: 1
 }
@@ -44,6 +46,7 @@ describe('polishParams', () => {
         warmth: t,
         smoothness: t,
         space: t,
+        double: t,
         deEss: t,
         tuning: t
       }
@@ -62,6 +65,10 @@ describe('polishParams', () => {
     expect(hi.compRatio).toBeGreaterThan(lo.compRatio)
     expect(hi.deEssThresholdDb).toBeLessThan(lo.deEssThresholdDb)
     expect(hi.reverbMix).toBeGreaterThan(lo.reverbMix)
+    expect(hi.boxDb).toBeLessThan(lo.boxDb)
+    expect(hi.spreadMix).toBeGreaterThan(lo.spreadMix)
+    expect(hi.doubleMix).toBeGreaterThan(lo.doubleMix)
+    expect(hi.rideDb).toBeGreaterThan(lo.rideDb)
   })
 
   it('adds makeup gain as the compressor works harder, but not more than it removes', () => {
@@ -70,8 +77,9 @@ describe('polishParams', () => {
     expect(p.makeupDb).toBeLessThan(-p.compThresholdDb * (1 - 1 / p.compRatio))
   })
 
-  it('has no reverb with Space at zero', () => {
-    expect(polishParams(zero).reverbMix).toBe(0)
+  it('has no reverb, width or double with Space and Double at zero', () => {
+    const p = polishParams(zero)
+    expect([p.reverbMix, p.spreadMix, p.doubleMix]).toEqual([0, 0, 0])
   })
 
   it('lets Advanced override a single parameter while the rest follow the sliders', () => {

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plan } from '@shared/license/features'
 import { SongKey } from '../../audio/pitch/key'
-import { hasRender } from '../../audio/dsp/renderCache'
+import { cachedRender, hasRender } from '../../audio/dsp/renderCache'
 import { changeMusicBuffer, musicKey } from '../../audio/music/stretch'
-import { tuneBuffer, tuningKey } from '../../audio/pitch/tuning'
-import { Project, musicOf } from '../song/project'
+import { Tuning, tuneBuffer, tuningKey } from '../../audio/pitch/tuning'
+import { rideBuffer, rideKey } from '../../audio/polish/ride'
+import { polishParams } from '../../audio/polish/polish'
+import { Project, Track, musicOf, polishOf } from '../song/project'
 import { tuningOf } from './tuning'
 import { RENDER_DEBOUNCE_MS } from './constants'
 
@@ -25,7 +27,35 @@ interface Job {
   render(): Promise<AudioBuffer>
 }
 
-/** Every recording that plays changed: tuned vocals, and music at a new speed or key. */
+/** How far Evenness levels a vocal track's lines, or null when it doesn't. */
+function rideOf(track: Track): number | null {
+  if (track.role !== 'vocal') return null
+  const polish = polishOf(track)
+  const { rideDb } = polishParams(polish)
+  return polish.enabled && rideDb > 0 ? rideDb : null
+}
+
+/** A vocal take tuned and with its lines levelled, as its track asks. */
+function voiceVersion(
+  buffer: AudioBuffer,
+  tuning: Tuning | null,
+  ride: number | null
+): Pick<Job, 'key' | 'render'> {
+  const key = [tuning && tuningKey(tuning), ride && rideKey(ride)].filter(Boolean).join('|')
+  return {
+    key,
+    render: () =>
+      cachedRender(buffer, key, async () => {
+        const tuned = tuning ? await tuneBuffer(buffer, tuning) : buffer
+        return ride ? rideBuffer(tuned, ride) : tuned
+      })
+  }
+}
+
+/**
+ * Every recording that plays changed: vocals tuned or levelled, and music at a new
+ * speed or key.
+ */
 function jobsFor(
   project: Project,
   audio: Record<string, AudioBuffer>,
@@ -36,20 +66,16 @@ function jobsFor(
   const musicChanged = music.speed !== 1 || music.semitones !== 0
   return project.tracks.flatMap((track) => {
     const tuning = tuningOf(track, key, plan)
+    const ride = rideOf(track)
     const changesMusic = track.role === 'backing' && musicChanged
-    if (!tuning && !changesMusic) return []
+    if (!tuning && !ride && !changesMusic) return []
     return track.clips.flatMap((clip): Job[] => {
       const buffer = audio[clip.file]
       if (!buffer) return []
       const at = { trackId: track.id, file: clip.file, buffer }
       return [
-        tuning
-          ? {
-              ...at,
-              key: tuningKey(tuning),
-              mustMatch: false,
-              render: () => tuneBuffer(buffer, tuning)
-            }
+        track.role === 'vocal'
+          ? { ...at, mustMatch: false, ...voiceVersion(buffer, tuning, ride) }
           : {
               ...at,
               key: musicKey(music),

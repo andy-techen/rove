@@ -19,6 +19,8 @@ import {
   PRESENCE_HZ,
   PRESENCE_Q,
   AIR_HZ,
+  BOX_HZ,
+  BOX_Q,
   COMP_KNEE_DB,
   COMP_ATTACK_SEC,
   COMP_RELEASE_SEC,
@@ -32,6 +34,15 @@ import {
   IR_LEVEL,
   E_FOLDS_IN_60DB,
   NOISE_SEED,
+  SPREAD_LEFT_SEC,
+  SPREAD_RIGHT_SEC,
+  SPREAD_LOW_CUT_HZ,
+  DOUBLE_LEFT_SEC,
+  DOUBLE_RIGHT_SEC,
+  DOUBLE_WANDER_SEC,
+  DOUBLE_LEFT_HZ,
+  DOUBLE_RIGHT_HZ,
+  DOUBLE_TOP_HZ,
   LIMITER_THRESHOLD_DB,
   LIMITER_RATIO,
   LIMITER_ATTACK_SEC,
@@ -89,7 +100,8 @@ export function roomImpulse(ctx: BaseAudioContext, decaySec: number): AudioBuffe
 
 /**
  * The polish effects for one vocal track:
- * gate → low cut → warmth → de-esser → compressor → makeup → presence → air → dry + room.
+ * gate → low cut → warmth → box cut → de-esser → compressor → makeup → presence → air →
+ * dry + room + spread + double.
  * Turning polish off crossfades to the untouched signal.
  */
 class PolishChain {
@@ -100,6 +112,7 @@ class PolishChain {
   private readonly gate: AudioWorkletNode
   private readonly lowCut: BiquadFilterNode
   private readonly warmth: BiquadFilterNode
+  private readonly box: BiquadFilterNode
   private readonly deEssComp: DynamicsCompressorNode
   private readonly comp: DynamicsCompressorNode
   private readonly makeup: GainNode
@@ -107,6 +120,9 @@ class PolishChain {
   private readonly air: BiquadFilterNode
   private readonly reverbSend: GainNode
   private readonly reverb: ConvolverNode
+  private readonly spread: GainNode
+  private readonly double: GainNode
+  private readonly wanders: OscillatorNode[]
   private readonly nodes: AudioNode[]
   private decay = 0
 
@@ -126,6 +142,7 @@ class PolishChain {
     this.gate = new AudioWorkletNode(ctx, GATE_PROCESSOR)
     this.lowCut = filter('highpass', LOW_CUT_START_HZ)
     this.warmth = filter('peaking', WARMTH_HZ, WARMTH_Q)
+    this.box = filter('peaking', BOX_HZ, BOX_Q)
     this.presence = filter('peaking', PRESENCE_HZ, PRESENCE_Q)
     this.air = filter('highshelf', AIR_HZ)
     this.makeup = gain()
@@ -150,13 +167,47 @@ class PolishChain {
     this.reverb = ctx.createConvolver()
     const wetDry = gain()
 
+    // One delayed copy of `from` on each side of a stereo pair, summed into `into`.
+    const sides = (from: AudioNode, into: AudioNode, delays: DelayNode[]): ChannelMergerNode => {
+      const merger = ctx.createChannelMerger(2)
+      delays.forEach((delay, side) => from.connect(delay).connect(merger, 0, side))
+      merger.connect(into)
+      return merger
+    }
+    const delay = (sec: number): DelayNode => {
+      const d = ctx.createDelay()
+      d.delayTime.value = sec
+      return d
+    }
+
+    this.spread = gain()
+    const spreadCut = filter('highpass', SPREAD_LOW_CUT_HZ)
+    const spreadDelays = [delay(SPREAD_LEFT_SEC), delay(SPREAD_RIGHT_SEC)]
+    this.double = gain()
+    const doubleTop = filter('lowpass', DOUBLE_TOP_HZ)
+    const doubleDelays = [delay(DOUBLE_LEFT_SEC), delay(DOUBLE_RIGHT_SEC)]
+    const wanderDepths = [DOUBLE_LEFT_HZ, DOUBLE_RIGHT_HZ].map((hz, side) => {
+      const osc = ctx.createOscillator()
+      osc.frequency.value = hz
+      const depth = gain()
+      depth.gain.value = DOUBLE_WANDER_SEC
+      osc.connect(depth).connect(doubleDelays[side].delayTime)
+      osc.start()
+      return { osc, depth }
+    })
+    this.wanders = wanderDepths.map((w) => w.osc)
+
     this.input.connect(this.bypass).connect(this.output)
-    this.input.connect(this.gate).connect(this.lowCut).connect(this.warmth)
-    this.warmth.connect(lowBand[0]).connect(lowBand[1]).connect(deEssSum)
-    this.warmth.connect(highBand[0]).connect(highBand[1]).connect(this.deEssComp).connect(deEssSum)
+    this.input.connect(this.gate).connect(this.lowCut).connect(this.warmth).connect(this.box)
+    this.box.connect(lowBand[0]).connect(lowBand[1]).connect(deEssSum)
+    this.box.connect(highBand[0]).connect(highBand[1]).connect(this.deEssComp).connect(deEssSum)
     deEssSum.connect(this.comp).connect(this.makeup).connect(this.presence).connect(this.air)
     this.air.connect(dry).connect(wetDry)
     this.air.connect(this.reverbSend).connect(this.reverb).connect(wetDry)
+    const spreadSides = sides(this.air.connect(spreadCut), this.spread, spreadDelays)
+    const doubleSides = sides(this.air.connect(doubleTop), this.double, doubleDelays)
+    this.spread.connect(wetDry)
+    this.double.connect(wetDry)
     wetDry.connect(this.polished).connect(this.output)
 
     this.nodes = [
@@ -167,6 +218,7 @@ class PolishChain {
       this.gate,
       this.lowCut,
       this.warmth,
+      this.box,
       ...lowBand,
       ...highBand,
       this.deEssComp,
@@ -178,6 +230,15 @@ class PolishChain {
       dry,
       this.reverbSend,
       this.reverb,
+      spreadCut,
+      ...spreadDelays,
+      spreadSides,
+      this.spread,
+      doubleTop,
+      ...doubleDelays,
+      doubleSides,
+      this.double,
+      ...wanderDepths.flatMap((w) => [w.osc, w.depth]),
       wetDry
     ]
   }
@@ -195,7 +256,10 @@ class PolishChain {
     set(this.makeup.gain, dbToGain(p.makeupDb - builtInMakeupDb(p.compThresholdDb, p.compRatio)))
     set(this.presence.gain, p.presenceDb)
     set(this.air.gain, p.airDb)
+    set(this.box.gain, p.boxDb)
     set(this.reverbSend.gain, p.reverbMix)
+    set(this.spread.gain, p.spreadMix)
+    set(this.double.gain, p.doubleMix)
     // Swapping the room is a buffer change, so only do it when the decay really moves.
     if (Math.abs(p.reverbDecaySec - this.decay) >= 0.2) {
       this.decay = p.reverbDecaySec
@@ -204,6 +268,7 @@ class PolishChain {
   }
 
   dispose(): void {
+    for (const osc of this.wanders) osc.stop()
     for (const node of this.nodes) node.disconnect()
   }
 }

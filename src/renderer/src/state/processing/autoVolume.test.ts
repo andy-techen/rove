@@ -20,11 +20,15 @@ const plain = { levelDb: 0, peakDb: -30 }
 const take = (file: string) => ({ file, start: 2, offset: 0, duration: 1 })
 
 // The same pitch for voice and music, so loudness weighting treats them alike.
-/** A lead sung over music, both as loud as each other. */
+/** A lead sung over music, both as loud as each other, the lead's fader well down. */
 function overMusic(): Project {
   const { project, track } = withNewTrack(createProject('Song', RATE), 'backing')
-  const p = withRecordedClip(project, project.tracks[0].id, take('sung.wav'))
-  return withTrackChanges(withRecordedClip(p, track.id, take('music.wav')), track.id, { volume: 1 })
+  const lead = project.tracks[0].id
+  const p = withRecordedClip(project, lead, take('sung.wav'))
+  const withMusic = withRecordedClip(p, track.id, take('music.wav'))
+  return withTrackChanges(withTrackChanges(withMusic, track.id, { volume: 1 }), lead, {
+    volume: 0.5
+  })
 }
 
 /** A harmony sung as loud as the lead, whose polish made it 6 dB louder. */

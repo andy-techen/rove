@@ -16,6 +16,19 @@ export const MAKEUP_MAX_DB = 12
  */
 export const SPEC_MAKEUP_SHARE = 0.6
 
+// Line levelling
+// The level is read over most of a second, long enough to hear a line rather than a
+// syllable, every 50 ms, and the gain eases between readings over a few tenths of a
+// second, so a lift never pumps.
+export const RIDE_HOP_SEC = 0.05
+export const RIDE_WINDOW_SEC = 0.8
+export const RIDE_SMOOTH_SEC = 0.3
+// Singing is anything within this far of the take's strong lines; below it, and below
+// the silence floor, is a pause, which is left as it is.
+export const RIDE_LOUD_PERCENTILE = 0.95
+export const RIDE_SINGING_RANGE_DB = 25
+export const RIDE_SILENCE_DB = -60
+
 // Reading a take
 // Frames analysed between pauses that let the window repaint.
 export const FRAMES_PER_CHUNK = 400

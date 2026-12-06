@@ -20,9 +20,9 @@ export const HINT_WINDOW_SEC = 2.5
 
 // Balancing voice and music
 // How far above the music a voice sits when the mix sounds right, both measured as
-// recorded (before Polish). Taken from a singer's own mix of a mastered pop backing:
-// they set the music so their voice sat about 4 dB on top.
-export const VOICE_OVER_MUSIC_DB = 4
+// recorded (before Polish). Just over level keeps the voice the star while it sits in
+// the music rather than on top of it, as on a commercial record.
+export const VOICE_OVER_MUSIC_DB = 1
 // Quieter than about -30 dB the music is barely there; louder than as recorded it
 // starts to clip once the voice joins it.
 export const MIN_MUSIC_VOLUME = 0.03
@@ -58,6 +58,9 @@ export const WARMTH_Q = 0.9
 export const PRESENCE_HZ = 3500
 export const PRESENCE_Q = 1
 export const AIR_HZ = 10000
+// Where a close mic piles up a boxy, cardboard sound in a voice.
+export const BOX_HZ = 500
+export const BOX_Q = 1
 // Smoothness compressor: soft knee and vocal-friendly timing.
 export const COMP_KNEE_DB = 10
 export const COMP_ATTACK_SEC = 0.005
@@ -75,6 +78,21 @@ export const IR_LEVEL = 0.5
 // ln(1000): the exponent at which the tail has fallen 60 dB (the usual "decay time").
 export const E_FOLDS_IN_60DB = Math.log(1000)
 export const NOISE_SEED = 12345
+// Space's width: an early echo on each side, at different short delays so the two sides
+// differ and the voice spreads between them. Only above the low end, so it doesn't boom.
+export const SPREAD_LEFT_SEC = 0.013
+export const SPREAD_RIGHT_SEC = 0.021
+export const SPREAD_LOW_CUT_HZ = 300
+// Double: a copy of the voice on each side, a little late, as a second take would be.
+// Each copy's lateness wanders slowly by a millisecond or so, which bends its pitch by a
+// few cents, as a singer's would; the two sides wander at different rates so they never
+// line up. The copies' top is softened, so their "s" sounds don't spit.
+export const DOUBLE_LEFT_SEC = 0.024
+export const DOUBLE_RIGHT_SEC = 0.033
+export const DOUBLE_WANDER_SEC = 0.0015
+export const DOUBLE_LEFT_HZ = 0.37
+export const DOUBLE_RIGHT_HZ = 0.53
+export const DOUBLE_TOP_HZ = 6000
 // Safety limiter: just under full scale, effectively brick-wall.
 export const LIMITER_THRESHOLD_DB = -1
 export const LIMITER_RATIO = 20

@@ -58,7 +58,8 @@ describe('balancedHarmonyVolume', () => {
 describe('balancedVoiceVolume', () => {
   const over = dbToGain(VOICE_OVER_MUSIC_DB)
   const plain: PolishedLevel = { levelDb: 0, peakDb: -30 }
-  const lead = (polished = plain, volume = 1) =>
+  // Starts well under where it belongs, so every move is big enough to make.
+  const lead = (polished = plain, volume = 0.2) =>
     balancedVoiceVolume(tone(0.1), tone(0.1), RATE, {
       polished,
       overDb: VOICE_OVER_MUSIC_DB,
@@ -74,8 +75,9 @@ describe('balancedVoiceVolume', () => {
   })
 
   it('stops where the loudest note would come too close to clipping', () => {
-    const peakDb = VOICE_PEAK_CEILING_DB - 3
-    expect(lead({ ...plain, peakDb })).toBeCloseTo(dbToGain(3), 2)
+    // Half a dB of room left: short of where the voice would otherwise go.
+    const peakDb = VOICE_PEAK_CEILING_DB - 0.5
+    expect(lead({ ...plain, peakDb })).toBeCloseTo(dbToGain(0.5), 2)
   })
 
   it('leaves a voice that already sits about right', () => {

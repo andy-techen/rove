@@ -254,6 +254,10 @@
         "label": "Space",
         "hint": "Places the voice in a room"
       },
+      "double": {
+        "label": "Double",
+        "hint": "Adds a soft copy of your voice either side, for a fuller sound"
+      },
       "deEss": {
         "label": "Smoothness",
         "hint": "Softens sharp “s” and “t” sounds"
@@ -269,12 +273,16 @@
       "warmthDb": "Low-mid (250 Hz)",
       "presenceDb": "Presence (3.5 kHz)",
       "airDb": "Air (10 kHz)",
+      "boxDb": "Boxiness (500 Hz)",
+      "rideDb": "Line levelling",
       "compThresholdDb": "Compressor threshold",
       "compRatio": "Compressor ratio",
       "makeupDb": "Makeup gain",
       "deEssThresholdDb": "De-esser threshold",
       "reverbMix": "Reverb mix",
       "reverbDecaySec": "Reverb decay",
+      "spreadMix": "Width",
+      "doubleMix": "Double level",
       "tuneStrength": "Correction",
       "retuneMs": "Retune speed"
     },
@@ -284,12 +292,16 @@
       "warmthDb": "Boosts or cuts the body of the voice",
       "presenceDb": "How forward the words sound",
       "airDb": "Boosts or cuts the breathy top end",
+      "boxDb": "Cuts the boxy sound a close mic adds",
+      "rideDb": "How far a quiet or loud line is brought toward the rest",
       "compThresholdDb": "Louder singing is turned down",
       "compRatio": "How much loud parts are tamed",
       "makeupDb": "Overall level of the voice",
       "deEssThresholdDb": "“S” sounds louder than this get softened",
       "reverbMix": "How much room sound is mixed in",
       "reverbDecaySec": "How long the room sound rings on",
+      "spreadMix": "How wide the voice spreads either side",
+      "doubleMix": "How loud the copies either side are",
       "tuneStrength": "How far notes move to the key",
       "retuneMs": "How fast notes snap to pitch"
     },

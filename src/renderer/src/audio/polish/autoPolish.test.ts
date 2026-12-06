@@ -92,7 +92,7 @@ describe('suggestPolish', () => {
     ]
     for (const take of extremes) {
       const { amounts } = suggestPolish(take, 'lead')
-      for (const key of POLISH_CONTROLS.filter((k) => k !== 'tuning')) {
+      for (const key of POLISH_CONTROLS.filter((k) => k !== 'tuning' && k !== 'double')) {
         const k = key as keyof typeof AUTO_LIMITS
         expect(amounts[k]).toBeGreaterThanOrEqual(AUTO_LIMITS[k].min)
         expect(amounts[k]).toBeLessThanOrEqual(AUTO_LIMITS[k].max)

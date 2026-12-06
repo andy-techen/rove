@@ -56,7 +56,7 @@ flowchart TB
 
   screen --> song["useSong<br/>project.json, undo, saving"]
   screen --> transport["useTransport<br/>play, record, metronome"]
-  screen --> processed["useProcessedAudio<br/>tuned and re-pitched copies"]
+  screen --> processed["useProcessedAudio<br/>tuned, levelled and re-pitched copies"]
   screen --> mic["useMicrophone<br/>device, live input"]
 
   song --> ops["song/project/<br/>pure edits: add, trim, split…"]
@@ -111,9 +111,10 @@ reaches the timeline. When a new take sings over at least a line of an earlier o
 lane offers Best take (premium; `state/processing/useBestTake.ts`). The offer goes once
 it's used or closed; right-clicking a clip sung over more than once offers it again.
 
-- `audio/takes/bestTake.ts` cuts the stretch into lines, halfway through each pause any
-  take left, then scores each take's line: how far its held notes sit from the key, and
-  whether it clipped. A take that barely sang a line isn't considered for it.
+- `audio/takes/bestTake.ts` cuts the stretch into lines, halfway through each pause every
+  take left, and joins a line too short to choose a take for to the neighbour across the
+  shorter pause. Then it scores each take's line: how far its held notes sit from the
+  key, and whether it clipped. A take that barely sang a line isn't considered for it.
 - One take per line is chosen so the total score is highest, with a cost for each join,
   so it only cuts between takes when a line is clearly better.
 - Each take is matched to the newest take's level, measured over the lines both sang
@@ -287,7 +288,7 @@ harmony `HARMONY_UNDER_LEAD_DB` under the lead.
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `engine/`     | The AudioContext, mic devices and input, recorder setup, lining takes up                                                                        |
 | `mix/`        | The live graph: per-track gain, pan, mute and tone; playback; metronome clicks; meters and waveform peaks                                       |
-| `polish/`     | Polish settings mapped to the noise gate, EQ, compressor, de-esser and reverb                                                                   |
+| `polish/`     | Polish settings mapped to the noise gate, EQ, compressor, de-esser, reverb, width and double; line levelling rendered offline                   |
 | `pitch/`      | Sung-note detection, key finding, tuned copies rendered offline                                                                                 |
 | `voice/`      | The voice profile: reading takes, summing what each played window adds (time per note, held notes, tone), adding summaries up; runs in a worker |
 | `separation/` | Vocal removal: SCNet in a worker with onnxruntime-web, on the CPU's threads                                                                     |

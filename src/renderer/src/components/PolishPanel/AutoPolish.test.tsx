@@ -43,7 +43,8 @@ const dullTake: PolishReading = {
 const expected = suggestPolish(dullTake, 'lead').amounts
 const RATE = 12000
 const sung = bufferOf(tone(500, 1, 0.1, RATE), RATE)
-const audio = { 'a.wav': sung, 'b.wav': sung, 'music.wav': bufferOf(tone(500, 1, 0.1, RATE), RATE) }
+// The music twice as loud as the voice, so auto polish has the voice to bring up.
+const audio = { 'a.wav': sung, 'b.wav': sung, 'music.wav': bufferOf(tone(500, 1, 0.2, RATE), RATE) }
 
 function songWith(files: string[], music: boolean): Project {
   const p = createProject('Song', RATE)

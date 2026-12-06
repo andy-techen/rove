@@ -15,7 +15,7 @@ const ATTACHED_UNITS = ['%', ':1']
 
 // Reverb mix and tuning correction are stored as fractions but shown, and typed, as
 // percentages.
-const PERCENT_PARAMS: PolishParam[] = ['reverbMix', 'tuneStrength']
+const PERCENT_PARAMS: PolishParam[] = ['reverbMix', 'spreadMix', 'doubleMix', 'tuneStrength']
 const shownAs = (key: PolishParam): { scale: number; unit: string } =>
   PERCENT_PARAMS.includes(key)
     ? { scale: PERCENT, unit: '%' }
