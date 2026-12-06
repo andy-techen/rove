@@ -157,6 +157,10 @@ workarounds (with a link) are worth a comment; restating the code isn't.
   Better still, word them so they don't repeat the number.
 - No notes about the process ("tune these later", "the main session will…"); say what
   the value is for.
+- Describe the code as it is, not how it got here. No comments about earlier versions or
+  approaches that were tried ("rather than…, which used to…"): that history is in git.
+  When a change takes several attempts, remove what the abandoned ones left behind,
+  including their comments and tests.
 
 ## Safety
 
