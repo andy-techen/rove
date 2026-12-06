@@ -15,6 +15,19 @@ const twoBars = (
   ]
 ) => ({ chords, secPerBeat: 1, beatsPerBar: 4, startSec: 0, endSec: 8 })
 
+// A real song's timing: a bar's start, worked out from the tempo, lands a hair before
+// the chord's start, which the chart rounds.
+const rounded = {
+  chords: [
+    { start: 0.405333, end: 2.059137, chord: C },
+    { start: 2.059137, end: 3.71294, chord: G }
+  ],
+  secPerBeat: 0.41345093715545755,
+  beatsPerBar: 4,
+  startSec: 0.405333,
+  endSec: 3.71294
+}
+
 const allBars = (feel: ChordFeel) => [feel, feel]
 const timesOf = (feel: ChordFeel, timeline = twoBars()) => [
   ...new Set(pianoEvents(timeline, allBars(feel)).map((e) => e.time))
@@ -94,6 +107,11 @@ describe('pianoEvents', () => {
       { start: 1.5, end: 6, chord: G }
     ])
     expect(bassTimes('flowing', { ...waltz, beatsPerBar: 3, endSec: 6 })).toEqual([0, 1.5, 3])
+  })
+
+  it('plays the new chord from its bar’s first beat', () => {
+    const atBar = pianoEvents(rounded).filter((e) => Math.abs(e.time - 2.059137) < 0.001)
+    expect(atBar.map((e) => e.midi)).toContain(pianoVoicing(G).bass)
   })
 
   it('stays silent where there is no chord yet', () => {

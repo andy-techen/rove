@@ -1,11 +1,10 @@
 import { barsUntil } from '../../state/chords/instruments/beats'
-import { barGrid, transposeChord } from '../../state/chords/chart/chart'
+import { barGrid } from '../../state/chords/chart/chart'
 import { previewChord, previewDrum } from '../../state/chords/instruments/preview'
 import {
   Project,
   Track,
   instrumentOf,
-  musicOf,
   tempoOf,
   withBeatParts,
   withChartBars,
@@ -95,13 +94,7 @@ export function InstrumentalPanel({
             locked={locked}
             onBars={(bars, feels) => edit(withChartBars(project, track.id, bars, feels))}
             beatsPerBar={beatsPerBar}
-            // Heard as it will play: in the key the Key knob moved it to.
-            onPreview={(chord) =>
-              void previewChord(
-                transposeChord(chord, musicOf(project).semitones),
-                instrumentOf(track)
-              )
-            }
+            onPreview={(chord) => void previewChord(chord, instrumentOf(track))}
           />
         )
       )}

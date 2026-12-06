@@ -3,6 +3,7 @@ import { Chord, ChordSegment } from '../../../audio/music/chords'
 import { ChordFeel } from '../../song/project'
 import { StrumEvent, StrumNote } from '../../../audio/music/guitar'
 import { fretsOf } from './guitarShapes'
+import { chordIndexAt } from '../chart/chart'
 import {
   A_STRING,
   GOLDEN,
@@ -65,8 +66,6 @@ const STRUM: Record<number, Step[]> = {
     { beat: 2.5, direction: 'up', strength: 0.45 }
   ]
 }
-const chordAt = (chords: ChordSegment[], sec: number): number =>
-  chords.findIndex((c) => sec >= c.start && sec < c.end)
 
 /**
  * Which string a fingerpicked step plays: T is the thumb on the bass, 1 2 3 the fingers
@@ -108,7 +107,7 @@ export function eventsFor(timeline: StrumTimeline, feels: ChordFeel[] = []): Str
   const events: StrumEvent[] = []
   let lastSegment = -1
   const play = (time: number, stroke: (notes: StrumNote[], changed: boolean) => Stroke): void => {
-    const segment = chordAt(timeline.chords, time)
+    const segment = chordIndexAt(timeline.chords, time)
     const chord = timeline.chords[segment]?.chord
     if (!chord) return
     const changed = segment !== lastSegment
@@ -120,7 +119,8 @@ export function eventsFor(timeline: StrumTimeline, feels: ChordFeel[] = []): Str
       time,
       notes,
       velocity: (changed ? STRUM_CHANGE_ACCENT : strength) * wobble,
-      direction
+      direction,
+      newChord: changed
     })
   }
   for (let bar = 0; bar < bars; bar++) {

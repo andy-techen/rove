@@ -13,6 +13,19 @@ const twoBars = (
   ]
 ) => ({ chords, secPerBeat: 1, beatsPerBar: 4, startSec: 0, endSec: 8 })
 
+// A real song's timing: a bar's start, worked out from the tempo, lands a hair before
+// the chord's start, which the chart rounds.
+const rounded = {
+  chords: [
+    { start: 0.405333, end: 2.059137, chord: C },
+    { start: 2.059137, end: 3.71294, chord: G }
+  ],
+  secPerBeat: 0.41345093715545755,
+  beatsPerBar: 4,
+  startSec: 0.405333,
+  endSec: 3.71294
+}
+
 describe('strumEvents', () => {
   it('strums down, down-up, up-down-up in every bar of four', () => {
     const events = eventsFor(twoBars())
@@ -32,6 +45,11 @@ describe('strumEvents', () => {
     const atFour = events.find((e) => e.time === 4)!
     expect(atFour.notes).toEqual(guitarNotes(G))
     expect(atFour.velocity).toBeGreaterThan(events.find((e) => e.time === 5)!.velocity)
+  })
+
+  it('strums the new chord from its bar’s first beat', () => {
+    const first = eventsFor(rounded).find((e) => e.time > 2)!
+    expect(first.notes).toEqual(guitarNotes(G))
   })
 
   it('stays silent where there is no chord yet', () => {

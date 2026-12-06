@@ -9,6 +9,16 @@ import { EDGE_SEC, NUDGE_SEC } from './constants'
 // Times are rounded so bars that meet share an edge exactly.
 const tidy = (sec: number): number => Math.round(sec * TIME_PRECISION) / TIME_PRECISION
 
+/**
+ * Which of a chart's chords plays at `sec`, or -1 outside them. Compared as the chart
+ * rounds its times, so a beat worked out from the tempo, a hair before the rounded
+ * start of the chord on it, still plays that chord rather than the last one.
+ */
+export function chordIndexAt(chords: ChordSegment[], sec: number): number {
+  const at = tidy(sec)
+  return chords.findIndex((c) => at >= c.start && at < c.end)
+}
+
 /** The chords track's sound, rendered: it plays from `start` on the timeline. */
 export interface ChordPart {
   trackId: string
@@ -16,7 +26,7 @@ export interface ChordPart {
   start: number
 }
 
-/** The chart laid out on the timeline, at the music's speed and key. */
+/** The chart laid out on the timeline, at the music's speed. */
 export interface ChartTimeline {
   /** Every beat, in timeline seconds; the first beat of each bar is a downbeat. */
   beats: { time: number; downbeat: boolean }[]
@@ -31,7 +41,7 @@ export interface ChartTimeline {
 const shift = (pitch: number, semitones: number): number =>
   (((pitch + semitones) % PITCH_CLASSES) + PITCH_CLASSES) % PITCH_CLASSES
 
-/** A chord moved by the Key knob. */
+/** A chord moved up (or down) by `semitones`. */
 export function transposeChord(chord: Chord, semitones: number): Chord {
   if (!semitones) return chord
   const moved: Chord = { ...chord, root: shift(chord.root, semitones) }
@@ -73,7 +83,6 @@ export function chartTimeline(
 ): ChartTimeline | null {
   const grid = chart && barGrid(project, chart.bars.length)
   if (!chart || !grid) return null
-  const { semitones } = musicOf(project)
   const barSec = grid.secPerBeat * grid.beatsPerBar
   const chords: ChordSegment[] = []
   chart.bars.forEach((bar, b) => {
@@ -86,8 +95,7 @@ export function chartTimeline(
       else chords.push({ start: tidy(barStart), end: barEnd, chord: null })
       return
     }
-    bar.forEach((written, i) => {
-      const chord = transposeChord(written, semitones)
+    bar.forEach((chord, i) => {
       const start = tidy(barStart + (i * barSec) / bar.length)
       const end = tidy(barStart + ((i + 1) * barSec) / bar.length)
       const last = chords.at(-1)
@@ -151,7 +159,6 @@ export interface ChartCell {
 export function chartCells(project: Project, chart: ChordChart): ChartCell[] {
   const timeline = chartTimeline(project, chart)
   if (!timeline) return []
-  const { semitones } = musicOf(project)
   const barSec = timeline.secPerBeat * timeline.beatsPerBar
   let last: Chord | null = null
   return chart.bars.flatMap((bar, b): ChartCell[] => {
@@ -162,8 +169,7 @@ export function chartCells(project: Project, chart: ChordChart): ChartCell[] {
         { start: tidy(barStart), end, chord: last, carried: true, place: { bar: b, slot: 0 } }
       ]
     }
-    return bar.map((written, i) => {
-      const chord = transposeChord(written, semitones)
+    return bar.map((chord, i) => {
       // A second half that's still the first chord just keeps it ringing.
       const carried = i > 0 && sameChord(chord, last)
       last = chord

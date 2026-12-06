@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { t } from '@shared/copy'
 import type { Chord } from '../../audio/music/chords'
-import { SongKey, transposeKey } from '../../audio/pitch/key'
+import { SongKey } from '../../audio/pitch/key'
 import {
   ChartPlace,
   ChartTimeline,
@@ -18,7 +18,6 @@ import {
   Track,
   feelsOf,
   instrumentOf,
-  musicOf,
   withBeatParts,
   withChartBars,
   withChordBacking
@@ -83,13 +82,9 @@ export function useInstrumentals({
   const chart = (!beats && chartTrack?.chart) || null
   const chartLine = open && chartTrack ? instrumentalTimeline(open.data, chartTrack) : null
 
-  // The key the chart is written in: the music's (before Key moved it), else the key
-  // its chords suggest. Picking chords offers the ones that fit it.
-  const chartKey = open
-    ? songKey
-      ? transposeKey(songKey, -musicOf(open.data).semitones)
-      : keyOfChart(chart?.bars ?? [])
-    : null
+  // The key the chart is in, else the music's as heard, for a chart not yet begun.
+  // Picking chords offers the ones that fit it.
+  const chartKey = open ? (keyOfChart(chart?.bars ?? []) ?? songKey) : null
   const suggestions = chartKey
     ? { label: t('chords.inKey'), chords: chordsInKey(chartKey) }
     : { label: t('chords.startWith'), chords: chordsInKey(FALLBACK_KEY) }

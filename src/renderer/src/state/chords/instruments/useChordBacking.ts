@@ -21,15 +21,14 @@ export interface ChordBacking {
 
 /** Everything a chords track's rendered sound depends on. */
 function signatureOf(project: Project, track: Track): string | null {
-  const { speed, semitones } = musicOf(project)
+  const { speed } = musicOf(project)
   const tempo = tempoOf(project)
   const instrument = instrumentOf(track)
   if (instrument === 'beats') {
-    // Drums don't change with Key.
     return track.beats ? JSON.stringify([track.id, 'beats', track.beats, speed, tempo]) : null
   }
   if (!track.chart) return null
-  return JSON.stringify([track.id, instrument, track.chart, speed, semitones, tempo])
+  return JSON.stringify([track.id, instrument, track.chart, speed, tempo])
 }
 
 const cache = new Map<string, ChordPart | null>()
@@ -72,8 +71,8 @@ async function render(project: Project, track: Track): Promise<ChordPart | null>
 }
 
 /**
- * Every instrumental's sound, kept in step with what's written for it, Speed and Key. Rendered in
- * memory, never saved: the project only holds the charts.
+ * Every instrumental's sound, kept in step with what's written for it, the tempo and
+ * Speed. Rendered in memory, never saved: the project only holds the charts.
  */
 export function useChordBacking(project: Project | undefined): ChordBacking {
   const wanted = project

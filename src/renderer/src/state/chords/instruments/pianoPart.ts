@@ -2,6 +2,7 @@ import { PITCH_CLASSES } from '@shared/units'
 import { CHORD_TONES, Chord } from '../../../audio/music/chords'
 import { ChordFeel, PianoFeel, pianoFeel } from '../../song/project'
 import { StrumTimeline } from './strum'
+import { chordIndexAt } from '../chart/chart'
 import {
   BASS_LOWEST,
   CHORDS_BASS_LEVEL,
@@ -106,7 +107,7 @@ export function pianoEvents(timeline: StrumTimeline, feels: ChordFeel[] = []): P
   const barSec = timeline.secPerBeat * timeline.beatsPerBar
   const bars = Math.round((timeline.endSec - timeline.startSec) / barSec)
   const voicingAt = (sec: number): PianoVoicing | null => {
-    const chord = timeline.chords.find((c) => sec >= c.start - SAME_TIME && sec < c.end)?.chord
+    const chord = timeline.chords[chordIndexAt(timeline.chords, sec)]?.chord
     return chord ? pianoVoicing(chord) : null
   }
   const changes = timeline.chords.map((c) => c.start)

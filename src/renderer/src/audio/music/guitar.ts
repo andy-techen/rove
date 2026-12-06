@@ -37,6 +37,12 @@ export interface StrumEvent {
   /** 0 to 1. */
   velocity: number
   direction: 'down' | 'up'
+  /**
+   * The first strum of a new chord. The fretting hand has lifted to change shape, so
+   * every string still ringing stops as the strum begins and none of the old chord
+   * sounds under the new one. Other strums stop each string as the pick reaches it.
+   */
+  newChord?: boolean
 }
 
 // A plucked string, synthesised (Karplus–Strong): a burst of noise circulating through
@@ -135,6 +141,11 @@ export async function renderStrums(
     // A strum is aimed so its middle lands on the beat, as a player's is: started on the
     // beat, a six-string barre's top strings would sound a beat-feel late.
     const lead = ((event.notes.length - 1) * spread + DOUBLE_DELAY_SEC) / 2
+    if (event.newChord) {
+      const from = Math.max(0, Math.round((event.time - fromSec - lead) * sampleRate))
+      for (const ringing of strings.values()) play(ringing, from)
+      strings.clear()
+    }
     event.notes.forEach((note, i) => {
       const start = Math.max(0, Math.round((event.time - fromSec - lead + i * spread) * sampleRate))
       const gain = GUITAR_NOTE_LEVEL * event.velocity

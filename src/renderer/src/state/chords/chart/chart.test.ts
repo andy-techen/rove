@@ -100,11 +100,11 @@ describe('chartTimeline', () => {
     ])
   })
 
-  it('plays faster with Speed and higher with Key', () => {
+  it('plays faster with Speed but stays in its own key when Key moves the music', () => {
     const p = withMusicPitch(withMusicSpeed(song('C G'), 1.25), 2)
     expect(heard(p)).toEqual([
-      [0, 3.2, 'D'],
-      [3.2, 6.4, 'A']
+      [0, 3.2, 'C'],
+      [3.2, 6.4, 'G']
     ])
   })
 

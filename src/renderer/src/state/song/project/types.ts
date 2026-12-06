@@ -106,8 +106,8 @@ export interface SongTempo {
 }
 
 /**
- * An instrumental's chords, bar by bar, as written: in the original key, which Key moves
- * when it plays. It keeps time with the song's tempo.
+ * An instrumental's chords, bar by bar, played as written: the music's Key doesn't move
+ * them. It keeps time with the song's tempo.
  */
 export interface ChordChart {
   /** Each bar's chords, sharing the bar evenly; an empty bar carries the last chord on. */

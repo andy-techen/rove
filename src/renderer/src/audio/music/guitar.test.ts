@@ -54,6 +54,22 @@ describe('renderStrums', () => {
     expect(firstSound).toBeGreaterThan(0.45)
   })
 
+  it('stops the old chord as a new one starts, so the change is clean', async () => {
+    const old = { time: 0.5, notes: chord, velocity: 1, direction: 'down' as const }
+    const next = {
+      time: 1,
+      notes: [{ string: 0, midi: 41 }],
+      velocity: 1,
+      direction: 'down' as const,
+      newChord: true
+    }
+    const both = await renderStrums([old, next], 0, 1.5, RATE)
+    const alone = await renderStrums([next], 0, 1.5, RATE)
+    const after = (x: Float32Array) => x.subarray(RATE * 1.05, RATE * 1.5)
+    const leftOver = peak(after(both).map((v, n) => v - after(alone)[n]))
+    expect(leftOver).toBeLessThan(peak(after(alone)) / 100)
+  })
+
   it('stays under full scale with every string struck hard and often', async () => {
     const events = Array.from({ length: 16 }, (_, k) => ({
       time: k * 0.25,
