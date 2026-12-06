@@ -1,4 +1,3 @@
-import { backupLines, type BackupLine } from './backupLines'
 import { t } from '@shared/copy'
 import type { MixdownTrack } from '../../audio/export/exportMix'
 import { TrackMix } from '../../audio/mix/mixer'
@@ -69,8 +68,8 @@ export interface LaneView {
   blocks: ClipBlock[]
   /** A chords lane shows its chords instead of clips. */
   chords?: ChordBlock[]
-  /** A backup Rove makes from a lead: its lead's lines, on where the backup sings them. */
-  backup?: { lines: BackupLine[] }
+  /** A backup Rove makes from a lead, which plays the lead's singing. */
+  backup?: true
 }
 
 /** One chord on a chords lane, named as it plays, over every bar it rings through. */
@@ -182,14 +181,7 @@ export function selectLanes(
         chords: chordBlocks(project, track)
       }
     }
-    const lead = track.made && project.tracks.find((l) => l.id === track.made?.of)
-    const part =
-      track.made && lead
-        ? t('timeline.madeBackup', {
-            voice: t(`backup.voices.${track.made.voice}.label`),
-            lead: lead.name
-          })
-        : t(track.part === 'harmony' ? 'timeline.harmony' : 'timeline.lead')
+    const part = t(track.part === 'harmony' ? 'timeline.harmony' : 'timeline.lead')
     const sung = track.clips.reduce((sum, c) => sum + c.duration, 0)
     return {
       id: track.id,
@@ -210,7 +202,7 @@ export function selectLanes(
       startVolume: startingVolume(track.role, track.part, !!track.sourceName),
       pan: track.pan,
       muted: track.muted,
-      ...(track.made ? { backup: { lines: backupLines(project, track, audio) } } : {}),
+      ...(track.made ? { backup: true as const } : {}),
       ...joinGroups(
         track.clips.map((c) => ({
           id: c.id,

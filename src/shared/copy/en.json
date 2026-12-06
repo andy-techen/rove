@@ -154,8 +154,7 @@
     "recordedDetail": "Recorded · {length}",
     "detailGuitar": "Instrumental · Guitar",
     "detailPiano": "Instrumental · Piano",
-    "detailBeats": "Instrumental · Beats",
-    "madeBackup": "{voice} · from {lead}"
+    "detailBeats": "Instrumental · Beats"
   },
   "track": {
     "record": "Record {name}",
@@ -1162,11 +1161,8 @@
     "close": "Close",
     "suggested": "Rove's pick",
     "needsKey": "Harmonies follow the song's key. Add music so Rove can hear it.",
-    "trackName": "{lead} backup",
-    "added": "Rove added a backup that builds through your song. Click a line on it to turn it on or off.",
-    "lineOn": "Backup on for this line. Click to turn it off.",
-    "lineOff": "Backup off for this line. Click to turn it on.",
-    "lines": "Lines the backup sings",
+    "trackName": "{voice} {number}",
+    "added": "Rove added a backup that builds through your song. Delete any part you don't want.",
     "choices": {
       "sing": {
         "label": "Sing it yourself",

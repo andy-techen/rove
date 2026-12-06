@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { deleteClip, trimClipEnd, trimClipStart, withRecordedClip } from './clips'
-import { withBackup, withBackupSpan, withBackupsInStep } from './backups'
+import { withBackup, withBackupsInStep } from './backups'
 import { createProject, withNewTrack, withoutTracks } from './tracks'
 import type { Clip, Project } from './types'
 
@@ -57,18 +57,6 @@ describe('made backups', () => {
     const later = edit(shorter, (p) => trimClipStart(p, backup, p.tracks[1].clips[0].id, 2))
     const back = edit(later, (p) => trimClipEnd(p, backup, p.tracks[1].clips[0].id, 10, 10))
     expect(sound(back, backup)).toEqual([['a.wav', 2, 2, 8]])
-  })
-
-  it('turns a stretch off and on again', () => {
-    const { project, backup } = withOne()
-    const off = withBackupSpan(project, backup, { start: 2, end: 4 }, false)
-    expect(sound(off, backup)).toEqual([
-      ['a.wav', 0, 0, 2],
-      ['a.wav', 4, 4, 6]
-    ])
-    expect(sound(withBackupSpan(off, backup, { start: 1, end: 5 }, true), backup)).toEqual([
-      ['a.wav', 0, 0, 10]
-    ])
   })
 
   it('goes with its lane when the lane is removed', () => {

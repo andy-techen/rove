@@ -55,6 +55,10 @@ export function useDrags({ song, canEdit, selection, processed, musicTempo }: Op
     if (!open) return
     const clip = findClip(open.data, ref.trackId, ref.clipId)
     if (!clip) return
+    // A backup Rove sings stays under its lead: its clips are only trimmed, to leave a
+    // stretch out or bring it back.
+    const backup = open.data.tracks.find((t) => t.id === ref.trackId)?.made
+    if (backup && kind !== 'trimStart' && kind !== 'trimEnd') return
     const { selectedClips } = selection
     // Dragging one of several selected clips moves them all.
     const together =

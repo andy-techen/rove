@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { bufferOf, join, silence, voice } from '../../test/signals'
-import { createProject, withBackup, withBackupSpan, withRecordedClip } from './project'
-import { backupLeadFor, backupLines, suggestedOff } from './backupLines'
+import { createProject, withRecordedClip } from './project'
+import { t } from '@shared/copy'
+import { withBackup } from './project'
+import { backupLeadFor, backupName, suggestedOff, withSuggestedBackup } from './newBackup'
 
 const RATE = 24000
 // Two sung lines with a pause between: 0.5–2.5 s and 3.5–5.5 s.
@@ -23,14 +25,15 @@ function song() {
   return withBackup(withRecordedClip(base, lead, take), lead, 'same', 'Backup')
 }
 
-describe('backupLines', () => {
-  it('shows each line the lead sings, cut in the pauses, on where the backup plays', () => {
-    const { project, track } = song()
-    const off = withBackupSpan(project, track.id, { start: 3, end: 6 }, false)
-    const lines = backupLines(off, off.tracks[1], { 'a.wav': sung })
-    expect(lines.map((l) => [l.start, l.end, l.on])).toEqual([
-      [0, expect.closeTo(3, 1), true],
-      [expect.closeTo(3, 1), 6, false]
+describe('withSuggestedBackup', () => {
+  it('lets the lead sing its first line alone, cut in the pause', () => {
+    const base = createProject('Song', RATE)
+    const lead = base.tracks[0].id
+    const take = { file: 'a.wav', start: 0, offset: 0, duration: 6 }
+    const sung1 = withRecordedClip(base, lead, take)
+    const { track } = withSuggestedBackup(sung1, lead, 'same', 'Backup', { 'a.wav': sung }, null)
+    expect(track.clips.map((c) => [c.start, c.start + c.duration])).toEqual([
+      [expect.closeTo(3, 1), 6]
     ])
   })
 })
@@ -60,5 +63,16 @@ describe('backupLeadFor', () => {
     expect(backupLeadFor(project, track.id)?.id).toBe(lead.id)
     expect(backupLeadFor(project, null)?.id).toBe(lead.id)
     expect(backupLeadFor(createProject('Empty', RATE), null)).toBeNull()
+  })
+})
+
+describe('backupName', () => {
+  it('names a backup by what it sings, numbered from the second of a kind', () => {
+    const base = createProject('Song', RATE)
+    const lead = base.tracks[0].id
+    const label = t('backup.voices.above.label')
+    expect(backupName(base, lead, 'above')).toBe(label)
+    const once = withBackup(base, lead, 'above', label).project
+    expect(backupName(once, lead, 'above')).toBe(t('backup.trackName', { voice: label, number: 2 }))
   })
 })

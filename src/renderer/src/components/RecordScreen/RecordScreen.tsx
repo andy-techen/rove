@@ -450,7 +450,6 @@ export function RecordScreen({
                 : null
             }
             onAddVocal={(part) => (part === 'harmony' ? backups.add() : song.addVocalTrack(part))}
-            onBackupLine={backups.toggleLine}
             backupPicker={
               backups.picking && {
                 leadId: backups.picking.id,

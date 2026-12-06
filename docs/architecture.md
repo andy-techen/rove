@@ -256,10 +256,10 @@ which lead it sings from, in which voice, and where it's off.
   Every edit passes through `withBackupsInStep` in `useSong`, so a new take or a trim
   on the lead reaches its backups. Deleting or trimming a backup's own clip turns
   that stretch off instead.
-- Its lane shows the lead's lines (`backupLines`, from Best take's `linesIn`), and a
-  click turns a line on or off (`withBackupSpan`). Rove's first choice
-  (`suggestedOff`) builds the song up: the backup joins the lines that come back,
-  from their second time, or the second half without synced lyrics.
+- Its clips can only be trimmed or deleted, never moved. Rove's first choice
+  (`suggestedOff`, over the lead's lines from Best take's `linesIn`) builds the song up:
+  the backup joins the lines that come back, from their second time, or the second half
+  without synced lyrics.
 - It plays a copy rendered in memory (`processedAudio`): the lead's take as tuned,
   sung again by `audio/backup/backupVoice.ts`, then levelled as the backup asks. Until
   that's ready it waits, rather than play the lead's own take twice.

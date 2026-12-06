@@ -53,7 +53,7 @@ export {
   withTrackPolish,
   withVocalPart
 } from './tracks'
-export { withBackup, withBackupSpan, withBackupsInStep } from './backups'
+export { withBackup, withBackupsInStep } from './backups'
 export {
   deleteClip,
   findClip,

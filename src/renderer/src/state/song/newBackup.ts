@@ -1,14 +1,8 @@
 import { linesIn, type Line } from '../../audio/takes/bestTake'
+import { t } from '@shared/copy'
 import { lineStart, type SongLyrics } from '../lyrics/lyrics'
 import type { BackupVoice } from '../../audio/backup/backupVoice'
-import { withBackup, type Clip, type Project, type Span, type Track } from './project'
-
-/** A line of the lead, as a backup lane shows it: on where the backup sings it. */
-export interface BackupLine {
-  start: number
-  end: number
-  on: boolean
-}
+import { withBackup, type Project, type Span, type Track } from './project'
 
 // Finding lines reads every sample of the lead, so it's kept until the song's audio
 // changes; a lane redraws far more often than the lead's clips change.
@@ -35,30 +29,6 @@ function leadLines(lead: Track, audio: Record<string, AudioBuffer>): Line[] {
   const lines = clips.length ? linesIn({ from, to }, sources) : []
   known.set(key, lines)
   return lines
-}
-
-const overlap = (clips: Clip[], from: number, to: number): number =>
-  clips.reduce(
-    (sum, c) => sum + Math.max(0, Math.min(to, c.start + c.duration) - Math.max(from, c.start)),
-    0
-  )
-
-/**
- * The lead's lines under a backup Rove made, each cut halfway through the pauses around
- * it, and whether the backup sings most of it. Empty for any other track.
- */
-export function backupLines(
-  project: Project,
-  backup: Track,
-  audio: Record<string, AudioBuffer>
-): BackupLine[] {
-  const lead = backup.made && project.tracks.find((t) => t.id === backup.made?.of)
-  if (!lead) return []
-  return leadLines(lead, audio).map((line) => ({
-    start: line.from,
-    end: line.to,
-    on: overlap(backup.clips, line.sungFrom, line.sungTo) * 2 > line.sungTo - line.sungFrom
-  }))
 }
 
 const words = (text: string): string =>
@@ -107,7 +77,10 @@ export function backupLeadFor(project: Project, selectedTrackId: string | null):
   return project.tracks.find((t) => sings(t) && t.part !== 'harmony') ?? null
 }
 
-/** Adds a backup Rove sings from `leadId`, on where Rove suggests (`suggestedOff`). */
+/**
+ * Adds a backup Rove sings from `leadId`, on where Rove suggests (`suggestedOff`), each
+ * line of the lead cut halfway through the pauses around it.
+ */
 export function withSuggestedBackup(
   project: Project,
   leadId: string,
@@ -116,7 +89,14 @@ export function withSuggestedBackup(
   audio: Record<string, AudioBuffer>,
   lyrics: SongLyrics | null
 ): { project: Project; track: Track } {
-  const everywhere = withBackup(project, leadId, voice, name)
-  const lines = backupLines(everywhere.project, everywhere.track, audio)
+  const lead = project.tracks.find((t) => t.id === leadId)
+  const lines = lead ? leadLines(lead, audio).map((l) => ({ start: l.from, end: l.to })) : []
   return withBackup(project, leadId, voice, name, suggestedOff(lines, lyrics))
+}
+
+/** A new backup's name: what it sings, numbered from the second of its kind on a lead. */
+export function backupName(project: Project, leadId: string, voice: BackupVoice): string {
+  const label = t(`backup.voices.${voice}.label`)
+  const before = project.tracks.filter((t) => t.made?.of === leadId && t.made.voice === voice)
+  return before.length ? t('backup.trackName', { voice: label, number: before.length + 1 }) : label
 }

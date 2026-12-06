@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { t } from '@shared/copy'
 import type { SongKey } from '../../audio/pitch/key'
-import type { BackupLine } from '../../state/song/backupLines'
-import { backupLeadFor, withSuggestedBackup } from '../../state/song/backupLines'
-import { Track, withBackupSpan, withNewTrack } from '../../state/song/project'
+import { backupLeadFor, backupName, withSuggestedBackup } from '../../state/song/newBackup'
+import { Track, withNewTrack } from '../../state/song/project'
 import type { Song } from '../../state/song/useSong'
 import { showSnack } from '../../state/ui/snackbar'
 import type { BackupChoice } from '../Timeline'
@@ -24,10 +23,9 @@ export interface Backups {
   add(): void
   pick(choice: BackupChoice): void
   close(): void
-  toggleLine(trackId: string, line: BackupLine): void
 }
 
-/** Adding backups to a lead, and turning a backup on or off line by line. */
+/** Adding backups to a lead. */
 export function useBackups({ song, canEdit, selection, songKey }: Options): Backups {
   const [leadId, setLeadId] = useState<string | null>(null)
   const open = song.song
@@ -57,7 +55,7 @@ export function useBackups({ song, canEdit, selection, songKey }: Options): Back
         open.data,
         picking.id,
         choice,
-        t('backup.trackName', { lead: picking.name }),
+        backupName(open.data, picking.id, choice),
         song.audio,
         open.data.lyrics ?? null
       )
@@ -65,12 +63,6 @@ export function useBackups({ song, canEdit, selection, songKey }: Options): Back
       selection.selectOnlyTrack(track.id)
       showSnack(t('backup.added'), 'done')
     },
-    close: () => setLeadId(null),
-    toggleLine: (trackId, line) => {
-      if (canEdit && open)
-        song.edit(
-          withBackupSpan(open.data, trackId, { start: line.start, end: line.end }, !line.on)
-        )
-    }
+    close: () => setLeadId(null)
   }
 }

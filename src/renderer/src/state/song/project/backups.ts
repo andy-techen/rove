@@ -100,24 +100,6 @@ export function withBackup(
   }
 }
 
-/** Turns a backup on (or off) across `span`, whatever its lead sings there. */
-export function withBackupSpan(
-  project: Project,
-  backupId: string,
-  span: Span,
-  on: boolean
-): Project {
-  return {
-    ...project,
-    tracks: project.tracks.map((t) => {
-      const lead = t.id === backupId && project.tracks.find((l) => l.id === t.made?.of)
-      if (!lead || !t.made) return t
-      const off = t.made.off ?? []
-      return remade(t, lead, on ? without(off, [span]) : union(off, [span]))
-    })
-  }
-}
-
 /**
  * Keeps every made backup following its lead after an edit from `before` to `after`.
  * An edit to a backup's own clips (deleting or trimming one) turns off what it took away

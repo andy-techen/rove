@@ -14,7 +14,6 @@ import {
   shiftLanes
 } from '../../state/editing/clipSets'
 import { useShortcuts } from '../../state/commands/shortcuts'
-import type { BackupLine } from '../../state/song/backupLines'
 import { ChordCellView, LaneView } from '../../state/song/selectors'
 import { MenuTarget } from '../../state/commands/contextMenu'
 import { Button } from '../ui/Button'
@@ -24,7 +23,6 @@ import { cx } from '../ui/cx'
 import { ClipView, GesturePhase } from './ClipView'
 import { TakeOfferBar } from './TakeOfferBar'
 import { harmonyOfferTitle } from './harmonyOffer'
-import { BackupLines } from './BackupLines'
 import { BackupChoice, BackupPicker } from './BackupPicker'
 import { TakePicker } from './TakePicker'
 import { ClipBlockView } from './ClipBlockView'
@@ -106,8 +104,6 @@ interface Props {
   /** The bar open in the Instrumental panel, outlined on its lane. */
   pickedChord?: { trackId: string; place: ChartPlace } | null
   onAddVocal(part: VocalPart): void
-  /** A line on a backup lane was clicked: turn the backup on or off across it. */
-  onBackupLine(trackId: string, line: BackupLine): void
   /** The kinds of backup to add, open beside the lead they'd come from. */
   backupPicker?: {
     leadId: string
@@ -180,7 +176,6 @@ export function Timeline({
   onMoveBars,
   onNudgeBars,
   onAddVocal,
-  onBackupLine,
   backupPicker = null,
   onMix,
   selectedClips,
@@ -658,7 +653,7 @@ export function Timeline({
                 scrollX={scrollX}
                 selected={pickedBlockOf(track, first.clipId)}
                 liftY={includesClip(selectedClips, first) ? liftY : null}
-                editable={canEdit && !isRecording && !track.backup}
+                editable={canEdit && !isRecording}
                 onSelect={(mode) => onSelect(first, mode)}
                 onGesture={(kind, phase, delta, free, clientY) =>
                   clipGesture(first, kind, phase, delta, free, clientY)
@@ -682,7 +677,7 @@ export function Timeline({
               liftY={
                 includesClip(selectedClips, { trackId: track.id, clipId: c.id }) ? liftY : null
               }
-              editable={canEdit && !isRecording && !track.backup}
+              editable={canEdit && !isRecording}
               showLine={choosingHere(track)}
               takesOpen={takesOpen?.clipId === c.id}
               openTakes={bestTake?.showTakesOf?.clipId === c.id}
@@ -698,15 +693,6 @@ export function Timeline({
               }
             />
           ))}
-          {track.backup && (
-            <BackupLines
-              lines={track.backup.lines}
-              pxPerSec={pxPerSec}
-              scrollX={scrollX}
-              disabled={!canEdit || recording !== null}
-              onToggle={(line) => onBackupLine(track.id, line)}
-            />
-          )}
           {canEdit && onApplyOffer && offer?.trackId === track.id && (
             <TakeOfferBar
               icon="syncHarmony"
