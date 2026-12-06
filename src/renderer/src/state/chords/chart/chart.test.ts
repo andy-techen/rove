@@ -327,4 +327,12 @@ describe('chordsToSingTo', () => {
     expect(chordsToSingTo(charted, heard)).toEqual(lineOf(charted).chords)
     expect(chordsToSingTo(createProject('Song', 48000), heard)).toEqual(heard)
   })
+
+  it('sings to the chords heard in the music past the end of the chart', () => {
+    const charted = song('F | C')
+    const chart = lineOf(charted).chords.filter((c) => c.chord)
+    const end = chart.at(-1)!.end
+    const longer = [{ start: 0, end: end + 4, chord: { root: 7, quality: 'major' } as const }]
+    expect(chordsToSingTo(charted, longer)).toEqual([...chart, { ...longer[0], start: end }])
+  })
 })

@@ -33,9 +33,9 @@ export const MIN_HARMONY_NOTE_SEC = 0.15
 // When the melody moves to a note whose third is a different size (major or minor),
 // the interval eases over this long instead of stepping.
 export const INTERVAL_EASE_SEC = 0.06
-// A harmony singer follows the lead's vibrato and slides only partly, so the harmony
-// sits steady under the melody instead of copying every waver a step away.
-export const HARMONY_WAVER_SHARE = 0.6
+// A harmony singer follows most of the lead's vibrato and slides, not all of it, so the
+// harmony sits a little steadier than the melody instead of copying every waver.
+export const HARMONY_WAVER_SHARE = 0.8
 
 // Long renders yield to the window this often.
 export const SAMPLES_PER_CHUNK = 1 << 16

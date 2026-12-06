@@ -11,6 +11,7 @@ import {
   tempoOf
 } from '../../song/project'
 import { TIME_PRECISION } from '../../song/project/constants'
+import { without } from '../../song/project/backups'
 import { sameChord } from '../theory/chordText'
 import { EDGE_SEC, NUDGE_SEC } from './constants'
 
@@ -131,18 +132,23 @@ export interface ChartPlace {
   last?: number
 }
 
-/** The first and last bar a place covers, in order. */
 /**
- * The chords a harmony sings to: the chart an instrumental plays, else the music's as
- * Rove heard it.
+ * The chords a harmony sings to: the chart an instrumental plays where it plays one,
+ * and the music's as Rove heard it everywhere else.
  */
 export function chordsToSingTo(project: Project, heard: ChordSegment[] | null): ChordSegment[] {
-  const played = chordsTracksOf(project)
-    .filter((t) => instrumentOf(t) !== 'beats')
-    .map((t) => chartTimeline(project, t.chart)?.chords ?? [])
-    .find((chords) => chords.some((c) => c.chord))
-  return played ?? heard ?? []
+  const played =
+    chordsTracksOf(project)
+      .filter((t) => instrumentOf(t) !== 'beats')
+      .map((t) => (chartTimeline(project, t.chart)?.chords ?? []).filter((c) => c.chord))
+      .find((chords) => chords.length > 0) ?? []
+  const elsewhere = (heard ?? []).flatMap((c) =>
+    without([c], played).map((span) => ({ ...span, chord: c.chord }))
+  )
+  return [...played, ...elsewhere].sort((a, b) => a.start - b.start)
 }
+
+/** The first and last bar a place covers, in order. */
 
 export function barRange(place: ChartPlace): [number, number] {
   const last = place.last ?? place.bar

@@ -19,7 +19,7 @@ function merged(spans: Span[]): Span[] {
 const union = (a: Span[], b: Span[]): Span[] => merged([...a, ...b])
 
 /** What's left of `from` once `minus` is taken out. */
-function without(from: Span[], minus: Span[]): Span[] {
+export function without(from: Span[], minus: Span[]): Span[] {
   const cuts = merged(minus)
   return merged(from).flatMap((span) => {
     const left: Span[] = []

@@ -77,13 +77,14 @@ function fillGaps(intervals: Float32Array): void {
 }
 
 /**
- * The harmony note (MIDI) at each hop, NaN where nothing is sung: over the `chords` (in
- * the take's own seconds), the chord's next note above or below the melody; elsewhere
- * `steps` along the key's scale (2 is a third above, -2 a third below). Each of the
- * lead's notes gets one harmony note, held while the singer wavers or slides within it:
- * a stretch shorter than a note joins the note before it, or after it at a phrase's start.
+ * How far (in semitones) the harmony sings from the lead's note at each hop, NaN where
+ * nothing is sung: over the `chords` (in the take's own seconds), to the chord's next
+ * note above or below the melody; elsewhere `steps` along the key's scale (2 is a third
+ * above, -2 a third below). Each of the lead's notes gets one harmony note, held while
+ * the singer wavers or slides within it: a stretch shorter than a note joins the note
+ * before it, or after it at a phrase's start.
  */
-export function harmonyNotes(
+export function harmonyIntervals(
   track: PitchTrack,
   key: SongKey,
   steps: number,
@@ -117,15 +118,16 @@ export function harmonyNotes(
   const out = new Float32Array(aimed.length).fill(NaN)
   for (const { start, end, note } of notes) {
     const chord = chordAt(((start + end) / 2) * track.hopSec)
-    out.fill(harmonyNote(note, scale, steps, chord), start, end)
+    out.fill(harmonyNote(note, scale, steps, chord) - note, start, end)
   }
   return out
 }
 
 /**
- * How much to scale the pitch at each hop to sing `harmonyNotes`. Each note moves as a
- * whole onto its harmony note, in tune even where the lead drifts, so its vibrato,
- * slides and timing stay as sung.
+ * How much to scale the pitch at each hop to sing `harmonyIntervals`. Each note moves
+ * as a whole, keeping a true interval with the lead even where the lead drifts off the
+ * note, as a backing singer tunes to the singer beside them; its slides and timing stay
+ * as sung.
  */
 export function harmonyRatios(
   track: PitchTrack,
@@ -134,7 +136,7 @@ export function harmonyRatios(
   chords: ChordSegment[] = []
 ): Float32Array {
   const aimed = phraseMean(track, NOTE_WINDOW_SEC)
-  const intervals = harmonyNotes(track, key, steps, chords).map((note, i) => note - aimed[i])
+  const intervals = harmonyIntervals(track, key, steps, chords)
   fillGaps(intervals)
   // A centred average turns each change of interval into an even glide across it.
   const reach = Math.max(1, Math.round(INTERVAL_EASE_SEC / track.hopSec / 2))
