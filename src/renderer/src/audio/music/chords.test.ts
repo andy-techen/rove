@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { midiToHz } from '../pitch/pitch'
-import { detectChords } from './chords'
+import { chordNotes, detectChords, detectNotes } from './chords'
 
 const SR = 48000
 const C = 0
@@ -70,5 +70,31 @@ describe('detectChords', () => {
   it('hears no chords in silence', async () => {
     const found = await detectChords({ channels: [new Float32Array(SR * 3)], sampleRate: SR })
     expect(found.every((c) => c.chord === null)).toBe(true)
+  })
+})
+
+describe('detectNotes', () => {
+  it('hears which notes sound at each moment, the loudest as 1', async () => {
+    // A half second of C major, then G major.
+    const audio = progression(
+      [
+        [60, 64, 67],
+        [67, 71, 74]
+      ],
+      0.5
+    )
+    const notes = await detectNotes({ channels: [audio], sampleRate: SR })
+    const at = (sec: number) => notes.find((n) => n.start <= sec && sec < n.end)!.strength
+    expect(at(0.25)[4]).toBeGreaterThan(at(0.25)[11])
+    expect(at(0.75)[11]).toBeGreaterThan(at(0.75)[4])
+    expect(Math.max(...at(0.25))).toBe(1)
+  })
+})
+
+describe('chordNotes', () => {
+  it('plays a slash chord’s notes and its bass', () => {
+    expect(chordNotes({ root: C, quality: 'major', bass: A })).toEqual([
+      1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0
+    ])
   })
 })

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { harmonyIntervals, harmonyRatios, scaleStep } from './harmony'
+import { harmonyNotes, harmonyRatios, scaleStep } from './harmony'
+import { chordNotes } from '../music/chords'
 import { scaleOf } from '../pitch/key'
 import { midiToHz } from '../pitch/pitch'
 import { SEMITONES_PER_OCTAVE } from '@shared/units'
@@ -38,14 +39,14 @@ describe('harmony intervals', () => {
   })
 })
 
-describe('harmony with the chords', () => {
-  const F = { root: 5, quality: 'major' } as const
-  const G = { root: 7, quality: 'major' } as const
-  // One held note, 0.4 s long, over one chord.
-  const over = (midi: number, chord: typeof F | typeof G, steps: number) => {
+describe('harmony with the music', () => {
+  const F = chordNotes({ root: 5, quality: 'major' })
+  const G = chordNotes({ root: 7, quality: 'major' })
+  // One held note, 0.4 s long, over one stretch of music.
+  const over = (midi: number, strength: number[], steps: number) => {
     const track = { hopSec: HOP, f0: new Float32Array(40).fill(midiToHz(midi)) }
-    const chords = [{ start: 0, end: 1, chord }]
-    return semitonesOf(harmonyRatios(track, { tonic: 0, mode: 'major' }, steps, chords)[20])
+    const music = [{ start: 0, end: 1, strength }]
+    return semitonesOf(harmonyRatios(track, { tonic: 0, mode: 'major' }, steps, music)[20])
   }
 
   it.each([
@@ -54,8 +55,14 @@ describe('harmony with the chords', () => {
     ['a G over G sings B above', 67, G, 2, 4],
     ['an A over F sings F below', 69, F, -2, -4],
     ['a C over F sings A below', 72, F, -2, -3]
-  ] as const)('%s', (_, midi, chord, steps, interval) => {
-    expect(over(midi, chord, steps)).toBeCloseTo(interval, 3)
+  ] as const)('%s', (_, midi, strength, steps, interval) => {
+    expect(over(midi, strength, steps)).toBeCloseTo(interval, 3)
+  })
+
+  it('sings the note the music plays most, where it plays more than a chord', () => {
+    // Under an E, the music plays A loudly and G softly: the A above, not the G.
+    const heard = [0, 0, 0.3, 0, 0.4, 0, 0, 0.2, 0, 1, 0, 0]
+    expect(over(64, heard, 2)).toBeCloseTo(5, 3)
   })
 
   it('follows the key where no chord is playing', () => {
@@ -66,11 +73,11 @@ describe('harmony with the chords', () => {
 })
 
 describe('harmony in tune', () => {
-  it('stays a true third from the lead when the lead is a little flat', () => {
-    // A C sung 30 cents flat: the E above is just as flat, so the two ring together.
+  it('sings its own note in tune with the music when the lead is a little flat', () => {
+    // A C sung 30 cents flat: the E above is sung right on the E.
     const track = { hopSec: HOP, f0: new Float32Array(40).fill(midiToHz(59.7)) }
     const ratios = harmonyRatios(track, { tonic: 0, mode: 'major' }, 2)
-    expect(semitonesOf(ratios[20])).toBeCloseTo(4, 2)
+    expect(59.7 + semitonesOf(ratios[20])).toBeCloseTo(64, 2)
   })
 })
 
@@ -82,7 +89,7 @@ describe('harmony notes', () => {
       (_, i) => 64.5 + 0.3 * Math.sin((2 * Math.PI * 4 * i) / 100)
     )
     const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
-    const intervals = harmonyIntervals(track, { tonic: 0, mode: 'major' }, 2)
-    expect(new Set(Array.from(intervals).filter((n) => !Number.isNaN(n))).size).toBe(1)
+    const notes = harmonyNotes(track, { tonic: 0, mode: 'major' }, 2)
+    expect(new Set(Array.from(notes).filter((n) => !Number.isNaN(n))).size).toBe(1)
   })
 })

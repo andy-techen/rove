@@ -49,6 +49,24 @@ export interface ChordSegment {
   chord: Chord | null
 }
 
+/**
+ * A stretch of music and how strongly each pitch class (0 = C) sounds in it, the
+ * loudest 1: what a harmony can sing to.
+ */
+export interface NotesPlaying {
+  start: number
+  end: number
+  strength: number[]
+}
+
+/** A chord's notes, and a slash chord's bass, as a full-strength `NotesPlaying` strength. */
+export function chordNotes(chord: Chord): number[] {
+  const strength = new Array<number>(PITCH_CLASSES).fill(0)
+  for (const step of CHORD_TONES[chord.quality]) strength[(chord.root + step) % PITCH_CLASSES] = 1
+  if (chord.bass !== undefined) strength[chord.bass] = 1
+  return strength
+}
+
 const CHORDS: Chord[] = (['major', 'minor'] as const).flatMap((quality) =>
   Array.from({ length: PITCH_CLASSES }, (_, root) => ({ root, quality }))
 )
@@ -106,6 +124,50 @@ function blockEdges(durationSec: number, beatTimes?: number[]): number[] {
   return [0, ...edges, durationSec]
 }
 
+type Block = number[] | null | 'unheard'
+
+/**
+ * The music's chroma one beat (or half second) at a time: null for silence, 'unheard'
+ * for a sliver too short to hold a frame (the very end), which just carries on.
+ */
+async function blocksOf(
+  source: AudioSource,
+  beatTimes?: number[]
+): Promise<{ edges: number[]; blocks: Block[] }> {
+  const duration = (source.channels[0]?.length ?? 0) / source.sampleRate
+  const { frames, times, levels } = await chromagram(source)
+  const edges = blockEdges(duration, beatTimes)
+  const silence = dbToGain(SILENCE_DB)
+  const blocks = edges.slice(0, -1).map((from, b): Block => {
+    const to = edges[b + 1]
+    const sum = new Array<number>(PITCH_CLASSES).fill(0)
+    let loud = 0
+    let count = 0
+    times.forEach((t, f) => {
+      if (t < from || t >= to) return
+      count++
+      loud += levels[f]
+      for (let pc = 0; pc < PITCH_CLASSES; pc++) sum[pc] += frames[f][pc]
+    })
+    if (count === 0) return 'unheard'
+    return loud / count < silence || Math.max(...sum) === 0 ? null : sum
+  })
+  return { edges, blocks }
+}
+
+/** Which notes sound in some music, beat by beat (or half second by half second). */
+export async function detectNotes(
+  source: AudioSource,
+  beatTimes?: number[]
+): Promise<NotesPlaying[]> {
+  const { edges, blocks } = await blocksOf(source, beatTimes)
+  return blocks.flatMap((block, b) => {
+    if (!Array.isArray(block)) return []
+    const loudest = Math.max(...block)
+    return [{ start: edges[b], end: edges[b + 1], strength: block.map((x) => x / loudest) }]
+  })
+}
+
 /**
  * The chords through some music, one name per beat (or half second), smoothed so the
  * name only changes when the harmony really does. Major and minor chords only: what a
@@ -115,33 +177,16 @@ export async function detectChords(
   source: AudioSource,
   beatTimes?: number[]
 ): Promise<ChordSegment[]> {
-  const duration = (source.channels[0]?.length ?? 0) / source.sampleRate
-  const { frames, times, levels } = await chromagram(source)
-  const edges = blockEdges(duration, beatTimes)
-  const silence = dbToGain(SILENCE_DB)
-
-  // Each block's chroma, summed over its frames: null for silence, 'unheard' for a
-  // sliver too short to hold a frame (the very end), which just carries on the chord.
-  const blocks = edges.slice(0, -1).map((from, b) => {
-    const to = edges[b + 1]
-    const sum = new Float64Array(PITCH_CLASSES)
-    let loud = 0
-    let count = 0
-    times.forEach((t, f) => {
-      if (t < from || t >= to) return
-      count++
-      loud += levels[f]
-      for (let pc = 0; pc < PITCH_CLASSES; pc++) sum[pc] += frames[f][pc]
-    })
-    if (count === 0) return 'unheard' as const
-    if (loud / count < silence) return null
-    const norm = Math.hypot(...sum)
-    return norm > 0 ? Array.from(sum, (x) => x / norm) : null
+  const { edges, blocks: sums } = await blocksOf(source, beatTimes)
+  const blocks = sums.map((block) => {
+    if (!Array.isArray(block)) return block
+    const norm = Math.hypot(...block)
+    return block.map((x) => x / norm)
   })
 
   // Viterbi over chords plus "no chord" (the last state): best fit, few changes.
   const states = CHORDS.length + 1
-  const fit = (block: number[] | null | 'unheard', s: number): number => {
+  const fit = (block: Block, s: number): number => {
     if (block === 'unheard') return 0
     if (!block) return s === CHORDS.length ? 1 : 0
     if (s === CHORDS.length) return NO_CHORD_SCORE
@@ -181,18 +226,30 @@ export async function detectChords(
 }
 
 const heard = new WeakMap<AudioBuffer, Promise<ChordSegment[]>>()
+const heardNotes = new WeakMap<AudioBuffer, Promise<NotesPlaying[]>>()
 
-/** The chords of a recording as it was made, heard once (beat by beat) and remembered. */
-export function chordsOf(buffer: AudioBuffer): Promise<ChordSegment[]> {
-  let chords = heard.get(buffer)
-  if (!chords) {
-    chords = beatOf(buffer).then((beat) =>
-      detectChords({ channels: channelsOf(buffer), sampleRate: buffer.sampleRate }, beat?.times)
-    )
-    heard.set(
-      buffer,
-      chords.catch(() => [])
-    )
+/** Listens to a recording beat by beat, once, and remembers what it heard. */
+function rememberedFor<T>(
+  known: WeakMap<AudioBuffer, Promise<T[]>>,
+  buffer: AudioBuffer,
+  listen: (source: AudioSource, beatTimes?: number[]) => Promise<T[]>
+): Promise<T[]> {
+  let found = known.get(buffer)
+  if (!found) {
+    found = beatOf(buffer)
+      .then((beat) =>
+        listen({ channels: channelsOf(buffer), sampleRate: buffer.sampleRate }, beat?.times)
+      )
+      .catch(() => [])
+    known.set(buffer, found)
   }
-  return heard.get(buffer)!
+  return found
 }
+
+/** The chords of a recording as it was made. */
+export const chordsOf = (buffer: AudioBuffer): Promise<ChordSegment[]> =>
+  rememberedFor(heard, buffer, detectChords)
+
+/** The notes sounding in a recording as it was made. */
+export const notesOf = (buffer: AudioBuffer): Promise<NotesPlaying[]> =>
+  rememberedFor(heardNotes, buffer, detectNotes)

@@ -99,8 +99,8 @@ describe('a harmony', () => {
     const pitches = await sungMiddle(await sing(vibrato(64, 0.4, 0.8), 'above'))
     expect(median(pitches)).toBeCloseTo(67, 0)
     const swing = Math.max(...pitches) - Math.min(...pitches)
-    expect(swing).toBeGreaterThan(0.5)
-    expect(swing).toBeLessThan(0.75)
+    expect(swing).toBeGreaterThan(0.25)
+    expect(swing).toBeLessThan(0.6)
   })
 })
 

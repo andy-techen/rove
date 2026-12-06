@@ -11,7 +11,7 @@ import { useSongClipboard } from '../../state/editing/useSongClipboard'
 import { usePlan } from '../../state/license/useFeature'
 import { useChordBacking } from '../../state/chords/instruments/useChordBacking'
 import { useChords } from '../../state/chords/heard/useChords'
-import { chordsToSingTo } from '../../state/chords/chart/chart'
+import { notesToSingTo } from '../../state/chords/chart/chart'
 import { processProject, useProcessedAudio } from '../../state/processing/processedAudio'
 import { useSongKey } from '../../state/processing/songKey'
 import { useAutoPolish } from '../../state/processing/useAutoPolish'
@@ -93,8 +93,8 @@ export function RecordScreen({
   const songKey = useSongKey(open?.data, audio)
   const plan = usePlan()
   const songChords = useChords(open?.data, audio)
-  const singTo = open ? chordsToSingTo(open.data, songChords.chords) : []
-  const hearing = { key: songKey, plan, chords: singTo }
+  const singTo = open ? notesToSingTo(open.data, songChords.notes) : []
+  const hearing = { key: songKey, plan, music: singTo }
   const { processed, waiting } = useProcessedAudio(open?.data, audio, hearing)
   const { beat, file: beatFile } = useBeat(open?.data, audio)
   const chordBacking = useChordBacking(open?.data)

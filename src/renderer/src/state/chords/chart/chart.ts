@@ -1,4 +1,4 @@
-import { Chord, ChordSegment } from '../../../audio/music/chords'
+import { Chord, ChordSegment, NotesPlaying, chordNotes } from '../../../audio/music/chords'
 import { PITCH_CLASSES, SEC_PER_MIN } from '@shared/units'
 import { ClickGrid } from '../../transport/metronome'
 import {
@@ -133,17 +133,21 @@ export interface ChartPlace {
 }
 
 /**
- * The chords a harmony sings to: the chart an instrumental plays where it plays one,
- * and the music's as Rove heard it everywhere else.
+ * The notes a harmony sings to: the chords of the chart an instrumental plays where it
+ * plays one, and the notes Rove hears in the music everywhere else.
  */
-export function chordsToSingTo(project: Project, heard: ChordSegment[] | null): ChordSegment[] {
+export function notesToSingTo(project: Project, heard: NotesPlaying[] | null): NotesPlaying[] {
   const played =
     chordsTracksOf(project)
       .filter((t) => instrumentOf(t) !== 'beats')
-      .map((t) => (chartTimeline(project, t.chart)?.chords ?? []).filter((c) => c.chord))
-      .find((chords) => chords.length > 0) ?? []
-  const elsewhere = (heard ?? []).flatMap((c) =>
-    without([c], played).map((span) => ({ ...span, chord: c.chord }))
+      .map((t) =>
+        (chartTimeline(project, t.chart)?.chords ?? []).flatMap((c) =>
+          c.chord ? [{ start: c.start, end: c.end, strength: chordNotes(c.chord) }] : []
+        )
+      )
+      .find((notes) => notes.length > 0) ?? []
+  const elsewhere = (heard ?? []).flatMap((n) =>
+    without([n], played).map((span) => ({ ...span, strength: n.strength }))
   )
   return [...played, ...elsewhere].sort((a, b) => a.start - b.start)
 }

@@ -26,12 +26,13 @@ import { hasMusicChoice, mixdownOf, selectLanes, songEnd } from '../../song/sele
 import {
   chartClickGrid,
   chartTimeline,
-  chordsToSingTo,
+  notesToSingTo,
   draggedBarStart,
   nudgedBarStart,
   placeAt
 } from './chart'
 import { chartFromText } from '../theory/chordText'
+import { chordNotes } from '../../../audio/music/chords'
 import { chordName } from '../theory/noteNames'
 import { t } from '@shared/copy'
 
@@ -319,20 +320,26 @@ describe('moving where the bars start', () => {
   })
 })
 
-describe('chordsToSingTo', () => {
-  const heard = [{ start: 0, end: 4, chord: { root: 7, quality: 'major' } as const }]
+describe('notesToSingTo', () => {
+  const G = { root: 7, quality: 'major' } as const
+  const heard = (start: number, end: number) => ({ start, end, strength: chordNotes(G) })
+  const played = (project: Project) =>
+    lineOf(project)
+      .chords.filter((c) => c.chord)
+      .map((c) => ({ start: c.start, end: c.end, strength: chordNotes(c.chord!) }))
 
-  it('sings to the chart an instrumental plays, else the chords heard in the music', () => {
+  it('sings to the chart an instrumental plays, else the notes heard in the music', () => {
     const charted = song('F | C')
-    expect(chordsToSingTo(charted, heard)).toEqual(lineOf(charted).chords)
-    expect(chordsToSingTo(createProject('Song', 48000), heard)).toEqual(heard)
+    expect(notesToSingTo(charted, [heard(0, 4)])).toEqual(played(charted))
+    expect(notesToSingTo(createProject('Song', 48000), [heard(0, 4)])).toEqual([heard(0, 4)])
   })
 
-  it('sings to the chords heard in the music past the end of the chart', () => {
+  it('sings to the notes heard in the music past the end of the chart', () => {
     const charted = song('F | C')
-    const chart = lineOf(charted).chords.filter((c) => c.chord)
-    const end = chart.at(-1)!.end
-    const longer = [{ start: 0, end: end + 4, chord: { root: 7, quality: 'major' } as const }]
-    expect(chordsToSingTo(charted, longer)).toEqual([...chart, { ...longer[0], start: end }])
+    const end = played(charted).at(-1)!.end
+    expect(notesToSingTo(charted, [heard(0, end + 4)])).toEqual([
+      ...played(charted),
+      heard(end, end + 4)
+    ])
   })
 })

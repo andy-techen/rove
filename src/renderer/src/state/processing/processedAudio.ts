@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plan } from '@shared/license/features'
 import { SongKey } from '../../audio/pitch/key'
-import type { ChordSegment } from '../../audio/music/chords'
+import type { NotesPlaying } from '../../audio/music/chords'
 import { backupBuffer, backupKey, canSing } from '../../audio/backup/backupVoice'
 import { cachedRender, hasRender } from '../../audio/dsp/renderCache'
 import { changeMusicBuffer, musicKey } from '../../audio/music/stretch'
@@ -12,12 +12,12 @@ import { Project, Track, musicOf, polishOf } from '../song/project'
 import { tuningOf } from './tuning'
 import { RENDER_DEBOUNCE_MS } from './constants'
 
-/** What changed copies depend on beyond the project: the song's key and chords, and the plan. */
+/** What changed copies depend on beyond the project: the song's key and music, and the plan. */
 export interface Hearing {
   key: SongKey | null
   plan: Plan
-  /** The chords a harmony sings to, on the timeline. */
-  chords: ChordSegment[]
+  /** The notes a harmony sings to, on the timeline. */
+  music: NotesPlaying[]
 }
 
 /** Changed copies of recordings, by track id and then clip file. */
@@ -72,20 +72,20 @@ function backupVersion(
   backup: Track,
   lead: Track,
   { key, plan }: Hearing,
-  chords: ChordSegment[]
+  music: NotesPlaying[]
 ): Pick<Job, 'key' | 'render'> | null {
   if (!backup.made || !canSing(backup.made.voice, key)) return null
   const { voice, variant } = backup.made
   const sung = voiceVersion(buffer, tuningOf(lead, key, plan), null)
   const ride = rideOf(backup)
-  const version = [sung.key, backupKey(voice, key, variant, chords), ride && rideKey(ride)]
+  const version = [sung.key, backupKey(voice, key, variant, music), ride && rideKey(ride)]
     .filter(Boolean)
     .join('|')
   return {
     key: version,
     render: () =>
       cachedRender(buffer, version, async () => {
-        const made = await backupBuffer(await sung.render(), voice, key, variant, chords)
+        const made = await backupBuffer(await sung.render(), voice, key, variant, music)
         return ride ? rideBuffer(made, ride) : made
       })
   }
@@ -102,15 +102,13 @@ function jobsFor(project: Project, audio: Record<string, AudioBuffer>, hearing: 
   return project.tracks.flatMap((track) => {
     const lead = track.made && project.tracks.find((t) => t.id === track.made?.of)
     if (lead) {
-      // Where each take starts on the timeline, so it's sung over the chords it plays with.
+      // Where each take starts on the timeline, so it's sung over the music it plays with.
       const origins = new Map<string, number>()
       for (const c of track.clips) if (!origins.has(c.file)) origins.set(c.file, c.start - c.offset)
       return track.clips.flatMap((clip): Job[] => {
         const buffer = audio[clip.file]
-        const chords = buffer
-          ? chordsOfTake(hearing.chords, origins.get(clip.file) ?? 0, buffer)
-          : []
-        const version = buffer && backupVersion(buffer, track, lead, hearing, chords)
+        const music = buffer ? musicOfTake(hearing.music, origins.get(clip.file) ?? 0, buffer) : []
+        const version = buffer && backupVersion(buffer, track, lead, hearing, music)
         // Until it's sung, a backup is the lead's own take: it waits rather than play that.
         return version
           ? [{ trackId: track.id, file: clip.file, buffer, mustMatch: true, ...version }]
@@ -139,11 +137,11 @@ function jobsFor(project: Project, audio: Record<string, AudioBuffer>, hearing: 
   })
 }
 
-/** The chords under a take that starts at `origin` on the timeline, in its own seconds. */
-const chordsOfTake = (chords: ChordSegment[], origin: number, take: AudioBuffer): ChordSegment[] =>
-  chords
-    .filter((c) => c.end > origin && c.start < origin + take.duration)
-    .map((c) => ({ ...c, start: c.start - origin, end: c.end - origin }))
+/** The music under a take that starts at `origin` on the timeline, in its own seconds. */
+const musicOfTake = (music: NotesPlaying[], origin: number, take: AudioBuffer): NotesPlaying[] =>
+  music
+    .filter((m) => m.end > origin && m.start < origin + take.duration)
+    .map((m) => ({ ...m, start: m.start - origin, end: m.end - origin }))
 
 /** Makes every changed copy the project needs (remembered, so it's quick the second time). */
 export async function processProject(

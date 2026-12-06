@@ -20,10 +20,13 @@ export const WANDER_SEED_STEP = 104729
 // Harmonies
 // A third is two steps along the key's scale.
 export const THIRD_STEPS = 2
-// Over a chord, a harmony sings the chord's next note above (or below) the melody, as a
-// backing singer would: a third, or a fourth where the chord's notes are wider apart.
-// Nearer than a third it would rub against the melody.
-export const CHORD_HARMONY_SEMITONES = { min: 3, max: 5 } as const
+// A harmony sings a third or a fourth from the melody, as a backing singer would: the
+// one of those the music plays most. Nearer than a third it would rub against the melody.
+export const HARMONY_SEMITONES = { min: 3, max: 5 } as const
+// Between notes the music plays about as much, a harmony keeps to the key, then to a third.
+// Small next to what the music plays, so a note it plays clearly always wins.
+export const IN_KEY_PULL = 0.15
+export const THIRD_PULL = 0.05
 // A harmony already differs from the lead in pitch, so it needs less of the double's
 // lateness and wander to sound like its own voice rather than one pasted onto the lead.
 export const HARMONY_TIMING_SHARE = 0.5
@@ -33,9 +36,9 @@ export const MIN_HARMONY_NOTE_SEC = 0.15
 // When the melody moves to a note whose third is a different size (major or minor),
 // the interval eases over this long instead of stepping.
 export const INTERVAL_EASE_SEC = 0.06
-// A harmony singer follows most of the lead's vibrato and slides, not all of it, so the
-// harmony sits a little steadier than the melody instead of copying every waver.
-export const HARMONY_WAVER_SHARE = 0.8
+// A harmony singer follows the lead's vibrato and slides only partly, so the harmony
+// sits steady under the melody instead of copying every waver a step away.
+export const HARMONY_WAVER_SHARE = 0.5
 
 // Long renders yield to the window this often.
 export const SAMPLES_PER_CHUNK = 1 << 16

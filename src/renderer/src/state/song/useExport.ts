@@ -4,7 +4,7 @@ import { showSnack } from '../ui/snackbar'
 import { ExportFormat, ExportLoudness, ExportStage, exportMix } from '../../audio/export/exportMix'
 import { mixdownOf } from './selectors'
 import { processProject } from '../processing/processedAudio'
-import type { ChordSegment } from '../../audio/music/chords'
+import type { NotesPlaying } from '../../audio/music/chords'
 import { songKeyOf } from '../processing/songKey'
 import { usePlan } from '../license/useFeature'
 import { useExportPrefs } from './useExportPrefs'
@@ -58,7 +58,7 @@ export interface Exporter {
 
 /**
  * Exporting one song's mix to a file the singer picks (the Exports folder unless they
- * choose elsewhere), with the chords as they sound now. It carries on if the dialog closes.
+ * choose elsewhere), with the music as it sounds now. It carries on if the dialog closes.
  */
 const fileName = (filePath: string): string => filePath.split(/[\\/]/).pop() ?? filePath
 
@@ -66,8 +66,8 @@ const fileName = (filePath: string): string => filePath.split(/[\\/]/).pop() ?? 
 export function useExport(
   song: Song,
   parts: ChordPart[],
-  /** The chords harmonies sing to. */
-  chords: ChordSegment[],
+  /** The notes harmonies sing to. */
+  music: NotesPlaying[],
   watching: () => boolean
 ): Exporter {
   const [state, setState] = useState<ExportState>({ status: 'idle' })
@@ -85,7 +85,7 @@ export function useExport(
         // Usually already tuned for playback, so this is quick.
         setState({ status: 'working', stage: { stage: 'tuning' } })
         const key = await songKeyOf(open.data, song.audio)
-        const processed = await processProject(open.data, song.audio, { key, plan, chords })
+        const processed = await processProject(open.data, song.audio, { key, plan, music })
         const { tracks, lengthSec } = mixdownOf(open.data, song.audio, processed, parts)
         const video = options.video && (await sceneOf(options.video, open.data.lyrics))
         let encodingSince = 0

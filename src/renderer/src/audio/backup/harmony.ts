@@ -4,12 +4,14 @@ import { heldNote, phraseMean } from '../pitch/tuning'
 import { NOTE_WINDOW_SEC } from '../pitch/constants'
 import { mean } from '../dsp/stats'
 import {
-  CHORD_HARMONY_SEMITONES,
+  HARMONY_SEMITONES,
+  IN_KEY_PULL,
+  THIRD_PULL,
   HARMONY_WAVER_SHARE,
   INTERVAL_EASE_SEC,
   MIN_HARMONY_NOTE_SEC
 } from './constants'
-import { CHORD_TONES, ChordSegment } from '../music/chords'
+import type { NotesPlaying } from '../music/chords'
 import { PITCH_CLASSES, SEMITONES_PER_OCTAVE } from '@shared/units'
 
 /** The note `steps` along `scale` from `note` (a MIDI note in the scale), up or down. */
@@ -21,35 +23,40 @@ export function scaleStep(note: number, scale: readonly number[], steps: number)
 }
 
 /**
- * The note a backing singer harmonizes `note` with: the chord's nearest note a third or
- * a fourth above it (`steps` > 0) or below, and without a chord, or with none of its
- * notes there, `steps` along the key's scale.
+ * The note a backing singer harmonizes `note` with, a third or a fourth above it
+ * (`steps` > 0) or below: the one the music plays most (`strength`), leaning toward the
+ * key's notes and toward a third. With no music, `steps` along the key's scale.
  */
 function harmonyNote(
   note: number,
   scale: readonly number[],
   steps: number,
-  chord: ChordSegment['chord'] | undefined
+  strength: number[] | undefined
 ): number {
-  const { min, max } = CHORD_HARMONY_SEMITONES
+  if (!strength) return scaleStep(note, scale, steps)
+  const { min, max } = HARMONY_SEMITONES
   const direction = Math.sign(steps)
-  const tones = chord ? CHORD_TONES[chord.quality].map((t) => (chord.root + t) % PITCH_CLASSES) : []
+  let best = note
+  let bestScore = -Infinity
   for (let gap = min; gap <= max; gap++) {
     const candidate = note + direction * gap
-    if (tones.includes(pitchClass(candidate))) return candidate
+    const pc = pitchClass(candidate)
+    const score =
+      strength[pc] + (scale.includes(pc) ? IN_KEY_PULL : 0) + (gap < max ? THIRD_PULL : 0)
+    if (score > bestScore) [best, bestScore] = [candidate, score]
   }
-  return scaleStep(note, scale, steps)
+  return best
 }
 
-/** The chord playing at each time, read in order. */
-function chordsAlong(chords: ChordSegment[]): (sec: number) => ChordSegment['chord'] | undefined {
-  let at = 0
-  return (sec) => {
-    while (at > 0 && chords[at].start > sec) at--
-    while (at < chords.length - 1 && chords[at].end <= sec) at++
-    const c = chords[at]
-    return c && c.start <= sec && sec < c.end ? c.chord : undefined
+/** How strongly each note sounds in `music` from `from` to `to` (seconds), the loudest 1. */
+function strengthBetween(music: NotesPlaying[], from: number, to: number): number[] | undefined {
+  const sum = new Array<number>(PITCH_CLASSES).fill(0)
+  for (const { start, end, strength } of music) {
+    const overlap = Math.min(end, to) - Math.max(start, from)
+    if (overlap > 0) strength.forEach((x, pc) => (sum[pc] += x * overlap))
   }
+  const loudest = Math.max(...sum)
+  return loudest > 0 ? sum.map((x) => x / loudest) : undefined
 }
 
 /**
@@ -77,21 +84,19 @@ function fillGaps(intervals: Float32Array): void {
 }
 
 /**
- * How far (in semitones) the harmony sings from the lead's note at each hop, NaN where
- * nothing is sung: over the `chords` (in the take's own seconds), to the chord's next
- * note above or below the melody; elsewhere `steps` along the key's scale (2 is a third
- * above, -2 a third below). Each of the lead's notes gets one harmony note, held while
+ * The harmony note (MIDI) at each hop, NaN where nothing is sung: to the note the `music` (in the take's own seconds) plays most a
+ * third or fourth above or below the melody; without music, `steps` along the key's
+ * scale (2 is a third above, -2 a third below). Each of the lead's notes gets one harmony note, held while
  * the singer wavers or slides within it: a stretch shorter than a note joins the note
  * before it, or after it at a phrase's start.
  */
-export function harmonyIntervals(
+export function harmonyNotes(
   track: PitchTrack,
   key: SongKey,
   steps: number,
-  chords: ChordSegment[] = []
+  music: NotesPlaying[] = []
 ): Float32Array {
   const scale = scaleOf(key)
-  const chordAt = chordsAlong(chords)
   const aimed = phraseMean(track, NOTE_WINDOW_SEC)
   const runs: { start: number; end: number; note: number }[] = []
   let held: number | null = null
@@ -117,26 +122,25 @@ export function harmonyIntervals(
   }
   const out = new Float32Array(aimed.length).fill(NaN)
   for (const { start, end, note } of notes) {
-    const chord = chordAt(((start + end) / 2) * track.hopSec)
-    out.fill(harmonyNote(note, scale, steps, chord) - note, start, end)
+    const strength = strengthBetween(music, start * track.hopSec, end * track.hopSec)
+    out.fill(harmonyNote(note, scale, steps, strength), start, end)
   }
   return out
 }
 
 /**
- * How much to scale the pitch at each hop to sing `harmonyIntervals`. Each note moves
- * as a whole, keeping a true interval with the lead even where the lead drifts off the
- * note, as a backing singer tunes to the singer beside them; its slides and timing stay
- * as sung.
+ * How much to scale the pitch at each hop to sing `harmonyNotes`. Each note moves as a
+ * whole onto its harmony note, in tune with the music even where the lead drifts, as a
+ * steady backing singer would; its slides and timing stay as sung.
  */
 export function harmonyRatios(
   track: PitchTrack,
   key: SongKey,
   steps: number,
-  chords: ChordSegment[] = []
+  music: NotesPlaying[] = []
 ): Float32Array {
   const aimed = phraseMean(track, NOTE_WINDOW_SEC)
-  const intervals = harmonyIntervals(track, key, steps, chords)
+  const intervals = harmonyNotes(track, key, steps, music).map((note, i) => note - aimed[i])
   fillGaps(intervals)
   // A centred average turns each change of interval into an even glide across it.
   const reach = Math.max(1, Math.round(INTERVAL_EASE_SEC / track.hopSec / 2))

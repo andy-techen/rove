@@ -260,12 +260,12 @@ which lead it sings from, in which voice, and where it's off.
   don't want. Its clips can only be trimmed or deleted, never moved.
 - It plays a copy rendered in memory (`processedAudio`): the lead's take as tuned,
   sung again by `audio/backup/backupVoice.ts`, then levelled as the backup asks. A
-  harmony sings to the chords an instrumental's chart plays, the chords Rove hears in
-  the music where the chart has none (`chordsToSingTo`), and to the key where there are
-  none at all. It keeps each held note of the lead a true interval away
-  (`harmonyIntervals`), even where the lead drifts off the note, and follows most of
-  the lead's vibrato. Until that's ready it waits, rather than play the lead's own take
-  twice.
+  harmony sings to the notes the music plays, beat by beat (`notesOf`), or the chords
+  of an instrumental's chart where it plays one (`notesToSingTo`), and to the key where
+  there's no music. For each held note of the lead it picks the third or fourth above or
+  below that the music plays most (`harmonyNotes`) and sings it in tune, following only
+  part of the lead's vibrato. Until that's ready it waits, rather than play the lead's
+  own take twice.
 - The singer picks Double, Harmony above or Harmony below; the lane is named Double or
   Harmony either way, numbered from the second on the same lead. `useBackups` renders
   the new backup first (`processProject`, which fills the render cache) and adds the
