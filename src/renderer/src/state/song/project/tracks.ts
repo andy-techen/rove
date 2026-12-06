@@ -128,11 +128,13 @@ export function withNewTrack(
 }
 
 /**
- * Takes a track out of the song. Its recordings stay in the song folder, so undo can
- * bring it back whole.
+ * Takes tracks out of the song, with the backups Rove made from them. Their recordings
+ * stay in the song folder, so undo can bring them back whole.
  */
 export function withoutTracks(project: Project, trackIds: string[]): Project {
-  return { ...project, tracks: project.tracks.filter((t) => !trackIds.includes(t.id)) }
+  const gone = (t: Track): boolean =>
+    trackIds.includes(t.id) || (!!t.made && trackIds.includes(t.made.of))
+  return { ...project, tracks: project.tracks.filter((t) => !gone(t)) }
 }
 
 /** The song with a track renamed; a blank name leaves it as it was. */

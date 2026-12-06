@@ -7,6 +7,8 @@ export type {
   ChordFeel,
   Clip,
   CopiedBeats,
+  MadeBackup,
+  Span,
   GrooveId,
   Instrument,
   MusicSettings,
@@ -50,6 +52,7 @@ export {
   withTrackPolish,
   withVocalPart
 } from './tracks'
+export { withBackup, withBackupSpan, withBackupsInStep } from './backups'
 export {
   deleteClip,
   findClip,

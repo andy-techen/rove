@@ -49,6 +49,7 @@ export const MENU_ACTIONS = [
   'bestTake',
   'makeHarmony',
   'makeLead',
+  'addBackup',
   'playPause',
   'record',
   'stopPlayback',

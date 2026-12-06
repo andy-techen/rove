@@ -29,6 +29,7 @@ export interface SongCommandContext {
   behindDialog: boolean
   /** Best take on the right-clicked clip: run it, or choose its takes again. */
   bestTake(): void
+  addBackup(): void
   copy(): void
   cut(): void
   paste(): void
@@ -87,6 +88,9 @@ export function songCommands(c: SongCommandContext): Partial<Record<Command, () 
     ungroupClips: c.ungroup,
     makeHarmony: makePart('harmony'),
     makeLead: makePart('lead'),
+    addBackup: () => {
+      if (canEdit) c.addBackup()
+    },
     lineUp: fixTiming('lineUp'),
     syncHarmony: fixTiming('syncHarmony'),
     bestTake: () => {

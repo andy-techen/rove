@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plan } from '@shared/license/features'
 import { SongKey } from '../../audio/pitch/key'
+import { backupBuffer, backupKey, canSing } from '../../audio/backup/backupVoice'
 import { cachedRender, hasRender } from '../../audio/dsp/renderCache'
 import { changeMusicBuffer, musicKey } from '../../audio/music/stretch'
 import { Tuning, tuneBuffer, tuningKey } from '../../audio/pitch/tuning'
@@ -20,8 +21,9 @@ interface Job {
   /** Names this version, so a finished render is matched to the settings it's for. */
   key: string
   /**
-   * Music clips are measured in time as played at the new speed, so they mustn't play
-   * the original while the new version renders. A tuned vocal can (it lines up either way).
+   * Music clips are measured in time as played at the new speed, and a backup played as
+   * recorded is the lead's own take, so neither plays the original while the new version
+   * renders. A tuned vocal can (it lines up either way).
    */
   mustMatch: boolean
   render(): Promise<AudioBuffer>
@@ -53,8 +55,36 @@ function voiceVersion(
 }
 
 /**
- * Every recording that plays changed: vocals tuned or levelled, and music at a new
- * speed or key.
+ * A backup Rove sings from its lead's take: the take as the lead plays it (tuned), sung
+ * again in the backup's voice, then levelled as the backup asks.
+ */
+function backupVersion(
+  buffer: AudioBuffer,
+  backup: Track,
+  lead: Track,
+  key: SongKey | null,
+  plan: Plan
+): Pick<Job, 'key' | 'render'> | null {
+  if (!backup.made || !canSing(backup.made.voice, key)) return null
+  const { voice, variant } = backup.made
+  const sung = voiceVersion(buffer, tuningOf(lead, key, plan), null)
+  const ride = rideOf(backup)
+  const version = [sung.key, backupKey(voice, key, variant), ride && rideKey(ride)]
+    .filter(Boolean)
+    .join('|')
+  return {
+    key: version,
+    render: () =>
+      cachedRender(buffer, version, async () => {
+        const made = await backupBuffer(await sung.render(), voice, key, variant)
+        return ride ? rideBuffer(made, ride) : made
+      })
+  }
+}
+
+/**
+ * Every recording that plays changed: vocals tuned or levelled, backups Rove sings, and
+ * music at a new speed or key.
  */
 function jobsFor(
   project: Project,
@@ -65,6 +95,17 @@ function jobsFor(
   const music = musicOf(project)
   const musicChanged = music.speed !== 1 || music.semitones !== 0
   return project.tracks.flatMap((track) => {
+    const lead = track.made && project.tracks.find((t) => t.id === track.made?.of)
+    if (lead) {
+      return track.clips.flatMap((clip): Job[] => {
+        const buffer = audio[clip.file]
+        const version = buffer && backupVersion(buffer, track, lead, key, plan)
+        // Until it's sung, a backup is the lead's own take: it waits rather than play that.
+        return version
+          ? [{ trackId: track.id, file: clip.file, buffer, mustMatch: true, ...version }]
+          : []
+      })
+    }
     const tuning = tuningOf(track, key, plan)
     const ride = rideOf(track)
     const changesMusic = track.role === 'backing' && musicChanged
@@ -114,7 +155,7 @@ export interface Processing {
   processed: ProcessedAudio
   /** Something is rendering. */
   busy: boolean
-  /** The music's clips don't have their audio yet; playing now would be out of time. */
+  /** Music or a backup doesn't have its new version yet; playing now would be wrong. */
   waiting: boolean
 }
 

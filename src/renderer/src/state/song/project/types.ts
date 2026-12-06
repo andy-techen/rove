@@ -4,6 +4,7 @@ import type { SongLyrics } from '../../lyrics/lyrics'
 import type { PolishSettings } from '../../../audio/polish/polish'
 import type { PolishSuggestion } from '../../../audio/polish/autoPolish'
 import type { PROJECT_VERSION } from './constants'
+import type { BackupVoice } from '../../../audio/backup/backupVoice'
 
 export interface Clip {
   id: string
@@ -50,6 +51,24 @@ export type Take = Pick<Clip, 'file' | 'start' | 'offset' | 'duration' | 'semito
 export type TrackRole = 'vocal' | 'backing' | 'chords'
 export type VocalPart = 'lead' | 'harmony'
 
+/** A stretch of the timeline, in seconds. */
+export interface Span {
+  start: number
+  end: number
+}
+
+/**
+ * A backup Rove sings from another vocal track's singing. Its clips always follow that
+ * track's; `off` holds the stretches the singer turned it off for.
+ */
+export interface MadeBackup {
+  of: string
+  voice: BackupVoice
+  /** Tells backups of the same voice apart, so no two line up. */
+  variant: number
+  off?: Span[]
+}
+
 export interface Track {
   id: string
   role: TrackRole
@@ -74,6 +93,8 @@ export interface Track {
   clips: Clip[]
   /** Vocal tracks only: every take recorded on it, oldest first. */
   takes?: Take[]
+  /** Set on a backup Rove makes from another vocal track. */
+  made?: MadeBackup
 }
 
 export interface Project {

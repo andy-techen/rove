@@ -1,3 +1,4 @@
+import { backupLines, type BackupLine } from './backupLines'
 import { t } from '@shared/copy'
 import type { MixdownTrack } from '../../audio/export/exportMix'
 import { TrackMix } from '../../audio/mix/mixer'
@@ -68,6 +69,8 @@ export interface LaneView {
   blocks: ClipBlock[]
   /** A chords lane shows its chords instead of clips. */
   chords?: ChordBlock[]
+  /** A backup Rove makes from a lead: its lead's lines, on where the backup sings them. */
+  backup?: { lines: BackupLine[] }
 }
 
 /** One chord on a chords lane, named as it plays, over every bar it rings through. */
@@ -179,7 +182,14 @@ export function selectLanes(
         chords: chordBlocks(project, track)
       }
     }
-    const part = t(track.part === 'harmony' ? 'timeline.harmony' : 'timeline.lead')
+    const lead = track.made && project.tracks.find((l) => l.id === track.made?.of)
+    const part =
+      track.made && lead
+        ? t('timeline.madeBackup', {
+            voice: t(`backup.voices.${track.made.voice}.label`),
+            lead: lead.name
+          })
+        : t(track.part === 'harmony' ? 'timeline.harmony' : 'timeline.lead')
     const sung = track.clips.reduce((sum, c) => sum + c.duration, 0)
     return {
       id: track.id,
@@ -200,6 +210,7 @@ export function selectLanes(
       startVolume: startingVolume(track.role, track.part, !!track.sourceName),
       pan: track.pan,
       muted: track.muted,
+      ...(track.made ? { backup: { lines: backupLines(project, track, audio) } } : {}),
       ...joinGroups(
         track.clips.map((c) => ({
           id: c.id,
@@ -264,7 +275,12 @@ export function canLineUpClip(project: Project, ref: ClipRef): boolean {
   const hasMusic =
     tracksOf(project, 'backing').some((t) => t.clips.length > 0) ||
     chordsTracksOf(project).some((t) => (t.chart?.bars.length ?? 0) > 0)
-  return track?.role === 'vocal' && !!findClip(project, ref.trackId, ref.clipId) && hasMusic
+  return (
+    track?.role === 'vocal' &&
+    !track.made &&
+    !!findClip(project, ref.trackId, ref.clipId) &&
+    hasMusic
+  )
 }
 
 /** Best take needs a clip sung over more than once. */
@@ -287,7 +303,7 @@ export function canBestTakeClip(project: Project, ref: ClipRef): boolean {
 export function canSyncHarmonyClip(project: Project, ref: ClipRef): boolean {
   const track = project.tracks.find((t) => t.id === ref.trackId)
   const clip = findClip(project, ref.trackId, ref.clipId)
-  if (track?.role !== 'vocal' || track.part !== 'harmony' || !clip) return false
+  if (track?.role !== 'vocal' || track.part !== 'harmony' || track.made || !clip) return false
   return tracksOf(project, 'vocal').some(
     (t) =>
       t.part !== 'harmony' &&
@@ -403,8 +419,8 @@ export const playbackKey = (project: Project): string =>
   JSON.stringify(project.tracks.map((track) => [track.id, track.role, track.clips]))
 
 /**
- * Where a paste lands: the picked track if it's the same kind as the copy, else the
- * copy's own track. Vocals and backing tracks don't mix: backing tracks follow the music's
+ * Where a paste lands: the picked track if it's the same kind as the copy (and not a
+ * backup Rove makes), else the copy's own track. Vocals and backing tracks don't mix: backing tracks follow the music's
  * speed and key, which would change a pasted vocal.
  */
 export function pasteTarget(
@@ -412,7 +428,9 @@ export function pasteTarget(
   fromTrackId: string,
   pickedTrackId: string | null
 ): string {
-  const role = (id: string | null): TrackRole | undefined =>
-    project.tracks.find((t) => t.id === id)?.role
-  return pickedTrackId && role(pickedTrackId) === role(fromTrackId) ? pickedTrackId : fromTrackId
+  const track = (id: string | null): Track | undefined => project.tracks.find((t) => t.id === id)
+  const picked = track(pickedTrackId)
+  // A backup Rove makes plays its lead's singing, so nothing can be pasted onto it.
+  const fits = !!picked && !picked.made && picked.role === track(fromTrackId)?.role
+  return fits && pickedTrackId ? pickedTrackId : fromTrackId
 }

@@ -37,12 +37,6 @@ import {
   SPREAD_LEFT_SEC,
   SPREAD_RIGHT_SEC,
   SPREAD_LOW_CUT_HZ,
-  DOUBLE_LEFT_SEC,
-  DOUBLE_RIGHT_SEC,
-  DOUBLE_WANDER_SEC,
-  DOUBLE_LEFT_HZ,
-  DOUBLE_RIGHT_HZ,
-  DOUBLE_TOP_HZ,
   LIMITER_THRESHOLD_DB,
   LIMITER_RATIO,
   LIMITER_ATTACK_SEC,
@@ -101,7 +95,7 @@ export function roomImpulse(ctx: BaseAudioContext, decaySec: number): AudioBuffe
 /**
  * The polish effects for one vocal track:
  * gate → low cut → warmth → box cut → de-esser → compressor → makeup → presence → air →
- * dry + room + spread + double.
+ * dry + room + spread.
  * Turning polish off crossfades to the untouched signal.
  */
 class PolishChain {
@@ -121,8 +115,6 @@ class PolishChain {
   private readonly reverbSend: GainNode
   private readonly reverb: ConvolverNode
   private readonly spread: GainNode
-  private readonly double: GainNode
-  private readonly wanders: OscillatorNode[]
   private readonly nodes: AudioNode[]
   private decay = 0
 
@@ -183,19 +175,6 @@ class PolishChain {
     this.spread = gain()
     const spreadCut = filter('highpass', SPREAD_LOW_CUT_HZ)
     const spreadDelays = [delay(SPREAD_LEFT_SEC), delay(SPREAD_RIGHT_SEC)]
-    this.double = gain()
-    const doubleTop = filter('lowpass', DOUBLE_TOP_HZ)
-    const doubleDelays = [delay(DOUBLE_LEFT_SEC), delay(DOUBLE_RIGHT_SEC)]
-    const wanderDepths = [DOUBLE_LEFT_HZ, DOUBLE_RIGHT_HZ].map((hz, side) => {
-      const osc = ctx.createOscillator()
-      osc.frequency.value = hz
-      const depth = gain()
-      depth.gain.value = DOUBLE_WANDER_SEC
-      osc.connect(depth).connect(doubleDelays[side].delayTime)
-      osc.start()
-      return { osc, depth }
-    })
-    this.wanders = wanderDepths.map((w) => w.osc)
 
     this.input.connect(this.bypass).connect(this.output)
     this.input.connect(this.gate).connect(this.lowCut).connect(this.warmth).connect(this.box)
@@ -205,9 +184,7 @@ class PolishChain {
     this.air.connect(dry).connect(wetDry)
     this.air.connect(this.reverbSend).connect(this.reverb).connect(wetDry)
     const spreadSides = sides(this.air.connect(spreadCut), this.spread, spreadDelays)
-    const doubleSides = sides(this.air.connect(doubleTop), this.double, doubleDelays)
     this.spread.connect(wetDry)
-    this.double.connect(wetDry)
     wetDry.connect(this.polished).connect(this.output)
 
     this.nodes = [
@@ -234,11 +211,6 @@ class PolishChain {
       ...spreadDelays,
       spreadSides,
       this.spread,
-      doubleTop,
-      ...doubleDelays,
-      doubleSides,
-      this.double,
-      ...wanderDepths.flatMap((w) => [w.osc, w.depth]),
       wetDry
     ]
   }
@@ -259,7 +231,6 @@ class PolishChain {
     set(this.box.gain, p.boxDb)
     set(this.reverbSend.gain, p.reverbMix)
     set(this.spread.gain, p.spreadMix)
-    set(this.double.gain, p.doubleMix)
     // Swapping the room is a buffer change, so only do it when the decay really moves.
     if (Math.abs(p.reverbDecaySec - this.decay) >= 0.2) {
       this.decay = p.reverbDecaySec
@@ -268,7 +239,6 @@ class PolishChain {
   }
 
   dispose(): void {
-    for (const osc of this.wanders) osc.stop()
     for (const node of this.nodes) node.disconnect()
   }
 }

@@ -64,7 +64,10 @@ export interface BestTakeResult {
  * overlap or nearly touch, cut halfway through each pause between them. A line too short
  * to choose a take for joins the neighbour across the shorter pause.
  */
-export function linesIn(window: { from: number; to: number }, takes: TakeAudio[]): Line[] {
+export function linesIn(
+  window: { from: number; to: number },
+  takes: Pick<TakeAudio, 'origin' | 'samples' | 'sampleRate'>[]
+): Line[] {
   const sung = takes
     .flatMap((take) =>
       phrasesOf(take.samples, take.sampleRate).map((p) => ({

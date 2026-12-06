@@ -4,7 +4,7 @@
 import { Clip, MIN_CLIP_SEC, Project, TrackRole, insertClip, splitClip } from '../song/project'
 
 /** The tracks in order with their kinds: a project, or the lanes the timeline shows. */
-type Lanes = { tracks: { id: string; role: TrackRole }[] }
+type Lanes = { tracks: { id: string; role: TrackRole; made?: unknown }[] }
 
 export interface ClipRef {
   trackId: string
@@ -79,7 +79,8 @@ export function laneShiftTo(
 ): number | null {
   const from = project.tracks.find((t) => t.id === fromTrackId)
   const to = project.tracks.find((t) => t.id === toTrackId)
-  if (!from || !to || from.role !== to.role) return null
+  // A backup Rove sings plays its lead's clips, so nothing is dropped into one.
+  if (!from || !to || from.role !== to.role || to.made) return null
   const kin = project.tracks.filter((t) => t.role === from.role)
   return kin.indexOf(to) - kin.indexOf(from)
 }
@@ -95,7 +96,7 @@ export function shiftLanes(project: Lanes, refs: ClipRef[], shift: number): Clip
     const track = project.tracks.find((t) => t.id === ref.trackId)
     const kin = project.tracks.filter((t) => t.role === track?.role)
     const target = track && kin[kin.indexOf(track) + shift]
-    if (!target) return null
+    if (!target || target.made) return null
     shifted.push({ trackId: target.id, clipId: ref.clipId })
   }
   return shifted

@@ -5,6 +5,7 @@ import { mineOf } from './chords'
 import { PROJECT_VERSION } from './constants'
 import { dbToGain } from '../../../audio/dsp/units'
 import { MAX_LEVEL_MATCH_DB } from '../../../audio/takes/constants'
+import { BACKUP_VOICES, type BackupVoice } from '../../../audio/backup/backupVoice'
 import {
   BEAT_PARTS,
   CHORD_FEELS,
@@ -20,7 +21,9 @@ import {
   type MyBeat,
   type PadDrum,
   type PadHit,
+  type MadeBackup,
   type Project,
+  type Span,
   type SongTempo,
   type Take
 } from './types'
@@ -38,7 +41,7 @@ export function parseProject(data: unknown): Project {
   const project = p as Project
   // Only keep an artist field that's actually a non-empty string.
   if (typeof project.artist !== 'string' || !project.artist.trim()) delete project.artist
-  return withReadableTakes(withReadableMusic(project))
+  return withReadableBackups(withReadableTakes(withReadableMusic(project)))
 }
 
 const isTake = (value: unknown): value is Take => {
@@ -79,6 +82,37 @@ function withReadableTakes(project: Project): Project {
       return readable.length
         ? { ...rest, clips, takes: readable.map(withSafeGain) }
         : { ...rest, clips }
+    })
+  }
+}
+
+/**
+ * Each backup Rove made, kept only when it names a lead in the song and a voice Rove can
+ * sing; otherwise its lane stays as an ordinary one, playing the clips it was saved with.
+ */
+function withReadableBackups(project: Project): Project {
+  const leads = new Set(
+    project.tracks.filter((t) => t.role === 'vocal' && !t.made).map((t) => t.id)
+  )
+  const isSpan = (x: unknown): boolean => {
+    const s = x as Partial<Span> | null
+    return !!s && typeof s.start === 'number' && typeof s.end === 'number' && s.end > s.start
+  }
+  const readable = (made: Partial<MadeBackup>): boolean =>
+    typeof made.of === 'string' &&
+    leads.has(made.of) &&
+    BACKUP_VOICES.includes(made.voice as BackupVoice) &&
+    Number.isInteger(made.variant) &&
+    (made.variant ?? -1) >= 0 &&
+    (made.off === undefined || (Array.isArray(made.off) && made.off.every(isSpan)))
+  return {
+    ...project,
+    tracks: project.tracks.map((track) => {
+      if (track.made === undefined) return track
+      if (track.role === 'vocal' && readable(track.made)) return track
+      const rest = { ...track }
+      delete rest.made
+      return rest
     })
   }
 }

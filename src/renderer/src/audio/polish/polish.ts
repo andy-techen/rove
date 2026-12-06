@@ -9,8 +9,6 @@ export interface PolishAmounts {
   smoothness: number
   space: number
   deEss: number
-  /** A soft copy of the voice either side, for a fuller sound. */
-  double: number
   /** Pitch correction: 0 is off, low nudges gently, high lands right on the note. */
   tuning: number
 }
@@ -31,7 +29,6 @@ export interface PolishAdvanced {
   reverbMix?: number
   reverbDecaySec?: number
   spreadMix?: number
-  doubleMix?: number
   /** Share of each note's error that tuning removes, 0..1. */
   tuneStrength?: number
   retuneMs?: number
@@ -53,15 +50,13 @@ export const POLISH_CONTROLS: PolishControl[] = [
   'warmth',
   'smoothness',
   'space',
-  'double',
   'deEss',
   'tuning'
 ]
 
 /**
  * Our suggested setting for each control. Harmonies sit further back than the
- * lead: less presence, more even, a bit more room, and more doubled, as backing
- * vocals usually are.
+ * lead: less presence, more even, a bit more room.
  */
 export function defaultPolish(part: 'lead' | 'harmony' = 'lead'): PolishSettings {
   return part === 'harmony'
@@ -72,7 +67,6 @@ export function defaultPolish(part: 'lead' | 'harmony' = 'lead'): PolishSettings
         warmth: 0.5,
         smoothness: 0.6,
         space: 0.45,
-        double: 0.4,
         deEss: 0.4,
         tuning: 0
       }
@@ -83,7 +77,6 @@ export function defaultPolish(part: 'lead' | 'harmony' = 'lead'): PolishSettings
         warmth: 0.4,
         smoothness: 0.5,
         space: 0.3,
-        double: 0.25,
         deEss: 0.4,
         tuning: 0
       }
@@ -107,7 +100,6 @@ export const PARAM_RANGES: Record<PolishParam, { min: number; max: number; unit:
   reverbMix: { min: 0, max: 0.6, unit: '' },
   reverbDecaySec: { min: 0.4, max: 4, unit: 's' },
   spreadMix: { min: 0, max: 0.8, unit: '' },
-  doubleMix: { min: 0, max: 1, unit: '' },
   tuneStrength: { min: 0, max: 1, unit: '' },
   retuneMs: { min: 0, max: 400, unit: 'ms' }
 }
@@ -142,7 +134,6 @@ const SLIDER_MAP: Record<
   // Space also widens the voice with early echoes either side, so it sits in the room
   // rather than in a point at the centre.
   spreadMix: { control: 'space', at0: 0, at1: 0.5 },
-  doubleMix: { control: 'double', at0: 0, at1: 0.7 },
   // Low tuning nudges part of the way and slowly; high lands right on the note and
   // quickly. Even the top stops short of an instant retune, which steps the pitch
   // between hops and makes a voice sound robotic; Advanced can still go there.

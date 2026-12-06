@@ -7,6 +7,7 @@ import {
   VocalPart,
   createProject,
   parseProject,
+  withBackupsInStep,
   withNewTrack,
   withTrackAudio
 } from './project'
@@ -176,17 +177,19 @@ export function useSong(initial: ChosenProject): Song {
     }
   }
 
-  const edit = (data: Project, coalesce?: string): void => {
+  const edit = (edited: Project, coalesce?: string): void => {
     const open = current.current
     if (!open) return
+    const data = withBackupsInStep(open.data, edited)
     setHistory((h) => pushHistory(h, open.data, coalesce))
     show({ dir: open.dir, data })
     scheduleSave(open.dir)
   }
 
-  const saveProject = async (data: Project, newAudio?: NewAudio | NewAudio[]): Promise<void> => {
+  const saveProject = async (edited: Project, newAudio?: NewAudio | NewAudio[]): Promise<void> => {
     const open = current.current
     if (!open) return
+    const data = withBackupsInStep(open.data, edited)
     await writeNow(open.dir, data)
     setHistory((h) => pushHistory(h, open.data))
     show({ dir: open.dir, data })

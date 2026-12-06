@@ -44,6 +44,7 @@ function timelineProps(overrides: Partial<Parameters<typeof Timeline>[0]> = {}) 
     onMoveBars: vi.fn(),
     onNudgeBars: vi.fn(),
     onAddVocal: vi.fn(),
+    onBackupLine: vi.fn(),
     onMix: vi.fn(),
     selectedClips: [],
     onSelectBox: vi.fn(),
@@ -556,5 +557,23 @@ describe('Timeline', () => {
       screen.getByRole('button', { name: t('track.restart', { name: 'Vocal 1' }) })
     )
     expect(onRestartTake).toHaveBeenCalled()
+  })
+})
+
+describe('a backup lane', () => {
+  it('turns a line on or off when it is clicked, and records nothing of its own', async () => {
+    const line = { start: 4, end: 8, on: false }
+    const { onBackupLine } = renderTimeline({
+      tracks: [lane({ id: 'b', backup: { lines: [{ start: 0, end: 4, on: true }, line] } })]
+    })
+    await userEvent.click(screen.getByRole('button', { name: t('backup.lineOff') }))
+    expect(onBackupLine).toHaveBeenCalledWith('b', line)
+    expect(screen.getByRole('button', { name: t('backup.lineOn') })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    expect(
+      screen.getByRole('button', { name: t('track.record', { name: 'Vocal 1' }) })
+    ).toBeDisabled()
   })
 })

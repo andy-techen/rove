@@ -14,6 +14,7 @@ import {
   shiftLanes
 } from '../../state/editing/clipSets'
 import { useShortcuts } from '../../state/commands/shortcuts'
+import type { BackupLine } from '../../state/song/backupLines'
 import { ChordCellView, LaneView } from '../../state/song/selectors'
 import { MenuTarget } from '../../state/commands/contextMenu'
 import { Button } from '../ui/Button'
@@ -23,6 +24,7 @@ import { cx } from '../ui/cx'
 import { ClipView, GesturePhase } from './ClipView'
 import { TakeOfferBar } from './TakeOfferBar'
 import { harmonyOfferTitle } from './harmonyOffer'
+import { BackupLines } from './BackupLines'
 import { TakePicker } from './TakePicker'
 import { ClipBlockView } from './ClipBlockView'
 import { AddChoice, AddTrackRow } from './AddTrackRow'
@@ -103,6 +105,8 @@ interface Props {
   /** The bar open in the Instrumental panel, outlined on its lane. */
   pickedChord?: { trackId: string; place: ChartPlace } | null
   onAddVocal(part: VocalPart): void
+  /** A line on a backup lane was clicked: turn the backup on or off across it. */
+  onBackupLine(trackId: string, line: BackupLine): void
   onMix(trackId: string, change: MixChange): void
   /** Selected clips; the last is the one clicked most recently. */
   selectedClips: ClipRef[]
@@ -168,6 +172,7 @@ export function Timeline({
   onMoveBars,
   onNudgeBars,
   onAddVocal,
+  onBackupLine,
   onMix,
   selectedClips,
   onSelect,
@@ -589,13 +594,17 @@ export function Timeline({
           // An imported backing track is a single file already laid down: recording
           // on top of it would double what the singer is hearing, so hide the action.
           // The chords play themselves.
-          recordDisabled={!canRecord || recording !== null || track.imported || isChords}
+          recordDisabled={
+            !canRecord || recording !== null || track.imported || isChords || !!track.backup
+          }
           recordDisabledReason={
             isChords
               ? t('track.cantRecordChords')
               : track.imported
                 ? t('track.cantRecordImported')
-                : undefined
+                : track.backup
+                  ? t('track.cantRecordBackup')
+                  : undefined
           }
           selected={selectedTrackIds.includes(track.id)}
           onSelect={(mode) => onSelectTrack(track.id, mode)}
@@ -639,7 +648,7 @@ export function Timeline({
                 scrollX={scrollX}
                 selected={pickedBlockOf(track, first.clipId)}
                 liftY={includesClip(selectedClips, first) ? liftY : null}
-                editable={canEdit && !isRecording}
+                editable={canEdit && !isRecording && !track.backup}
                 onSelect={(mode) => onSelect(first, mode)}
                 onGesture={(kind, phase, delta, free, clientY) =>
                   clipGesture(first, kind, phase, delta, free, clientY)
@@ -663,7 +672,7 @@ export function Timeline({
               liftY={
                 includesClip(selectedClips, { trackId: track.id, clipId: c.id }) ? liftY : null
               }
-              editable={canEdit && !isRecording}
+              editable={canEdit && !isRecording && !track.backup}
               showLine={choosingHere(track)}
               takesOpen={takesOpen?.clipId === c.id}
               openTakes={bestTake?.showTakesOf?.clipId === c.id}
@@ -679,6 +688,15 @@ export function Timeline({
               }
             />
           ))}
+          {track.backup && (
+            <BackupLines
+              lines={track.backup.lines}
+              pxPerSec={pxPerSec}
+              scrollX={scrollX}
+              disabled={!canEdit || recording !== null}
+              onToggle={(line) => onBackupLine(track.id, line)}
+            />
+          )}
           {canEdit && onApplyOffer && offer?.trackId === track.id && (
             <TakeOfferBar
               icon="syncHarmony"

@@ -759,3 +759,42 @@
 .take-picker > .btn {
   margin-top: var(--space-2);
 }
+
+/* A backup's lines: a strip along the foot of its lane, one switch per line. */
+.backup-lines {
+  position: absolute;
+  inset: auto 0 var(--space-1);
+  height: var(--size-handle);
+  /* Over the clips, so a line can be turned back on where the backup is silent. */
+  z-index: 1;
+  pointer-events: none;
+}
+
+.backup-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0;
+  border: var(--size-hairline) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.backup-line.on {
+  border-color: var(--color-wave-vocal);
+  background: var(--color-wave-vocal);
+}
+
+.backup-line:hover:not(:disabled) {
+  background: var(--color-accent-wash);
+}
+
+.backup-line.on:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.backup-line:disabled {
+  cursor: default;
+}

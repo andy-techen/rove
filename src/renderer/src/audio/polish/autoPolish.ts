@@ -20,11 +20,8 @@ import {
   TASTE_MARK_STEP
 } from './constants'
 
-/**
- * Auto polish sets every control but Tuning, which changes the singing itself, and
- * Double, which nothing in a take says to change: it stays at the part's default.
- */
-export type SuggestedAmounts = Omit<PolishAmounts, 'tuning' | 'double'>
+/** Auto polish sets every control but Tuning, which changes the singing itself. */
+export type SuggestedAmounts = Omit<PolishAmounts, 'tuning'>
 type SuggestedControl = keyof SuggestedAmounts
 
 /** What Rove heard that moved a control, in the singer's terms (copy: `polish.auto.reasons`). */

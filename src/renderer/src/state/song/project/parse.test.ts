@@ -23,6 +23,17 @@ describe('parseProject', () => {
     expect(parseProject(JSON.parse(JSON.stringify(loud))).tracks[0].clips[0].gain).toBeUndefined()
   })
 
+  it.each([
+    ['a lead that is not there', { of: 'gone', voice: 'same', variant: 0 }],
+    ['a voice Rove does not know', { of: 'lead', voice: 'choir', variant: 0 }],
+    ['an unreadable stretch', { of: 'lead', voice: 'same', variant: 0, off: [{ start: 'x' }] }]
+  ])('keeps a backup with %s as an ordinary lane', (_, made) => {
+    const p = createProject('Song', 48000)
+    const lead = { ...p.tracks[0], id: 'lead' }
+    const saved = { ...p, tracks: [lead, { ...lead, id: 'b', made }] }
+    expect(parseProject(JSON.parse(JSON.stringify(saved))).tracks[1].made).toBeUndefined()
+  })
+
   it.each([null, {}, { version: 3, name: 'x', tracks: [] }, { version: 2, name: 'x' }])(
     'rejects %j',
     (data) => {

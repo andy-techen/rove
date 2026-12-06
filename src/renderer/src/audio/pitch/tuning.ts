@@ -35,7 +35,7 @@ export interface Tuning {
  * The average sung pitch (MIDI) of the pitched hops within `windowSec` around each hop,
  * within the same phrase, or NaN where nothing is sung.
  */
-function phraseMean(track: PitchTrack, windowSec: number): Float32Array {
+export function phraseMean(track: PitchTrack, windowSec: number): Float32Array {
   const reach = Math.max(1, Math.round(windowSec / track.hopSec / 2))
   const means = new Float32Array(track.f0.length).fill(NaN)
   let runStart = 0
@@ -51,6 +51,18 @@ function phraseMean(track: PitchTrack, windowSec: number): Float32Array {
     runStart = i + 1
   }
   return means
+}
+
+/**
+ * The note in `scale` that `sung` (MIDI) is aiming at. The voice keeps `held` until it
+ * moves clearly closer to another note, so vibrato across the midpoint doesn't flicker
+ * between two; null means no note is held yet.
+ */
+export function heldNote(held: number | null, sung: number, scale: readonly number[]): number {
+  const nearest = nearestNote(sung, scale)
+  return held === null || Math.abs(sung - held) > Math.abs(sung - nearest) + HYSTERESIS_SEMITONES
+    ? nearest
+    : held
 }
 
 /**
@@ -121,13 +133,7 @@ export function correctionRatios(track: PitchTrack, tuning: Tuning): Float32Arra
   for (let i = 0; i < track.f0.length; i++) {
     const sung = aimed[i]
     if (!Number.isNaN(sung)) {
-      const nearest = nearestNote(sung, tuning.scale)
-      if (
-        target === null ||
-        Math.abs(sung - target) > Math.abs(sung - nearest) + HYSTERESIS_SEMITONES
-      ) {
-        target = nearest
-      }
+      target = heldNote(target, sung, tuning.scale)
       // While the voice slides between notes, let the slide through: correcting it
       // mid-way flips from one note's pull to the next and steps the pitch.
       const near = (j: number): number => {

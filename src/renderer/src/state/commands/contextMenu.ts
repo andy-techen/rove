@@ -24,8 +24,12 @@ export interface MenuState {
    * is a line Best take already laid (to choose its takes again).
    */
   canBestTake: boolean
-  /** The selected track's part, when it's a vocal track. */
+  /** The selected track's part, when it's a vocal track that takes its own singing. */
   vocalPart: VocalPart | null
+  /** A backup can be made from the selected track: a vocal with singing of its own. */
+  canAddBackup: boolean
+  /** The selected clips are on a backup Rove makes, which only follows its lead. */
+  onBackup: boolean
 }
 
 // Each menu's rows in order; null is a divider.
@@ -45,11 +49,12 @@ const ROWS: Record<MenuTarget, (MenuAction | null)[]> = {
     'groupClips',
     'ungroupClips'
   ],
-  lane: ['paste', null, 'moveTrackUp', 'moveTrackDown'],
+  lane: ['paste', null, 'addBackup', null, 'moveTrackUp', 'moveTrackDown'],
   track: [
     'renameTrack',
     'makeHarmony',
     'makeLead',
+    'addBackup',
     null,
     'moveTrackUp',
     'moveTrackDown',
@@ -65,9 +70,9 @@ export function contextMenu(target: MenuTarget, s: MenuState): ContextMenuItem[]
     cut: s.canEdit && clips,
     copy: clips,
     paste: s.canEdit && s.canPaste,
-    split: s.canSplit,
+    split: s.canSplit && !s.onBackup,
     deleteClip: s.canEdit && clips,
-    groupClips: s.canEdit && s.selectedClips > 1 && !s.oneGroup,
+    groupClips: s.canEdit && s.selectedClips > 1 && !s.oneGroup && !s.onBackup,
     ungroupClips: s.canEdit && s.anyGrouped,
     moveTrackUp: s.canEdit && s.canMoveUp,
     moveTrackDown: s.canEdit && s.canMoveDown,
@@ -77,14 +82,16 @@ export function contextMenu(target: MenuTarget, s: MenuState): ContextMenuItem[]
     syncHarmony: s.canEdit && s.canSyncHarmony,
     bestTake: s.canEdit && s.canBestTake,
     makeHarmony: s.canEdit,
-    makeLead: s.canEdit
+    makeLead: s.canEdit,
+    addBackup: s.canEdit && s.canAddBackup
   }
   // Only the part a track can switch to is shown, and none on a music track. Best take
   // is shown only where there's more than one take to pick from, and not on the free plan.
   const shown: Partial<Record<MenuAction, boolean>> = {
     bestTake: s.canBestTake,
     makeHarmony: s.vocalPart === 'lead',
-    makeLead: s.vocalPart === 'harmony'
+    makeLead: s.vocalPart === 'harmony',
+    addBackup: s.canAddBackup
   }
   return ROWS[target]
     .filter((action) => action === null || (shown[action] ?? true))

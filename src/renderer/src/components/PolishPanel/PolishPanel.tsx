@@ -105,9 +105,7 @@ export function PolishPanel({
   const suggestion = auto?.suggestion ?? null
   const markOf = (key: (typeof POLISH_CONTROLS)[number]): string | null => {
     const mark =
-      key === 'tuning' || key === 'double' || !suggestion
-        ? null
-        : autoMark(key, polish, suggestion, sweetSpot)
+      key === 'tuning' || !suggestion ? null : autoMark(key, polish, suggestion, sweetSpot)
     return mark && t(MARK_COPY[mark] ?? `polish.auto.reasons.${mark as AutoPolishReason}`)
   }
   const controls = POLISH_CONTROLS.filter((key) => canTune || key !== 'tuning')

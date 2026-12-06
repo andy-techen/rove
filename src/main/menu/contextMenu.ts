@@ -13,7 +13,8 @@ const CONTEXT_ONLY_LABELS = {
   syncHarmony: 'menu.syncHarmony',
   bestTake: 'menu.bestTake',
   makeHarmony: 'menu.makeHarmony',
-  makeLead: 'menu.makeLead'
+  makeLead: 'menu.makeLead',
+  addBackup: 'menu.addBackup'
 } as const
 
 const isShortcut = (action: MenuAction): action is MenuAction & ShortcutId => action in KEYMAP

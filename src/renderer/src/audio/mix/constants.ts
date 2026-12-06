@@ -83,16 +83,6 @@ export const NOISE_SEED = 12345
 export const SPREAD_LEFT_SEC = 0.013
 export const SPREAD_RIGHT_SEC = 0.021
 export const SPREAD_LOW_CUT_HZ = 300
-// Double: a copy of the voice on each side, a little late, as a second take would be.
-// Each copy's lateness wanders slowly by a millisecond or so, which bends its pitch by a
-// few cents, as a singer's would; the two sides wander at different rates so they never
-// line up. The copies' top is softened, so their "s" sounds don't spit.
-export const DOUBLE_LEFT_SEC = 0.024
-export const DOUBLE_RIGHT_SEC = 0.033
-export const DOUBLE_WANDER_SEC = 0.0015
-export const DOUBLE_LEFT_HZ = 0.37
-export const DOUBLE_RIGHT_HZ = 0.53
-export const DOUBLE_TOP_HZ = 6000
 // Safety limiter: just under full scale, effectively brick-wall.
 export const LIMITER_THRESHOLD_DB = -1
 export const LIMITER_RATIO = 20

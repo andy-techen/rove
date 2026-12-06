@@ -11,6 +11,18 @@ const clip = (file: string, offset = 0, duration = 4) => ({
 })
 
 describe('vocalClipsOf', () => {
+  it('leaves out backups Rove made, which only repeat the lead', () => {
+    const lead = { role: 'vocal', part: 'lead', clips: [clip('audio/take-001.wav', 1, 3)] }
+    const made = { of: 'lead', voice: 'above', variant: 0 }
+    const backup = {
+      role: 'vocal',
+      part: 'harmony',
+      made,
+      clips: [clip('audio/take-001.wav', 1, 2)]
+    }
+    expect(vocalClipsOf({ version: 2, tracks: [lead, backup] })).toHaveLength(1)
+  })
+
   it('lists vocal clips only, keeping each track’s part and the key it was sung in', () => {
     const manifest = {
       version: 2,

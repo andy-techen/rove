@@ -14,6 +14,8 @@ const state = (overrides: Partial<MenuState> = {}): MenuState => ({
   canSyncHarmony: false,
   canBestTake: false,
   vocalPart: null,
+  canAddBackup: false,
+  onBackup: false,
   ...overrides
 })
 const enabled = (items: ReturnType<typeof contextMenu>) =>
@@ -55,6 +57,17 @@ describe('contextMenu', () => {
     expect(rows('lead')).toContain('makeHarmony')
     expect(rows('lead')).not.toContain('makeLead')
     expect(rows('harmony')).toContain('makeLead')
+  })
+
+  it('offers a backup where one can be made from the track', () => {
+    const shows = (canAddBackup: boolean) =>
+      enabled(contextMenu('track', state({ canAddBackup }))).includes('addBackup')
+    expect([shows(true), shows(false)]).toEqual([true, false])
+  })
+
+  it('keeps a backup’s clips whole, as they follow its lead', () => {
+    const clips = state({ onBackup: true, canSplit: true, selectedClips: 2 })
+    expect(enabled(contextMenu('clip', clips))).toEqual(['cut', 'copy', 'deleteClip'])
   })
 
   it('shows no part to switch to on a music track', () => {

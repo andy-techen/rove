@@ -631,7 +631,13 @@ export function useTransport(
       fromSec,
       startAt
     )
-    const vocalNodes = scheduleClips(ctx, clipsOf('vocal', trackId), fromSec, startAt)
+    // A backup made from the take being sung again would play the old take over it.
+    const vocalNodes = scheduleClips(
+      ctx,
+      clipsOf('vocal', trackId, (t) => t.made?.of !== trackId),
+      fromSec,
+      startAt
+    )
     // When the music runs out, so does the take.
     onAllEnded(backingNodes, () => onEndedRef.current())
     const peaks = new PeakAccumulator(LIVE_BUCKET_SAMPLES)

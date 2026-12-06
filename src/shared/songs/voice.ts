@@ -75,7 +75,8 @@ const isSeconds = (n: unknown): n is number => typeof n === 'number' && Number.i
 
 /**
  * Every vocal clip in a project.json, lead and harmony. Malformed clips are left out, and a
- * clip copied to another spot on the timeline counts once: it's the same singing.
+ * clip copied to another spot on the timeline counts once: it's the same singing. Backups
+ * Rove made from a lead are left out too: they're the lead's singing again.
  */
 export function vocalClipsOf(manifest: unknown): VocalClip[] {
   const m = manifest as { tracks?: unknown } | null
@@ -83,8 +84,8 @@ export function vocalClipsOf(manifest: unknown): VocalClip[] {
   const clips: VocalClip[] = []
   const seen = new Set<string>()
   for (const track of m.tracks as unknown[]) {
-    const tr = track as { role?: unknown; part?: unknown; clips?: unknown } | null
-    if (!tr || !Array.isArray(tr.clips) || tr.role !== 'vocal') continue
+    const tr = track as { role?: unknown; part?: unknown; made?: unknown; clips?: unknown } | null
+    if (!tr || !Array.isArray(tr.clips) || tr.role !== 'vocal' || tr.made) continue
     const part = tr.part === 'harmony' ? 'harmony' : 'lead'
     for (const clip of tr.clips as unknown[]) {
       const c = clip as {

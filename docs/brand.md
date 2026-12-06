@@ -46,7 +46,7 @@ A warm, encouraging friend at an open mic.
 
 1. **Controls describe what you hear, not how audio engineering works.** "Space," not
    "reverb decay."
-2. **Smart defaults by track role.** Lead, Harmony and Backing Track each start from
+2. **Smart defaults by track role.** Lead, Backup and Backing Track each start from
    sensible settings.
 3. **Nothing can sound broken.** Every slider maps to safe ranges under the hood.
 4. **Configurable, not just presets.** Plain-language sliders up front, an "Advanced"

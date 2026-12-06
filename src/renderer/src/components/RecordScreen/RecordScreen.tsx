@@ -36,6 +36,7 @@ import { Microphone } from '../../state/transport/useMicrophone'
 import { useRecordingPrefs } from '../../state/transport/useRecordingPrefs'
 import { useTransport } from '../../state/transport/useTransport'
 import { grownBy, useBottomPanelHeight } from '../../state/ui/sidePanels'
+import { BackupPicker } from '../BackupPicker'
 import { ExportDialog } from '../ExportDialog'
 import { Timeline } from '../Timeline'
 import { TabInfo, TopBar } from '../TopBar'
@@ -45,6 +46,7 @@ import { SidePanels } from './SidePanels'
 import { TransportBar } from './TransportBar'
 import { beatControls, songTiming } from './songTiming'
 import { useBeatPlayer } from './useBeatPlayer'
+import { useBackups } from './useBackups'
 import { useContextMenu } from './useContextMenu'
 import { useDrags } from './useDrags'
 import { useInstrumentals } from './useInstrumentals'
@@ -245,6 +247,8 @@ export function RecordScreen({
     musicTempo: timing.musicTempo
   })
 
+  const backups = useBackups({ song, canEdit, selection, songKey })
+
   const kindOfSelected = open?.data.tracks.filter(
     (t) => t.role === open.data.tracks.find((s) => s.id === selectedTrackId)?.role
   )
@@ -269,7 +273,9 @@ export function RecordScreen({
             isEnabled('bestTake', plan) &&
             ((selection.selected !== null && isBestTakeLine(open.data, selection.selected)) ||
               (oneClip !== null && canBestTakeClip(open.data, oneClip))),
-          vocalPart: selectedVocal ? (selectedVocal.part ?? 'lead') : null
+          vocalPart: selectedVocal && !selectedVocal.made ? (selectedVocal.part ?? 'lead') : null,
+          canAddBackup: !!selectedVocal && !selectedVocal.made && selectedVocal.clips.length > 0,
+          onBackup: !!selectedVocal?.made
         }
       : null
   )
@@ -284,7 +290,8 @@ export function RecordScreen({
     oneClip,
     // Navigation follows the selected clip's track, else the selected track, else every track.
     navTrack: selection.selected?.trackId ?? selectedTrackId,
-    behindDialog: exportOpen,
+    behindDialog: exportOpen || backups.picking !== null,
+    addBackup: backups.add,
     bestTake: () => {
       const clip = selection.selected
       if (!open || !clip) return
@@ -443,7 +450,8 @@ export function RecordScreen({
                 ? { trackId: polishTrack.id, place: instrumentals.place }
                 : null
             }
-            onAddVocal={song.addVocalTrack}
+            onAddVocal={(part) => (part === 'harmony' ? backups.add() : song.addVocalTrack(part))}
+            onBackupLine={backups.toggleLine}
             onMix={(trackId, change) => {
               if (!open) return
               const field = Object.keys(change).join()
@@ -522,6 +530,14 @@ export function RecordScreen({
         )}
       </div>
 
+      {backups.picking && (
+        <BackupPicker
+          leadName={backups.picking.name}
+          hasKey={backups.hasKey}
+          onPick={backups.pick}
+          onClose={backups.close}
+        />
+      )}
       {exportOpen && (
         <ExportDialog
           state={exporter.state}

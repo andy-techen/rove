@@ -247,6 +247,23 @@ the main process side is `ipc/songs/export.ts`, `exportsLibrary.ts` and `exportT
   copy… and Delete go through the same lookup; Delete moves the file to the Trash.
 - Clear all data keeps the list, as it keeps the songs.
 
+## Backups Rove sings follow their lead
+
+A backup the singer adds from the picker (`BackupPicker`) is a vocal track with `made`:
+which lead it sings from, in which voice, and where it's off.
+
+- Its clips are the lead's clips minus the `off` spans (`state/song/project/backups.ts`).
+  Every edit passes through `withBackupsInStep` in `useSong`, so a new take or a trim
+  on the lead reaches its backups. Deleting or trimming a backup's own clip turns
+  that stretch off instead.
+- Its lane shows the lead's lines (`backupLines`, from Best take's `linesIn`), and a
+  click turns a line on or off (`withBackupSpan`). Rove's first choice
+  (`suggestedOff`) builds the song up: the backup joins the lines that come back,
+  from their second time, or the second half without synced lyrics.
+- It plays a copy rendered in memory (`processedAudio`): the lead's take as tuned,
+  sung again by `audio/backup/backupVoice.ts`, then levelled as the backup asks. Until
+  that's ready it waits, rather than play the lead's own take twice.
+
 ## Auto polish learns the singer's taste from finished songs
 
 Auto polish (premium) saves what it heard (`reading`) with each suggestion on the track.
@@ -288,11 +305,12 @@ harmony `HARMONY_UNDER_LEAD_DB` under the lead.
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `engine/`     | The AudioContext, mic devices and input, recorder setup, lining takes up                                                                        |
 | `mix/`        | The live graph: per-track gain, pan, mute and tone; playback; metronome clicks; meters and waveform peaks                                       |
-| `polish/`     | Polish settings mapped to the noise gate, EQ, compressor, de-esser, reverb, width and double; line levelling rendered offline                   |
+| `polish/`     | Polish settings mapped to the noise gate, EQ, compressor, de-esser, reverb and width; line levelling rendered offline                           |
 | `pitch/`      | Sung-note detection, key finding, tuned copies rendered offline                                                                                 |
 | `voice/`      | The voice profile: reading takes, summing what each played window adds (time per note, held notes, tone), adding summaries up; runs in a worker |
 | `separation/` | Vocal removal: SCNet in a worker with onnxruntime-web, on the CPU's threads                                                                     |
 | `takes/`      | Best take: lines across several takes, and the best take for each                                                                               |
+| `backup/`     | Backups Rove sings from a lead: the same notes a little late, or a harmony a third above or below in the song's key, rendered offline           |
 | `music/`      | Beat tracking, time-stretch and pitch-shift for the backing track, chord detection; instrumentals' guitar, sampled piano and drums              |
 | `export/`     | Offline mixdown and loudness levelling                                                                                                          |
 | `encode/`     | WAV and MP3 encoding (takes and exports)                                                                                                        |

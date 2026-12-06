@@ -102,7 +102,7 @@
       "unclear": "Couldn't hear the beat clearly, so it stays as it is."
     },
     "harmonySync": {
-      "apply": "Sync harmony",
+      "apply": "Sync to lead",
       "timing": "Moves each phrase to meet your lead",
       "volume": "Sets the volume just under your lead",
       "both": "Moves each phrase to meet your lead and sets the volume just under it",
@@ -139,9 +139,9 @@
     "addBackingRow": "Add backing",
     "addVocal": "Add vocal",
     "addLead": "Add a lead vocal",
-    "addHarmony": "Add a harmony",
+    "addHarmony": "Add a backup vocal",
     "lead": "Lead",
-    "harmony": "Harmony",
+    "harmony": "Backup",
     "noMusic": "No music",
     "recordWithoutMusic": "Sing without music",
     "vocalDetail": "{part} · {length}",
@@ -154,7 +154,8 @@
     "recordedDetail": "Recorded · {length}",
     "detailGuitar": "Instrumental · Guitar",
     "detailPiano": "Instrumental · Piano",
-    "detailBeats": "Instrumental · Beats"
+    "detailBeats": "Instrumental · Beats",
+    "madeBackup": "{voice} · from {lead}"
   },
   "track": {
     "record": "Record {name}",
@@ -164,6 +165,7 @@
     "restart": "Retake on {name}",
     "restartTitle": "Retake",
     "cantRecordImported": "This is a music file. Record on a new track.",
+    "cantRecordBackup": "Rove sings this backup from your lead. Record on a new track.",
     "cantRecordChords": "This is an instrumental. Record on a new track.",
     "select": "Select {name}",
     "selectMusic": "Select {name} · {detail}",
@@ -212,7 +214,7 @@
       "done": "Auto-polished.",
       "doneTaste": "Auto-polished, the way you usually like it.",
       "volumeLead": "Your voice now sits just over the music.",
-      "volumeHarmony": "This harmony now sits just under the lead.",
+      "volumeHarmony": "This backup now sits just under the lead.",
       "tasteUp": "You usually like this a little higher, so Rove set it there.",
       "tasteDown": "You usually like this a little lower, so Rove set it there.",
       "tooShort": "Sing a little more, then Rove can listen.",
@@ -254,10 +256,6 @@
         "label": "Space",
         "hint": "Places the voice in a room"
       },
-      "double": {
-        "label": "Double",
-        "hint": "Adds a soft copy of your voice either side, for a fuller sound"
-      },
       "deEss": {
         "label": "Smoothness",
         "hint": "Softens sharp “s” and “t” sounds"
@@ -282,7 +280,6 @@
       "reverbMix": "Reverb mix",
       "reverbDecaySec": "Reverb decay",
       "spreadMix": "Width",
-      "doubleMix": "Double level",
       "tuneStrength": "Correction",
       "retuneMs": "Retune speed"
     },
@@ -301,7 +298,6 @@
       "reverbMix": "How much room sound is mixed in",
       "reverbDecaySec": "How long the room sound rings on",
       "spreadMix": "How wide the voice spreads either side",
-      "doubleMix": "How loud the copies either side are",
       "tuneStrength": "How far notes move to the key",
       "retuneMs": "How fast notes snap to pitch"
     },
@@ -344,10 +340,11 @@
     "renameTrack": "Rename Track",
     "removeTrack": "Remove Track",
     "lineUp": "Line Up",
-    "syncHarmony": "Sync Harmony",
+    "syncHarmony": "Sync to Lead",
     "bestTake": "Best Take",
-    "makeHarmony": "Make Harmony",
+    "makeHarmony": "Make Backup",
     "makeLead": "Make Lead",
+    "addBackup": "Add Backup…",
     "exportProject": "Export Project…",
     "importProject": "Import Project…",
     "recentSongs": "Recent Songs"
@@ -524,8 +521,8 @@
     "afterTake": {
       "lineUp": "Let Rove line up takes",
       "lineUpHint": "Nudges each take into time with the music.",
-      "syncHarmony": "Let Rove sync harmonies",
-      "syncHarmonyHint": "Matches each harmony to the lead without asking.",
+      "syncHarmony": "Let Rove sync backups",
+      "syncHarmonyHint": "Matches each backup to the lead without asking.",
       "polish": "Auto-polish each take",
       "polishHint": "Sets Polish after each take, replacing your own tweaks.",
       "bestTake": "Use Rove's best take",
@@ -1144,5 +1141,45 @@
     "songbook": "Songbook",
     "recent": "Recent songs",
     "openSong": "Open {name}"
+  },
+  "backup": {
+    "title": "Add a backup to {lead}",
+    "close": "Close",
+    "suggested": "Rove's pick",
+    "needsKey": "Harmonies follow the song's key. Add music so Rove can hear it.",
+    "trackName": "{lead} backup",
+    "added": "Rove added a backup that builds through your song. Click a line on it to turn it on or off.",
+    "lineOn": "Backup on for this line. Click to turn it off.",
+    "lineOff": "Backup off for this line. Click to turn it on.",
+    "lines": "Lines the backup sings",
+    "choices": {
+      "sing": {
+        "label": "Sing it yourself",
+        "hint": "Record another take on a new lane. Rove keeps it in time with your lead and tucks it under you."
+      },
+      "same": {
+        "label": "Same notes",
+        "hint": "A second voice singing your line with you, for a fuller sound."
+      },
+      "above": {
+        "label": "Harmony above",
+        "hint": "A voice singing a harmony above your melody, in the song's key."
+      },
+      "below": {
+        "label": "Harmony below",
+        "hint": "A voice singing a harmony below your melody, in the song's key."
+      }
+    },
+    "voices": {
+      "same": {
+        "label": "Same notes"
+      },
+      "above": {
+        "label": "Harmony above"
+      },
+      "below": {
+        "label": "Harmony below"
+      }
+    }
   }
 }

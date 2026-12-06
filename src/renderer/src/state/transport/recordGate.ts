@@ -42,10 +42,12 @@ interface RecordableLane {
   id: string
   role: 'vocal' | 'backing' | 'chords'
   imported: boolean
+  /** Set on a backup Rove makes, which sings its lead's takes rather than its own. */
+  backup?: unknown
 }
 
 const canTakeRecording = (lane: RecordableLane): boolean =>
-  lane.role === 'vocal' || (lane.role === 'backing' && !lane.imported)
+  (lane.role === 'vocal' && !lane.backup) || (lane.role === 'backing' && !lane.imported)
 
 /**
  * Where the record key records: the selected track if a take can go on it (a vocal, or
@@ -54,5 +56,5 @@ const canTakeRecording = (lane: RecordableLane): boolean =>
 export function recordTarget(lanes: RecordableLane[], selectedId: string | null): string | null {
   const selected = lanes.find((lane) => lane.id === selectedId)
   if (selected && canTakeRecording(selected)) return selected.id
-  return lanes.find((lane) => lane.role === 'vocal')?.id ?? null
+  return lanes.find((lane) => lane.role === 'vocal' && !lane.backup)?.id ?? null
 }
