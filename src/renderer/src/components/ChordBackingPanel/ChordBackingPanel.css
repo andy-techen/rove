@@ -77,6 +77,65 @@ section.panel.chord-backing-panel {
   gap: var(--space-1);
 }
 
+/* A way of playing and the caret that opens its styles read as one control. */
+.feel-family {
+  display: inline-flex;
+}
+
+.feel-family .feel-more {
+  padding-inline: var(--space-1);
+}
+
+.feel-menu {
+  position: fixed;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: max-content;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised-hover);
+}
+
+.feel-style {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--size-control-md);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.feel-style:hover,
+.feel-style:focus-visible {
+  background: var(--hover-fill);
+  outline: none;
+}
+
+.feel-style[aria-checked='true'] {
+  background: var(--color-accent-wash);
+}
+
+.feel-style-check {
+  display: flex;
+  width: var(--size-icon-secondary);
+  color: var(--color-accent-text);
+}
+
+.feel-style-hint {
+  margin-left: auto;
+  padding-left: var(--space-6);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
 /* Separates how the bars are played from what's done to them (split, keep, remove). */
 .chart-tools-divider {
   align-self: stretch;

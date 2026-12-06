@@ -1,5 +1,11 @@
 import type { Band } from './voiceBands'
 
+// Hashed noise
+// The well-known one-line hash from shader code: big, unrelated factors make the
+// fractional part look random, yet the same input always gives the same output.
+export const HASH_FREQUENCY = 12.9898
+export const HASH_SCALE = 43758.5453
+
 // Analysis copies
 // Analysis (pitch, key) only needs the low end of a voice or song, so it runs on a
 // copy filtered and thinned out to roughly this rate: far less work, same answer.

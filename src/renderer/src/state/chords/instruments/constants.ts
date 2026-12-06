@@ -39,7 +39,7 @@ export const A_ROOT = 9
 export const UP_STRUM_LOWEST_STRING = 2
 // A new chord is struck a little harder, so the change is heard.
 export const STRUM_CHANGE_ACCENT = 1
-// Each fingerpicked step is half a beat.
+// Each fingerpicked or driving step is half a beat.
 export const PICK_STEP_BEATS = 0.5
 // A barre is drawn when one finger plainly holds several strings: the lowest fret
 // used, on strings at least this far apart (so two neighbouring notes aren't one).
@@ -50,6 +50,20 @@ export const BARRE_MIN_SPAN = 3
 // Players never strike two notes exactly alike: a small, repeatable variation in level.
 export const VARIATION = 0.08
 export const GOLDEN = 0.618034
+// A strum or pick lands a few milliseconds either side of the beat, never enough to
+// sound late. The first stroke of a bar or of a new chord is always on time.
+export const LOOSEN_STROKE_SEC = 0.006
+// Songs move in phrases of four bars. A phrase's first bar is played in full, with its
+// first beat struck as hard as a chord change; later bars let light strokes go.
+export const PHRASE_BARS = 4
+// Of the light strokes a player keeps, some are only brushed: the top few strings,
+// softer.
+export const BRUSH_CHANCE = 0.25
+export const BRUSH_STRINGS = 3
+export const BRUSH_LEVEL = 0.6
+// Each choice about a stroke draws its own noise, so its level, timing, whether it's
+// played and whether it's brushed don't move together.
+export const STROKE_NOISE = { level: 0, time: 0.25, skip: 0.5, brush: 0.75 } as const
 
 // Drums
 
@@ -72,12 +86,8 @@ export const BEAT_PRECISION = 1000
 // time it renders.
 export const LOOSEN_SEC = 0.004
 export const LOOSEN_VELOCITY = 0.08
-// The well-known one-line hash from shader code: big, unrelated factors make the
-// fractional part look random, yet the same input always gives the same output.
-export const HASH_FREQUENCY = 12.9898
-export const HASH_SCALE = 43758.5453
-// Each bar's hits get their own run of wobbles: more than a bar ever holds.
-export const HITS_PER_BAR_SEED = 64
+// Each bar's hits and strokes get their own run of wobbles: more than a bar ever holds.
+export const SEEDS_PER_BAR = 64
 
 // Previews and the beat pad
 

@@ -15,6 +15,7 @@ export type {
   MyBeat,
   PadDrum,
   PadHit,
+  GuitarFeel,
   PianoFeel,
   Project,
   SongTempo,

@@ -10,15 +10,14 @@ import {
   PadHit,
   Project
 } from '../../song/project'
+import { hashNoise } from '../../../audio/dsp/noise'
 import { ChartPlace, ChartTimeline, barGrid } from '../chart/chart'
 import {
   BEAT_PRECISION,
   EIGHTHS_PER_BEAT,
   FILL_FROM_LEVEL,
   FILL_STEP,
-  HASH_FREQUENCY,
-  HASH_SCALE,
-  HITS_PER_BAR_SEED,
+  SEEDS_PER_BAR,
   LOOSEN_SEC,
   LOOSEN_VELOCITY,
   OFFBEAT_HAT,
@@ -180,25 +179,20 @@ export const beatName = (beats: BeatChart, part: BarBeat): string => {
   return t(`beats.${part as BeatPart}`)
 }
 
-const wobble = (n: number): number => {
-  const x = Math.sin(n * HASH_FREQUENCY) * HASH_SCALE
-  // From 0..1 to -1..1.
-  return (x - Math.floor(x)) * 2 - 1
-}
 /** Every drum hit the parts play, in time order, on the song's bars. */
 export function beatHits(timeline: ChartTimeline, beats: BeatChart): DrumHit[] {
   const beatsPerBar = timeline.beatsPerBar as BeatsPerBar
   const barSec = timeline.secPerBeat * beatsPerBar
   const hits = beats.parts.flatMap((part, b) =>
     stepsFor(beats, beatsPerBar, part).map((step, i) => {
-      const n = b * HITS_PER_BAR_SEED + i
+      const n = b * SEEDS_PER_BAR + i
       return {
         time: Math.max(
           timeline.startSec,
-          timeline.startSec + b * barSec + step.at * timeline.secPerBeat + wobble(n) * LOOSEN_SEC
+          timeline.startSec + b * barSec + step.at * timeline.secPerBeat + hashNoise(n) * LOOSEN_SEC
         ),
         voice: step.voice,
-        velocity: Math.min(1, step.level * (1 + wobble(n + 0.5) * LOOSEN_VELOCITY))
+        velocity: Math.min(1, step.level * (1 + hashNoise(n + 0.5) * LOOSEN_VELOCITY))
       }
     })
   )
