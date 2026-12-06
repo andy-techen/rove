@@ -569,7 +569,13 @@ describe('a backup lane', () => {
 })
 
 describe('the backup picker', () => {
-  const picker = (hasKey: boolean) => ({ leadId: 'v1', hasKey, onPick: vi.fn(), onClose: vi.fn() })
+  const picker = (hasKey: boolean, making: 'above' | null = null) => ({
+    leadId: 'v1',
+    hasKey,
+    making,
+    onPick: vi.fn(),
+    onClose: vi.fn()
+  })
 
   it('opens by the lead and adds the kind picked', async () => {
     const backupPicker = picker(true)
@@ -589,5 +595,13 @@ describe('the backup picker', () => {
     expect(
       screen.getByRole('button', { name: new RegExp(t('backup.choices.same.label')) })
     ).toBeEnabled()
+  })
+
+  it('says Rove is singing the one picked, and waits for it', () => {
+    renderTimeline({ backupPicker: picker(true, 'above') })
+    expect(screen.getByRole('button', { name: new RegExp(t('backup.making')) })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: new RegExp(t('backup.choices.same.label')) })
+    ).toBeDisabled()
   })
 })

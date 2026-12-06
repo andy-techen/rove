@@ -22,6 +22,8 @@ interface Props {
   leadId: string
   /** Harmonies follow the song's key; without one, only the others can be made. */
   hasKey: boolean
+  /** The backup Rove is singing; the choices wait until it's added. */
+  making: BackupChoice | null
   onPick(choice: BackupChoice): void
   onClose(): void
 }
@@ -32,6 +34,7 @@ export function BackupPicker({
   anchorIn,
   leadId,
   hasKey,
+  making,
   onPick,
   onClose
 }: Props): React.JSX.Element {
@@ -57,6 +60,7 @@ export function BackupPicker({
       className={cx('backup-picker', raised)}
       role="group"
       aria-label={t('backup.title', { lead: leadName })}
+      aria-busy={making !== null}
       // Runtime geometry: measured against the lead's name on screen.
       style={place ?? { visibility: 'hidden' }}
       // Pressing in it isn't a click on the lane (a seek) or the start of a box.
@@ -70,7 +74,7 @@ export function BackupPicker({
             <button
               type="button"
               className="backup-choice-button"
-              disabled={blocked}
+              disabled={blocked || making !== null}
               title={blocked ? t('backup.needsKey') : undefined}
               onClick={() => onPick(choice)}
             >
@@ -78,8 +82,12 @@ export function BackupPicker({
                 {choice === SUGGESTED && <Icon name="sparkle" size="secondary" />}
               </span>
               {t(`backup.choices.${choice}.label`)}
-              {choice === SUGGESTED && (
-                <span className="backup-choice-pick">{t('backup.suggested')}</span>
+              {choice === making ? (
+                <span className="backup-choice-pick">{t('backup.making')}</span>
+              ) : (
+                choice === SUGGESTED && (
+                  <span className="backup-choice-pick">{t('backup.suggested')}</span>
+                )
               )}
             </button>
             <HelpTip text={t(`backup.choices.${choice}.hint`)} />

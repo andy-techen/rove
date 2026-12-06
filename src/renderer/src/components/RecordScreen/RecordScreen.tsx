@@ -12,7 +12,7 @@ import { usePlan } from '../../state/license/useFeature'
 import { useChordBacking } from '../../state/chords/instruments/useChordBacking'
 import { useChords } from '../../state/chords/heard/useChords'
 import { chordsToSingTo } from '../../state/chords/chart/chart'
-import { useProcessedAudio } from '../../state/processing/processedAudio'
+import { processProject, useProcessedAudio } from '../../state/processing/processedAudio'
 import { useSongKey } from '../../state/processing/songKey'
 import { useAutoPolish } from '../../state/processing/useAutoPolish'
 import { useBestTake } from '../../state/processing/useBestTake'
@@ -94,11 +94,8 @@ export function RecordScreen({
   const plan = usePlan()
   const songChords = useChords(open?.data, audio)
   const singTo = open ? chordsToSingTo(open.data, songChords.chords) : []
-  const { processed, waiting } = useProcessedAudio(open?.data, audio, {
-    key: songKey,
-    plan,
-    chords: singTo
-  })
+  const hearing = { key: songKey, plan, chords: singTo }
+  const { processed, waiting } = useProcessedAudio(open?.data, audio, hearing)
   const { beat, file: beatFile } = useBeat(open?.data, audio)
   const chordBacking = useChordBacking(open?.data)
   const timing = songTiming(open?.data, beatFile, beat)
@@ -252,7 +249,13 @@ export function RecordScreen({
     musicTempo: timing.musicTempo
   })
 
-  const backups = useBackups({ song, canEdit, selection, songKey })
+  const backups = useBackups({
+    song,
+    canEdit,
+    selection,
+    songKey,
+    prepare: (project) => processProject(project, audio, hearing)
+  })
 
   const kindOfSelected = open?.data.tracks.filter(
     (t) => t.role === open.data.tracks.find((s) => s.id === selectedTrackId)?.role
@@ -460,6 +463,7 @@ export function RecordScreen({
               backups.picking && {
                 leadId: backups.picking.id,
                 hasKey: backups.hasKey,
+                making: backups.making,
                 onPick: backups.pick,
                 onClose: backups.close
               }

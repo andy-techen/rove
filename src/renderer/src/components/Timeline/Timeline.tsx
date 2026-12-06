@@ -108,6 +108,7 @@ interface Props {
   backupPicker?: {
     leadId: string
     hasKey: boolean
+    making: BackupChoice | null
     onPick(choice: BackupChoice): void
     onClose(): void
   } | null
@@ -939,6 +940,7 @@ export function Timeline({
           anchorIn={lanesRef}
           leadId={backupLead.id}
           hasKey={backupPicker.hasKey}
+          making={backupPicker.making}
           onPick={backupPicker.onPick}
           onClose={backupPicker.onClose}
         />

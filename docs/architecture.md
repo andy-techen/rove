@@ -256,10 +256,8 @@ which lead it sings from, in which voice, and where it's off.
   Every edit passes through `withBackupsInStep` in `useSong`, so a new take or a trim
   on the lead reaches its backups. Deleting or trimming a backup's own clip turns
   that stretch off instead.
-- Its clips can only be trimmed or deleted, never moved. Rove's first choice
-  (`suggestedOff`, over the lead's lines from Best take's `linesIn`) builds the song up:
-  the backup joins the lines that come back, from their second time, or the second half
-  without synced lyrics.
+- It starts everywhere the lead sings; the singer deletes or trims the parts they
+  don't want. Its clips can only be trimmed or deleted, never moved.
 - It plays a copy rendered in memory (`processedAudio`): the lead's take as tuned,
   sung again by `audio/backup/backupVoice.ts`, then levelled as the backup asks. A
   harmony sings to the chords an instrumental's chart plays, the chords Rove hears in
@@ -269,7 +267,9 @@ which lead it sings from, in which voice, and where it's off.
   the lead's vibrato. Until that's ready it waits, rather than play the lead's own take
   twice.
 - The singer picks Double, Harmony above or Harmony below; the lane is named Double or
-  Harmony either way, numbered from the second on the same lead.
+  Harmony either way, numbered from the second on the same lead. `useBackups` renders
+  the new backup first (`processProject`, which fills the render cache) and adds the
+  lane once it's sung, so it sounds right as soon as it appears.
 
 ## Auto polish learns the singer's taste from finished songs
 

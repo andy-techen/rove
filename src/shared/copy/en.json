@@ -1166,7 +1166,9 @@
       "same": "Double",
       "harmony": "Harmony"
     },
-    "added": "Rove added a backup that builds through your song. Delete any part you don't want.",
+    "added": "Rove added a backup everywhere you sing. Delete any part you don't want.",
+    "making": "Singing it…",
+    "failed": "Rove couldn't sing that backup. Try again.",
     "choices": {
       "same": {
         "label": "Double",

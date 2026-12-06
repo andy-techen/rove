@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { t } from '@shared/copy'
 import type { SongKey } from '../../audio/pitch/key'
-import { backupLeadFor, withSuggestedBackup } from '../../state/song/newBackup'
-import { Track, withNewTrack } from '../../state/song/project'
+import { backupLeadFor, withNewBackup } from '../../state/song/newBackup'
+import { Project, Track, withNewTrack } from '../../state/song/project'
 import type { Song } from '../../state/song/useSong'
 import { showSnack } from '../../state/ui/snackbar'
 import type { BackupChoice } from '../Timeline'
@@ -13,11 +13,15 @@ interface Options {
   canEdit: boolean
   selection: SongSelection
   songKey: SongKey | null
+  /** Renders what `project` plays, so a new backup sounds right the moment it's shown. */
+  prepare(project: Project): Promise<unknown>
 }
 
 export interface Backups {
   /** The lead the picker is open for, if it is. */
   picking: Track | null
+  /** The backup Rove is singing for the picker, before its lane is added. */
+  making: BackupChoice | null
   hasKey: boolean
   /** Opens the picker for the selected lead; with no singing to back up, adds a lane to sing on. */
   add(): void
@@ -26,10 +30,24 @@ export interface Backups {
 }
 
 /** Adding backups to a lead. */
-export function useBackups({ song, canEdit, selection, songKey }: Options): Backups {
+export function useBackups({ song, canEdit, selection, songKey, prepare }: Options): Backups {
   const [leadId, setLeadId] = useState<string | null>(null)
+  const [making, setMaking] = useState<BackupChoice | null>(null)
+  // Closing the picker or picking again drops a backup Rove is still singing.
+  const attempt = useRef(0)
+  // The song as it is when the singing finishes, so edits made meanwhile are kept.
+  const latest = useRef(song)
+  useEffect(() => {
+    latest.current = song
+  })
   const open = song.song
   const picking = open?.data.tracks.find((t) => t.id === leadId) ?? null
+
+  const stop = (): void => {
+    attempt.current++
+    setLeadId(null)
+    setMaking(null)
+  }
 
   const singOne = (): void => {
     if (!open) return
@@ -40,6 +58,7 @@ export function useBackups({ song, canEdit, selection, songKey }: Options): Back
 
   return {
     picking,
+    making,
     hasKey: songKey !== null,
     add: () => {
       if (!canEdit || !open) return
@@ -48,20 +67,30 @@ export function useBackups({ song, canEdit, selection, songKey }: Options): Back
       else singOne()
     },
     pick: (choice) => {
-      setLeadId(null)
-      if (!canEdit || !open || !picking) return
-      if (choice === 'sing') return singOne()
-      const { project, track } = withSuggestedBackup(
-        open.data,
-        picking.id,
-        choice,
-        song.audio,
-        open.data.lyrics ?? null
-      )
-      song.edit(project)
-      selection.selectOnlyTrack(track.id)
-      showSnack(t('backup.added'), 'done')
+      if (!canEdit || !open || !picking || choice === 'sing') {
+        stop()
+        if (choice === 'sing') singOne()
+        return
+      }
+      const lead = picking.id
+      const mine = ++attempt.current
+      setMaking(choice)
+      prepare(withNewBackup(open.data, lead, choice).project)
+        .then(() => {
+          const now = latest.current
+          if (attempt.current !== mine || !now.song) return
+          const { project, track } = withNewBackup(now.song.data, lead, choice)
+          now.edit(project)
+          selection.selectOnlyTrack(track.id)
+          stop()
+          showSnack(t('backup.added'), 'done')
+        })
+        .catch(() => {
+          if (attempt.current !== mine) return
+          stop()
+          showSnack(t('backup.failed'), 'problem')
+        })
     },
-    close: () => setLeadId(null)
+    close: stop
   }
 }
