@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { bufferOf, join, silence, voice } from '../../test/signals'
-import { createProject, withRecordedClip } from './project'
+import { createProject, withBackup, withRecordedClip } from './project'
 import { t } from '@shared/copy'
-import { withBackup } from './project'
-import { backupLeadFor, backupName, suggestedOff, withSuggestedBackup } from './newBackup'
+import { backupLeadFor, suggestedOff, withSuggestedBackup } from './newBackup'
 
 const RATE = 24000
 // Two sung lines with a pause between: 0.5–2.5 s and 3.5–5.5 s.
@@ -31,7 +30,7 @@ describe('withSuggestedBackup', () => {
     const lead = base.tracks[0].id
     const take = { file: 'a.wav', start: 0, offset: 0, duration: 6 }
     const sung1 = withRecordedClip(base, lead, take)
-    const { track } = withSuggestedBackup(sung1, lead, 'same', 'Backup', { 'a.wav': sung }, null)
+    const { track } = withSuggestedBackup(sung1, lead, 'same', { 'a.wav': sung }, null)
     expect(track.clips.map((c) => [c.start, c.start + c.duration])).toEqual([
       [expect.closeTo(3, 1), 6]
     ])
@@ -66,13 +65,17 @@ describe('backupLeadFor', () => {
   })
 })
 
-describe('backupName', () => {
-  it('names a backup by what it sings, numbered from the second of a kind', () => {
+describe('adding harmonies', () => {
+  it('sings the first above the melody and the next below, each named for its kind', () => {
     const base = createProject('Song', RATE)
     const lead = base.tracks[0].id
-    const label = t('backup.voices.above.label')
-    expect(backupName(base, lead, 'above')).toBe(label)
-    const once = withBackup(base, lead, 'above', label).project
-    expect(backupName(once, lead, 'above')).toBe(t('backup.trackName', { voice: label, number: 2 }))
+    const first = withSuggestedBackup(base, lead, 'harmony', {}, null)
+    const second = withSuggestedBackup(first.project, lead, 'harmony', {}, null)
+    const label = t('backup.choices.harmony.label')
+    expect([first.track.made?.voice, first.track.name]).toEqual(['above', label])
+    expect([second.track.made?.voice, second.track.name]).toEqual([
+      'below',
+      t('backup.trackName', { kind: label, number: 2 })
+    ])
   })
 })

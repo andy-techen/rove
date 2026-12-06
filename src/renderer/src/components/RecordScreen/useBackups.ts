@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { t } from '@shared/copy'
 import type { SongKey } from '../../audio/pitch/key'
-import { backupLeadFor, backupName, withSuggestedBackup } from '../../state/song/newBackup'
+import { backupLeadFor, withSuggestedBackup } from '../../state/song/newBackup'
 import { Track, withNewTrack } from '../../state/song/project'
 import type { Song } from '../../state/song/useSong'
 import { showSnack } from '../../state/ui/snackbar'
@@ -55,7 +55,6 @@ export function useBackups({ song, canEdit, selection, songKey }: Options): Back
         open.data,
         picking.id,
         choice,
-        backupName(open.data, picking.id, choice),
         song.audio,
         open.data.lyrics ?? null
       )

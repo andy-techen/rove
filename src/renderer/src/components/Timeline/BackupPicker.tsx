@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '@shared/copy'
-import { BACKUP_VOICES, type BackupVoice } from '../../audio/backup/backupVoice'
+import type { BackupKind } from '../../state/song/newBackup'
 import { cx } from '../ui/cx'
 import { HelpTip } from '../ui/HelpTip'
 import { Icon } from '../ui/Icon'
@@ -10,7 +10,7 @@ import { raised } from '../ui/Raised'
 import { useOutsideClose } from '../ui/useOutsideClose'
 
 /** A backup the singer sings themselves, or one Rove sings from the lead. */
-export type BackupChoice = 'sing' | BackupVoice
+export type BackupChoice = 'sing' | BackupKind
 
 // Most songs gain most from the lead sung again: the backup a record starts with.
 const SUGGESTED: BackupChoice = 'same'
@@ -50,7 +50,7 @@ export function BackupPicker({
     setPlace(placeNear(anchor.getBoundingClientRect(), size, 'start', view))
     box.querySelector('button')?.focus()
   }, [anchorIn, leadId])
-  const choices: BackupChoice[] = [...BACKUP_VOICES, 'sing']
+  const choices: BackupChoice[] = ['same', 'harmony', 'sing']
   return createPortal(
     <div
       ref={wrapper}
@@ -64,7 +64,7 @@ export function BackupPicker({
       onClick={(e) => e.stopPropagation()}
     >
       {choices.map((choice) => {
-        const blocked = !hasKey && choice !== 'sing' && choice !== 'same'
+        const blocked = !hasKey && choice === 'harmony'
         return (
           <div key={choice} className={cx('backup-choice', choice === 'sing' && 'sing')}>
             <button

@@ -77,26 +77,32 @@ export function backupLeadFor(project: Project, selectedTrackId: string | null):
   return project.tracks.find((t) => sings(t) && t.part !== 'harmony') ?? null
 }
 
+/** What the picker offers Rove to sing: the lead's own notes, or a harmony to them. */
+export type BackupKind = 'same' | 'harmony'
+
+const isKind = (voice: BackupVoice, kind: BackupKind): boolean =>
+  kind === 'same' ? voice === 'same' : voice !== 'same'
+
 /**
- * Adds a backup Rove sings from `leadId`, on where Rove suggests (`suggestedOff`), each
- * line of the lead cut halfway through the pauses around it.
+ * Adds a backup of `kind` that Rove sings from `leadId`, on where Rove suggests
+ * (`suggestedOff`), each line of the lead cut halfway through the pauses around it.
+ * Harmonies take turns above and below the melody; each is named for its kind, numbered
+ * from the second.
  */
 export function withSuggestedBackup(
   project: Project,
   leadId: string,
-  voice: BackupVoice,
-  name: string,
+  kind: BackupKind,
   audio: Record<string, AudioBuffer>,
   lyrics: SongLyrics | null
 ): { project: Project; track: Track } {
+  const before = project.tracks.filter((t) => t.made?.of === leadId && isKind(t.made.voice, kind))
+  const voice: BackupVoice = kind === 'same' ? 'same' : before.length % 2 ? 'below' : 'above'
+  const label = t(`backup.choices.${kind}.label`)
+  const name = before.length
+    ? t('backup.trackName', { kind: label, number: before.length + 1 })
+    : label
   const lead = project.tracks.find((t) => t.id === leadId)
   const lines = lead ? leadLines(lead, audio).map((l) => ({ start: l.from, end: l.to })) : []
   return withBackup(project, leadId, voice, name, suggestedOff(lines, lyrics))
-}
-
-/** A new backup's name: what it sings, numbered from the second of its kind on a lead. */
-export function backupName(project: Project, leadId: string, voice: BackupVoice): string {
-  const label = t(`backup.voices.${voice}.label`)
-  const before = project.tracks.filter((t) => t.made?.of === leadId && t.made.voice === voice)
-  return before.length ? t('backup.trackName', { voice: label, number: before.length + 1 }) : label
 }

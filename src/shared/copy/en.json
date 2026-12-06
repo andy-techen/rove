@@ -1161,35 +1161,20 @@
     "close": "Close",
     "suggested": "Rove's pick",
     "needsKey": "Harmonies follow the song's key. Add music so Rove can hear it.",
-    "trackName": "{voice} {number}",
+    "trackName": "{kind} {number}",
     "added": "Rove added a backup that builds through your song. Delete any part you don't want.",
     "choices": {
-      "sing": {
-        "label": "Sing it yourself",
-        "hint": "Record another take on a new lane. Rove keeps it in time with your lead and tucks it under you."
-      },
       "same": {
         "label": "Same notes",
         "hint": "A second voice singing your line with you, for a fuller sound."
       },
-      "above": {
-        "label": "Harmony above",
-        "hint": "A voice singing a harmony above your melody, in the song's key."
+      "harmony": {
+        "label": "Harmony",
+        "hint": "A voice singing a harmony with your melody, on the song's chords. A second harmony sings below it."
       },
-      "below": {
-        "label": "Harmony below",
-        "hint": "A voice singing a harmony below your melody, in the song's key."
-      }
-    },
-    "voices": {
-      "same": {
-        "label": "Same notes"
-      },
-      "above": {
-        "label": "Harmony above"
-      },
-      "below": {
-        "label": "Harmony below"
+      "sing": {
+        "label": "Sing it yourself",
+        "hint": "Record another take on a new lane. Rove keeps it in time with your lead and tucks it under you."
       }
     }
   }
