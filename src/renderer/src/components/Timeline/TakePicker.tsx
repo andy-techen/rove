@@ -7,7 +7,7 @@ import { cx } from '../ui/cx'
 import { Icon } from '../ui/Icon'
 import { raised } from '../ui/Raised'
 import { useOutsideClose } from '../ui/useOutsideClose'
-import { EDGE_PX, GAP_PX } from '../ui/Tooltip/constants'
+import { placeNear } from '../ui/placeNear'
 
 interface Props {
   choices: TakeChoice[]
@@ -38,14 +38,9 @@ export function TakePicker({
   useLayoutEffect(() => {
     const box = wrapper.current
     if (!box) return
-    const r = anchor.getBoundingClientRect()
-    const below = r.bottom + GAP_PX
-    const fits = below + box.offsetHeight + EDGE_PX <= window.innerHeight
-    const left = Math.min(r.left, window.innerWidth - box.offsetWidth - EDGE_PX)
-    setPlace({
-      left: Math.max(EDGE_PX, left),
-      top: fits ? below : r.top - GAP_PX - box.offsetHeight
-    })
+    const size = { width: box.offsetWidth, height: box.offsetHeight }
+    const view = { width: window.innerWidth, height: window.innerHeight }
+    setPlace(placeNear(anchor.getBoundingClientRect(), size, 'start', view))
   }, [anchor, choices.length])
   const playing = choices.find((c) => c.playing)
   return createPortal(

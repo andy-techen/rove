@@ -36,7 +36,6 @@ import { Microphone } from '../../state/transport/useMicrophone'
 import { useRecordingPrefs } from '../../state/transport/useRecordingPrefs'
 import { useTransport } from '../../state/transport/useTransport'
 import { grownBy, useBottomPanelHeight } from '../../state/ui/sidePanels'
-import { BackupPicker } from '../BackupPicker'
 import { ExportDialog } from '../ExportDialog'
 import { Timeline } from '../Timeline'
 import { TabInfo, TopBar } from '../TopBar'
@@ -452,6 +451,14 @@ export function RecordScreen({
             }
             onAddVocal={(part) => (part === 'harmony' ? backups.add() : song.addVocalTrack(part))}
             onBackupLine={backups.toggleLine}
+            backupPicker={
+              backups.picking && {
+                leadId: backups.picking.id,
+                hasKey: backups.hasKey,
+                onPick: backups.pick,
+                onClose: backups.close
+              }
+            }
             onMix={(trackId, change) => {
               if (!open) return
               const field = Object.keys(change).join()
@@ -530,14 +537,6 @@ export function RecordScreen({
         )}
       </div>
 
-      {backups.picking && (
-        <BackupPicker
-          leadName={backups.picking.name}
-          hasKey={backups.hasKey}
-          onPick={backups.pick}
-          onClose={backups.close}
-        />
-      )}
       {exportOpen && (
         <ExportDialog
           state={exporter.state}

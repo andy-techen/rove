@@ -25,6 +25,7 @@ import { ClipView, GesturePhase } from './ClipView'
 import { TakeOfferBar } from './TakeOfferBar'
 import { harmonyOfferTitle } from './harmonyOffer'
 import { BackupLines } from './BackupLines'
+import { BackupChoice, BackupPicker } from './BackupPicker'
 import { TakePicker } from './TakePicker'
 import { ClipBlockView } from './ClipBlockView'
 import { AddChoice, AddTrackRow } from './AddTrackRow'
@@ -107,6 +108,13 @@ interface Props {
   onAddVocal(part: VocalPart): void
   /** A line on a backup lane was clicked: turn the backup on or off across it. */
   onBackupLine(trackId: string, line: BackupLine): void
+  /** The kinds of backup to add, open beside the lead they'd come from. */
+  backupPicker?: {
+    leadId: string
+    hasKey: boolean
+    onPick(choice: BackupChoice): void
+    onClose(): void
+  } | null
   onMix(trackId: string, change: MixChange): void
   /** Selected clips; the last is the one clicked most recently. */
   selectedClips: ClipRef[]
@@ -173,6 +181,7 @@ export function Timeline({
   onNudgeBars,
   onAddVocal,
   onBackupLine,
+  backupPicker = null,
   onMix,
   selectedClips,
   onSelect,
@@ -252,6 +261,7 @@ export function Timeline({
   const backingTracks = tracks.filter((track) => track.role !== 'vocal')
   const vocalTracks = tracks.filter((track) => track.role === 'vocal')
   const lanesRef = useRef<HTMLDivElement>(null)
+  const backupLead = backupPicker && tracks.find((tr) => tr.id === backupPicker.leadId)
   const backingChoices: AddChoice[] = [
     { key: 'file', label: t('timeline.addBacking'), icon: 'folder', onPick: onAddBacking },
     {
@@ -936,6 +946,16 @@ export function Timeline({
           </div>
           <div className="mix-cell" />
         </div>
+      )}
+      {backupPicker && backupLead && (
+        <BackupPicker
+          leadName={backupLead.name}
+          anchorIn={lanesRef}
+          leadId={backupLead.id}
+          hasKey={backupPicker.hasKey}
+          onPick={backupPicker.onPick}
+          onClose={backupPicker.onClose}
+        />
       )}
     </section>
   )

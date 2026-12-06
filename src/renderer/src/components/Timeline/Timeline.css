@@ -687,7 +687,8 @@
 
 /* The takes a line could come from, under its take number (placed on the page, so the
    timeline's scrolling can't cut it off). */
-.take-picker {
+.take-picker,
+.backup-picker {
   position: fixed;
   z-index: 5;
   display: flex;
@@ -701,7 +702,8 @@
   cursor: default;
 }
 
-.take-choice {
+.take-choice,
+.backup-choice-button {
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -716,7 +718,8 @@
   cursor: pointer;
 }
 
-.take-choice:hover {
+.take-choice:hover,
+.backup-choice-button:hover:not(:disabled) {
   background: var(--hover-fill);
 }
 
@@ -724,7 +727,8 @@
   background: var(--color-accent-wash);
 }
 
-.take-choice-check {
+.take-choice-check,
+.backup-choice-icon {
   display: flex;
   width: var(--size-icon-secondary);
   color: var(--color-accent-text);
@@ -739,7 +743,8 @@
   font-size: var(--font-size-caption);
 }
 
-.take-choice-pick {
+.take-choice-pick,
+.backup-choice-pick {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -796,5 +801,25 @@
 }
 
 .backup-line:disabled {
+  cursor: default;
+}
+
+/* A backup's kinds: Rove's first, then singing one yourself, set a little apart. */
+.backup-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.backup-choice.sing {
+  margin-top: var(--space-2);
+}
+
+.backup-choice-button {
+  flex: 1;
+}
+
+.backup-choice-button:disabled {
+  color: var(--color-text-muted);
   cursor: default;
 }

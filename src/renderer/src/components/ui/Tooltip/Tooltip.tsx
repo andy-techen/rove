@@ -1,7 +1,8 @@
 import { ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { keyboardFocus } from '../../../state/ui/focusRing'
-import { EDGE_PX, GAP_PX, SHOW_DELAY_MS } from './constants'
+import { placeNear } from '../placeNear'
+import { SHOW_DELAY_MS } from './constants'
 import './Tooltip.css'
 
 interface Props {
@@ -69,7 +70,6 @@ export function Tooltip({ text, content, children }: Props): React.JSX.Element {
   }
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  // Centre below the control; flip above near the bottom; stay inside the window.
   useLayoutEffect(() => {
     const target = anchor.current?.firstElementChild
     const tip = bubble.current
@@ -77,13 +77,9 @@ export function Tooltip({ text, content, children }: Props): React.JSX.Element {
     const r = target.getBoundingClientRect()
     const width = content ? undefined : fittedWidth(tip)
     if (width !== undefined) tip.style.width = `${width}px`
-    const w = tip.offsetWidth
-    const h = tip.offsetHeight
-    const below = r.bottom + GAP_PX
-    const top = below + h + EDGE_PX > window.innerHeight ? r.top - GAP_PX - h : below
-    const centred = r.left + r.width / 2 - w / 2
-    const left = Math.max(EDGE_PX, Math.min(centred, window.innerWidth - w - EDGE_PX))
-    setPlace({ left, top, width })
+    const size = { width: tip.offsetWidth, height: tip.offsetHeight }
+    const view = { width: window.innerWidth, height: window.innerHeight }
+    setPlace({ ...placeNear(r, size, 'centre', view), width })
   }, [open, text, content])
 
   return (

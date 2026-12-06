@@ -6,7 +6,7 @@ import { backupLeadFor, withSuggestedBackup } from '../../state/song/backupLines
 import { Track, withBackupSpan, withNewTrack } from '../../state/song/project'
 import type { Song } from '../../state/song/useSong'
 import { showSnack } from '../../state/ui/snackbar'
-import type { BackupChoice } from '../BackupPicker'
+import type { BackupChoice } from '../Timeline'
 import type { SongSelection } from './useSongSelection'
 
 interface Options {
