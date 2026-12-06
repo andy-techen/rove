@@ -312,7 +312,7 @@ harmony `HARMONY_UNDER_LEAD_DB` under the lead.
 | `voice/`      | The voice profile: reading takes, summing what each played window adds (time per note, held notes, tone), adding summaries up; runs in a worker |
 | `separation/` | Vocal removal: SCNet in a worker with onnxruntime-web, on the CPU's threads                                                                     |
 | `takes/`      | Best take: lines across several takes, and the best take for each                                                                               |
-| `backup/`     | Backups Rove sings from a lead: the same notes a little late, or a harmony on the chords above or below, rendered offline                       |
+| `backup/`     | Backups Rove sings from a lead: a double (the same notes a little late), or a harmony on the chords above or below, rendered offline            |
 | `music/`      | Beat tracking, time-stretch and pitch-shift for the backing track, chord detection; instrumentals' guitar, sampled piano and drums              |
 | `export/`     | Offline mixdown and loudness levelling                                                                                                          |
 | `encode/`     | WAV and MP3 encoding (takes and exports)                                                                                                        |

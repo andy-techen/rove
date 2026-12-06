@@ -1165,8 +1165,8 @@
     "added": "Rove added a backup that builds through your song. Delete any part you don't want.",
     "choices": {
       "same": {
-        "label": "Same notes",
-        "hint": "A second voice singing your line with you, for a fuller sound."
+        "label": "Double",
+        "hint": "Your voice twice, for a fuller sound."
       },
       "harmony": {
         "label": "Harmony",
