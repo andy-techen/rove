@@ -65,17 +65,19 @@ describe('backupLeadFor', () => {
   })
 })
 
-describe('adding harmonies', () => {
-  it('sings the first above the melody and the next below, each named for its kind', () => {
+describe('naming backups', () => {
+  it('calls a harmony above or below just Harmony, numbered from the second', () => {
     const base = createProject('Song', RATE)
     const lead = base.tracks[0].id
-    const first = withSuggestedBackup(base, lead, 'harmony', {}, null)
-    const second = withSuggestedBackup(first.project, lead, 'harmony', {}, null)
-    const label = t('backup.choices.harmony.label')
-    expect([first.track.made?.voice, first.track.name]).toEqual(['above', label])
+    const first = withSuggestedBackup(base, lead, 'above', {}, null)
+    const second = withSuggestedBackup(first.project, lead, 'below', {}, null)
+    const double = withSuggestedBackup(second.project, lead, 'same', {}, null)
+    const harmony = t('backup.names.harmony')
+    expect([first.track.made?.voice, first.track.name]).toEqual(['above', harmony])
     expect([second.track.made?.voice, second.track.name]).toEqual([
       'below',
-      t('backup.trackName', { kind: label, number: 2 })
+      t('backup.trackName', { kind: harmony, number: 2 })
     ])
+    expect(double.track.name).toBe(t('backup.names.same'))
   })
 })

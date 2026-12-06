@@ -53,9 +53,12 @@ export const GRAIN_HOP_SEC = 0.01
 // Where there's no note (breaths, consonants), the take is laid back down unchanged in
 // grains this long either side of their centre.
 export const UNPITCHED_GRAIN_SEC = 0.005
-// A pitch mark sits on the waveform's peak within this share of a period of where the
-// last period says it should be, so marks keep to one place in each cycle.
+// Each cut through the voice is placed within this share of a period of where the last
+// period says it should be.
 export const MARK_SEARCH_PERIODS = 0.25
+// Cuts are placed by the voice with its upper harmonics filtered out above this, where
+// each cycle is one smooth swing that's easy to match with the next.
+export const MARK_GUIDE_HZ = 700
 // Where grains thin out (a voice moved down), the level is evened up to this little
 // overlap and no further, so a gap isn't blown up into noise.
 export const MIN_GRAIN_OVERLAP = 0.25

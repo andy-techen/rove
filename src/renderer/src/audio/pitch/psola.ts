@@ -1,7 +1,9 @@
 import { clamp } from '../dsp/units'
 import { hann } from '../dsp/fft'
+import { lowpass } from '../dsp/resample'
 import {
   LEVEL_MATCH_SEC,
+  MARK_GUIDE_HZ,
   MARK_SEARCH_PERIODS,
   MAX_LEVEL_MATCH,
   MIN_GRAIN_OVERLAP,
@@ -9,31 +11,39 @@ import {
 } from './constants'
 
 /**
- * One mark per cycle of the voice wherever it has a note, each on the cycle's peak: the
- * points the voice is cut at, one cycle at a time.
+ * One mark per cycle of the voice wherever it has a note: the points the voice is cut
+ * at, one cycle at a time. `guide` is the take with its upper harmonics filtered out, so
+ * each cycle reads as one smooth swing.
  */
-function pitchMarks(input: Float32Array, period: (n: number) => number): number[] {
+function pitchMarks(guide: Float32Array, period: (n: number) => number): number[] {
   const marks: number[] = []
   let n = 0
-  let inNote = false
-  while (n < input.length) {
+  while (n < guide.length) {
     const p = period(n)
     if (!p) {
-      inNote = false
       n++
       continue
     }
-    // The first mark of a note takes the biggest peak of its first cycle; later ones
-    // the peak nearest a period on, so each lands at the same place in its cycle.
+    const last = marks.at(-1)
+    const inNote = last !== undefined && n - last < 2 * p
+    // A note's first mark takes the biggest peak of its first cycle. Each later one goes
+    // where its cycle best matches the cycle before, about a period on, so every cut
+    // falls at the same place in the voice's swing and the cycles join without a seam.
     const reach = p * MARK_SEARCH_PERIODS
     const from = Math.max(0, Math.round(inNote ? n - reach : n))
-    const to = Math.min(input.length - 1, Math.round(inNote ? n + reach : n + p))
-    let peak = from
-    for (let i = from; i <= to; i++) if (input[i] > input[peak]) peak = i
-    const last = marks.at(-1)
-    if (last === undefined || peak - last >= p / 2) marks.push(peak)
-    inNote = true
-    n = (marks.at(-1) ?? peak) + p
+    const to = Math.min(guide.length - 1, Math.round(inNote ? n + reach : n + p))
+    let mark = from
+    if (inNote && last !== undefined) {
+      const half = Math.round(p / 2)
+      let best = -Infinity
+      for (let i = from; i <= to; i++) {
+        let match = 0
+        for (let k = -half; k < half; k++) match += (guide[last + k] ?? 0) * (guide[i + k] ?? 0)
+        if (match > best) [best, mark] = [match, i]
+      }
+    } else for (let i = from; i <= to; i++) if (guide[i] > guide[mark]) mark = i
+    if (last === undefined || mark - last >= p / 2) marks.push(mark)
+    n = (marks.at(-1) ?? mark) + p
   }
   return marks
 }
@@ -58,7 +68,9 @@ export function shiftVoice(
     const hz = f0[frameAt(n)]
     return hz > 0 ? sampleRate / hz : 0
   }
-  const marks = pitchMarks(input, period)
+  const guide = Float32Array.from(input)
+  lowpass(guide, sampleRate, MARK_GUIDE_HZ)
+  const marks = pitchMarks(guide, period)
   const out = new Float32Array(input.length)
   const weight = new Float32Array(input.length)
   const windows = new Map<number, Float64Array>()

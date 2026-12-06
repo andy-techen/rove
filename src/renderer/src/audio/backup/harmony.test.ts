@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { harmonyRatios, scaleStep } from './harmony'
+import { harmonyNotes, harmonyRatios, scaleStep } from './harmony'
 import { scaleOf } from '../pitch/key'
 import { midiToHz } from '../pitch/pitch'
 import { SEMITONES_PER_OCTAVE } from '@shared/units'
@@ -62,5 +62,27 @@ describe('harmony with the chords', () => {
     const track = { hopSec: HOP, f0: new Float32Array(40).fill(midiToHz(60)) }
     const ratios = harmonyRatios(track, { tonic: 0, mode: 'major' }, 2, [])
     expect(semitonesOf(ratios[20])).toBeCloseTo(4, 3)
+  })
+})
+
+describe('harmony in tune', () => {
+  it('sings its own note in tune when the lead is a little flat', () => {
+    // A C sung 30 cents flat: the E above is sung right on the E.
+    const track = { hopSec: HOP, f0: new Float32Array(40).fill(midiToHz(59.7)) }
+    const ratios = harmonyRatios(track, { tonic: 0, mode: 'major' }, 2)
+    expect(59.7 + semitonesOf(ratios[20])).toBeCloseTo(64, 2)
+  })
+})
+
+describe('harmony notes', () => {
+  it('holds one note while the lead hovers between two', () => {
+    // A lead between E and F for a second, wavering a third of a semitone 4 times a second.
+    const sung = Array.from(
+      { length: 100 },
+      (_, i) => 64.5 + 0.3 * Math.sin((2 * Math.PI * 4 * i) / 100)
+    )
+    const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
+    const notes = harmonyNotes(track, { tonic: 0, mode: 'major' }, 2)
+    expect(new Set(Array.from(notes).filter((n) => !Number.isNaN(n))).size).toBe(1)
   })
 })

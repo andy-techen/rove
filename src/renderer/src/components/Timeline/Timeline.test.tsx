@@ -576,13 +576,16 @@ describe('the backup picker', () => {
     renderTimeline({ backupPicker })
     const kinds = screen.getByRole('group', { name: t('backup.title', { lead: 'Vocal 1' }) })
     expect(kinds).toContainElement(document.activeElement as HTMLElement)
-    await userEvent.click(screen.getByRole('button', { name: t('backup.choices.harmony.label') }))
-    expect(backupPicker.onPick).toHaveBeenCalledWith('harmony')
+    await userEvent.click(screen.getByRole('button', { name: t('backup.choices.below.label') }))
+    expect(backupPicker.onPick).toHaveBeenCalledWith('below')
   })
 
   it('offers harmonies only once the song has a key', () => {
     renderTimeline({ backupPicker: picker(false) })
-    expect(screen.getByRole('button', { name: t('backup.choices.harmony.label') })).toBeDisabled()
+    for (const voice of ['above', 'below'] as const)
+      expect(
+        screen.getByRole('button', { name: t(`backup.choices.${voice}.label`) })
+      ).toBeDisabled()
     expect(
       screen.getByRole('button', { name: new RegExp(t('backup.choices.same.label')) })
     ).toBeEnabled()

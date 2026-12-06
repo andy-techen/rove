@@ -1162,15 +1162,23 @@
     "suggested": "Rove's pick",
     "needsKey": "Harmonies follow the song's key. Add music so Rove can hear it.",
     "trackName": "{kind} {number}",
+    "names": {
+      "same": "Double",
+      "harmony": "Harmony"
+    },
     "added": "Rove added a backup that builds through your song. Delete any part you don't want.",
     "choices": {
       "same": {
         "label": "Double",
         "hint": "Your voice twice, for a fuller sound."
       },
-      "harmony": {
-        "label": "Harmony",
-        "hint": "A voice singing a harmony with your melody, on the song's chords. A second harmony sings below it."
+      "above": {
+        "label": "Harmony above",
+        "hint": "A voice singing above your melody, on the song’s chords. Bright and lifting."
+      },
+      "below": {
+        "label": "Harmony below",
+        "hint": "A voice singing below your melody, on the song’s chords. Warm and full."
       },
       "sing": {
         "label": "Sing it yourself",

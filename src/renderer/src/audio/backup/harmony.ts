@@ -1,9 +1,14 @@
 import { SongKey, pitchClass, scaleOf } from '../pitch/key'
-import { PitchTrack } from '../pitch/pitch'
+import { PitchTrack, hzToMidi } from '../pitch/pitch'
 import { heldNote, phraseMean } from '../pitch/tuning'
 import { NOTE_WINDOW_SEC } from '../pitch/constants'
 import { mean } from '../dsp/stats'
-import { CHORD_HARMONY_SEMITONES, INTERVAL_EASE_SEC } from './constants'
+import {
+  CHORD_HARMONY_SEMITONES,
+  HARMONY_WAVER_SHARE,
+  INTERVAL_EASE_SEC,
+  MIN_HARMONY_NOTE_SEC
+} from './constants'
 import { CHORD_TONES, ChordSegment } from '../music/chords'
 import { PITCH_CLASSES, SEMITONES_PER_OCTAVE } from '@shared/units'
 
@@ -72,12 +77,13 @@ function fillGaps(intervals: Float32Array): void {
 }
 
 /**
- * How much to scale the pitch at each hop to sing a harmony to the melody: over the
- * `chords` (in the take's own seconds), the chord's next note above or below; elsewhere
- * `steps` along the key's scale (2 is a third above, -2 a third below). Each note moves
- * by one interval as a whole, so its vibrato, slides and timing stay as sung.
+ * The harmony note (MIDI) at each hop, NaN where nothing is sung: over the `chords` (in
+ * the take's own seconds), the chord's next note above or below the melody; elsewhere
+ * `steps` along the key's scale (2 is a third above, -2 a third below). Each of the
+ * lead's notes gets one harmony note, held while the singer wavers or slides within it:
+ * a stretch shorter than a note joins the note before it, or after it at a phrase's start.
  */
-export function harmonyRatios(
+export function harmonyNotes(
   track: PitchTrack,
   key: SongKey,
   steps: number,
@@ -86,7 +92,7 @@ export function harmonyRatios(
   const scale = scaleOf(key)
   const chordAt = chordsAlong(chords)
   const aimed = phraseMean(track, NOTE_WINDOW_SEC)
-  const intervals = new Float32Array(aimed.length).fill(NaN)
+  const runs: { start: number; end: number; note: number }[] = []
   let held: number | null = null
   for (let i = 0; i < aimed.length; i++) {
     if (Number.isNaN(aimed[i])) {
@@ -94,13 +100,47 @@ export function harmonyRatios(
       continue
     }
     held = heldNote(held, aimed[i], scale)
-    intervals[i] = harmonyNote(held, scale, steps, chordAt(i * track.hopSec)) - held
+    const last = runs.at(-1)
+    if (last && last.end === i && last.note === held) last.end = i + 1
+    else runs.push({ start: i, end: i + 1, note: held })
   }
+  const shortest = Math.round(MIN_HARMONY_NOTE_SEC / track.hopSec)
+  const notes: typeof runs = []
+  for (const run of runs) {
+    const last = notes.at(-1)
+    const joined = last && last.end === run.start
+    if (joined && run.end - run.start < shortest) last.end = run.end
+    else if (joined && last.end - last.start < shortest)
+      Object.assign(last, run, { start: last.start })
+    else notes.push({ ...run })
+  }
+  const out = new Float32Array(aimed.length).fill(NaN)
+  for (const { start, end, note } of notes) {
+    const chord = chordAt(((start + end) / 2) * track.hopSec)
+    out.fill(harmonyNote(note, scale, steps, chord), start, end)
+  }
+  return out
+}
+
+/**
+ * How much to scale the pitch at each hop to sing `harmonyNotes`. Each note moves as a
+ * whole onto its harmony note, in tune even where the lead drifts, so its vibrato,
+ * slides and timing stay as sung.
+ */
+export function harmonyRatios(
+  track: PitchTrack,
+  key: SongKey,
+  steps: number,
+  chords: ChordSegment[] = []
+): Float32Array {
+  const aimed = phraseMean(track, NOTE_WINDOW_SEC)
+  const intervals = harmonyNotes(track, key, steps, chords).map((note, i) => note - aimed[i])
   fillGaps(intervals)
   // A centred average turns each change of interval into an even glide across it.
   const reach = Math.max(1, Math.round(INTERVAL_EASE_SEC / track.hopSec / 2))
   return intervals.map((_, i) => {
     const eased = mean(intervals.subarray(Math.max(0, i - reach), i + reach + 1))
-    return 2 ** (eased / SEMITONES_PER_OCTAVE)
+    const waver = track.f0[i] > 0 ? hzToMidi(track.f0[i]) - aimed[i] : 0
+    return 2 ** ((eased - (1 - HARMONY_WAVER_SHARE) * waver) / SEMITONES_PER_OCTAVE)
   })
 }

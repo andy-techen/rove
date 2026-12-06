@@ -263,8 +263,11 @@ which lead it sings from, in which voice, and where it's off.
 - It plays a copy rendered in memory (`processedAudio`): the lead's take as tuned,
   sung again by `audio/backup/backupVoice.ts`, then levelled as the backup asks. A
   harmony sings to the chords an instrumental plays, else the chords Rove hears in the
-  music (`chordsToSingTo`), and to the key where there are none. Until
-  that's ready it waits, rather than play the lead's own take twice.
+  music (`chordsToSingTo`), and to the key where there are none. It sings each held
+  note of the lead in tune (`harmonyNotes`), keeping only part of the lead's vibrato.
+  Until that's ready it waits, rather than play the lead's own take twice.
+- The singer picks Double, Harmony above or Harmony below; the lane is named Double or
+  Harmony either way, numbered from the second on the same lead.
 
 ## Auto polish learns the singer's taste from finished songs
 
