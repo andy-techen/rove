@@ -632,6 +632,18 @@
     "driving": "Driving",
     "pick": "Fingerpick",
     "rolling": "Rolling",
+    "more": {
+      "strum": "More ways to strum",
+      "pick": "More ways to fingerpick"
+    },
+    "hint": {
+      "gentle": "Soft, for slow songs",
+      "strum": "The everyday strum",
+      "driving": "Busy, for upbeat songs",
+      "pick": "A string at a time",
+      "rolling": "Up the strings and back"
+    },
+    "playing": "{feel}: {style}",
     "chords": "Chords",
     "flowing": "Ballad"
   },

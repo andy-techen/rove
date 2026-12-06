@@ -174,24 +174,54 @@ describe('ChartEditor', () => {
     )
   })
 
-  it('plays the picked bars with a new feel, and shows it chosen', async () => {
+  it('offers two ways to play the guitar, with more styles behind each one', async () => {
+    renderEditor()
+    expect(screen.queryByRole('button', { name: t('instrumental.driving') })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: t('instrumental.more.strum') }))
+    expect(
+      within(screen.getByRole('menu'))
+        .getAllByRole('menuitemradio')
+        .map((i) => i.textContent)
+    ).toEqual(
+      (['gentle', 'strum', 'driving'] as const).map(
+        (s) => t(`instrumental.${s}`) + t(`instrumental.hint.${s}`)
+      )
+    )
+  })
+
+  it('plays the picked bars in the style chosen from the menu', async () => {
     renderEditor('| C | G | Am | F |')
     await userEvent.click(bar(2))
-    await userEvent.click(screen.getByRole('button', { name: t('instrumental.driving') }))
-    expect(screen.getByRole('button', { name: t('instrumental.driving') })).toHaveAttribute(
+    await userEvent.click(screen.getByRole('button', { name: t('instrumental.more.pick') }))
+    await userEvent.click(screen.getByRole('menuitemradio', { name: /Rolling/ }))
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(screen.getByRole('button', { name: t('instrumental.pick') })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
-    expect(screen.getByRole('button', { name: t('instrumental.strum') })).toHaveAttribute(
-      'aria-pressed',
-      'false'
+    await userEvent.click(screen.getByRole('button', { name: t('instrumental.more.pick') }))
+    expect(screen.getByRole('menuitemradio', { name: /Rolling/ })).toHaveAttribute(
+      'aria-checked',
+      'true'
     )
+  })
+
+  it('closes the style menu with Escape, back where it was opened from', async () => {
+    renderEditor()
+    const more = screen.getByRole('button', { name: t('instrumental.more.strum') })
+    more.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByRole('menuitemradio', { name: /Strum/ })).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}{Escape}')
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(more).toHaveFocus()
   })
 
   it('offers the piano its own feels, reading a strummed bar as Chords', async () => {
     renderEditor('| C | G | Am | F |', 4, 'piano')
     await userEvent.click(bar(1))
     expect(screen.queryByRole('button', { name: t('instrumental.pick') })).toBeNull()
+    expect(screen.queryByRole('button', { name: t('instrumental.more.strum') })).toBeNull()
     expect(screen.getByRole('button', { name: t('instrumental.chords') })).toHaveAttribute(
       'aria-pressed',
       'true'

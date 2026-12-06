@@ -1,16 +1,7 @@
 import { CSSProperties, MouseEvent } from 'react'
 import { t } from '@shared/copy'
 import { Chord } from '../../audio/music/chords'
-import {
-  BeatsPerBar,
-  ChordChart,
-  ChordFeel,
-  GUITAR_FEELS,
-  PIANO_FEELS,
-  feelsOf,
-  guitarFeel,
-  pianoFeel
-} from '../../state/song/project'
+import { BeatsPerBar, ChordChart, ChordFeel, feelsOf } from '../../state/song/project'
 import { ChartPlace } from '../../state/chords/chart/chart'
 import { MAX_CHORDS_PER_BAR } from '../../state/chords/chart/constants'
 import {
@@ -32,13 +23,8 @@ import { IconButton } from '../ui/IconButton'
 import { cx } from '../ui/cx'
 import { BarTools } from './BarTools'
 import { ChordPicker, ChordSuggestions } from './ChordPicker'
+import { FeelChoice } from './FeelChoice'
 import { useBarGrid } from './useBarGrid'
-
-// Each instrument offers its own feels, and reads a bar set on the other as its nearest.
-const FEELS = {
-  guitar: { choices: GUITAR_FEELS, read: guitarFeel },
-  piano: { choices: PIANO_FEELS, read: pianoFeel }
-} as const
 
 interface Props {
   /** Which instrument plays the chords, so the feels are its own. */
@@ -157,21 +143,12 @@ export function ChartEditor({
       <div className="chart-sheet">
         <div className="chart-settings">
           <span className="chart-bar-tools">
-            <span className="feel-choice" role="group" aria-label={t('instrumental.feel')}>
-              {FEELS[instrument].choices.map((feel) => (
-                <IconButton
-                  onMouseDown={keepFocus}
-                  key={feel}
-                  icon={feel}
-                  label={t(`instrumental.${feel}`)}
-                  aria-pressed={feels
-                    .slice(first, last + 1)
-                    .every((f) => FEELS[instrument].read(f) === feel)}
-                  disabled={locked}
-                  onClick={() => onFeel(first, last, feel)}
-                />
-              ))}
-            </span>
+            <FeelChoice
+              instrument={instrument}
+              selected={feels.slice(first, last + 1)}
+              disabled={locked}
+              onFeel={(feel) => onFeel(first, last, feel)}
+            />
             <span className="chart-tools-divider" aria-hidden="true" />
             {/* Bars stay where they are, so each keeps how it's played. */}
             <IconButton
