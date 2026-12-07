@@ -32,9 +32,10 @@
   --color-wave-backing: #a29d96;
   --color-clip-vocal: #372e20;
   --color-wave-vocal: #f5b754;
-  /* The voice profile's keyboard: white keys stay lighter than black in both themes. */
+  /* The voice profile's keyboard: white keys stay lighter than black in both themes, and
+     each key stands apart from the surface it sits on, so the keys read as keys. */
   --color-key-white: #d6d1c9;
-  --color-key-black: #2d2c2a;
+  --color-key-black: #4a4743;
   --color-highlight: rgba(255, 250, 240, 0.14);
   --color-grid: rgba(255, 255, 255, 0.05);
   --color-backdrop: rgba(0, 0, 0, 0.45);
@@ -247,7 +248,7 @@
     --color-wave-backing: #8f7f70;
     --color-clip-vocal: #fdebcc;
     --color-wave-vocal: #c47a14;
-    --color-key-white: #fffdf9;
+    --color-key-white: #e6dacb;
     --color-key-black: #75675a;
     --color-highlight: rgba(80, 50, 20, 0.1);
     --color-backdrop: rgba(0, 0, 0, 0.25);
