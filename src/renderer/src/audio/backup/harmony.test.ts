@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { harmonyNotes, harmonyRatios, scaleStep } from './harmony'
+import { harmonyRatios, scaleStep } from './harmony'
 import { chordNotes } from '../music/chords'
 import { scaleOf } from '../pitch/key'
 import { midiToHz } from '../pitch/pitch'
@@ -81,15 +81,59 @@ describe('harmony in tune', () => {
   })
 })
 
-describe('harmony notes', () => {
+describe('harmony with a lead that moves', () => {
+  const C_KEY = { tonic: 0, mode: 'major' } as const
+  const hold = (midi: number, sec: number) => Array<number>(Math.round(sec / HOP)).fill(midi)
+  const slide = (from: number, to: number, sec: number) => {
+    const n = Math.round(sec / HOP)
+    return Array.from({ length: n }, (_, i) => from + ((to - from) * (i + 1)) / n)
+  }
+  /** The harmony's pitch at each hop, for a lead sung as `sung` (MIDI notes). */
+  const harmonyOf = (sung: number[], steps = 2) => {
+    const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
+    return Array.from(harmonyRatios(track, C_KEY, steps), (r, i) => sung[i] + semitonesOf(r))
+  }
+
+  it('slides to the next note as the lead slides, taking as long as the lead does', () => {
+    // C, a fifth of a second sliding up to E, then E: the harmony goes E to G with it.
+    const sung = [...hold(60, 0.4), ...slide(60, 64, 0.2), ...hold(64, 0.4)]
+    const harmony = harmonyOf(sung)
+    expect(harmony[20]).toBeCloseTo(64, 1)
+    expect(harmony[50]).toBeCloseTo(65.5, 0)
+    expect(harmony[80]).toBeCloseTo(67, 1)
+  })
+
+  it('finds the note a scoop lands on, and scoops up to its harmony with the lead', () => {
+    // Up from G to E in a quarter second, then E held: the G above E, reached from below.
+    const sung = [...slide(55, 64, 0.25), ...hold(64, 0.3)]
+    const harmony = harmonyOf(sung)
+    expect(harmony.at(-10)).toBeCloseTo(67, 1)
+    expect(harmony[5] - sung[5]).toBeCloseTo(3, 1)
+  })
+
+  it('moves with a phrase that never settles on a note, never crossing the lead', () => {
+    // A third of a second swooping down from E to A and back up past E.
+    const sung = [...slide(64, 57, 0.15), ...slide(57, 66, 0.18)]
+    const harmony = harmonyOf(sung)
+    const gaps = harmony.map((h, i) => h - sung[i])
+    expect(Math.min(...gaps)).toBeGreaterThan(2)
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.5)
+  })
+
+  it('stays on its note through a blip in the lead', () => {
+    // A held C with a twentieth of a second jumped a semitone and a half sharp.
+    const sung = [...hold(60, 0.3), ...hold(61.5, 0.05), ...hold(60, 0.3)]
+    const harmony = harmonyOf(sung)
+    expect(Math.max(...harmony) - Math.min(...harmony)).toBeLessThan(0.3)
+  })
+
   it('holds one note while the lead hovers between two', () => {
     // A lead between E and F for a second, wavering a third of a semitone 4 times a second.
     const sung = Array.from(
       { length: 100 },
       (_, i) => 64.5 + 0.3 * Math.sin((2 * Math.PI * 4 * i) / 100)
     )
-    const track = { hopSec: HOP, f0: Float32Array.from(sung, midiToHz) }
-    const notes = harmonyNotes(track, { tonic: 0, mode: 'major' }, 2)
-    expect(new Set(Array.from(notes).filter((n) => !Number.isNaN(n))).size).toBe(1)
+    const harmony = harmonyOf(sung)
+    expect(Math.max(...harmony) - Math.min(...harmony)).toBeLessThan(0.5)
   })
 })

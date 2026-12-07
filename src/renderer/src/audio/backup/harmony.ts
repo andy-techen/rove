@@ -1,15 +1,18 @@
-import { SongKey, pitchClass, scaleOf } from '../pitch/key'
+import { SongKey, nearestNote, pitchClass, scaleOf } from '../pitch/key'
 import { PitchTrack, hzToMidi } from '../pitch/pitch'
-import { heldNote, phraseMean } from '../pitch/tuning'
-import { NOTE_WINDOW_SEC } from '../pitch/constants'
-import { mean } from '../dsp/stats'
+import { median } from '../dsp/stats'
 import {
   HARMONY_SEMITONES,
-  IN_KEY_PULL,
-  THIRD_PULL,
   HARMONY_WAVER_SHARE,
-  INTERVAL_EASE_SEC,
-  MIN_HARMONY_NOTE_SEC
+  IN_KEY_PULL,
+  MAX_HARMONY_WAVER,
+  MIN_GLIDE_SEC,
+  MIN_NOTE_SEC,
+  NOTE_SPLIT_SEMITONES,
+  SAME_NOTE_SEMITONES,
+  STEADY_RANGE_SEMITONES,
+  STEADY_REACH_SEC,
+  THIRD_PULL
 } from './constants'
 import type { NotesPlaying } from '../music/chords'
 import { PITCH_CLASSES, SEMITONES_PER_OCTAVE } from '@shared/units'
@@ -60,9 +63,8 @@ function strengthBetween(music: NotesPlaying[], from: number, to: number): numbe
 }
 
 /**
- * Fills each unpitched stretch with the intervals of the notes either side: the first
- * half keeps the note before, the second half takes the note after. With no notes at
- * all, nothing moves.
+ * Fills each unpitched stretch by gliding from the interval before it to the one after.
+ * With no notes at all, nothing moves.
  */
 function fillGaps(intervals: Float32Array): void {
   const known = (i: number): boolean => !Number.isNaN(intervals[i])
@@ -76,77 +78,161 @@ function fillGaps(intervals: Float32Array): void {
     while (end < intervals.length && !known(end)) end++
     const before = i > 0 ? intervals[i - 1] : null
     const after = end < intervals.length ? intervals[end] : null
-    const middle = Math.floor((i + end) / 2)
-    for (let j = i; j < end; j++)
-      intervals[j] = (j < middle ? (before ?? after) : (after ?? before)) ?? 0
+    for (let j = i; j < end; j++) {
+      const along = (j - i + 1) / (end - i + 1)
+      intervals[j] =
+        before !== null && after !== null
+          ? before + (after - before) * along
+          : (before ?? after ?? 0)
+    }
     i = end
   }
 }
 
-/**
- * The harmony note (MIDI) at each hop, NaN where nothing is sung: to the note the `music` (in the take's own seconds) plays most a
- * third or fourth above or below the melody; without music, `steps` along the key's
- * scale (2 is a third above, -2 a third below). Each of the lead's notes gets one harmony note, held while
- * the singer wavers or slides within it: a stretch shorter than a note joins the note
- * before it, or after it at a phrase's start.
- */
-export function harmonyNotes(
-  track: PitchTrack,
-  key: SongKey,
-  steps: number,
-  music: NotesPlaying[] = []
-): Float32Array {
-  const scale = scaleOf(key)
-  const aimed = phraseMean(track, NOTE_WINDOW_SEC)
-  const runs: { start: number; end: number; note: number }[] = []
-  let held: number | null = null
-  for (let i = 0; i < aimed.length; i++) {
-    if (Number.isNaN(aimed[i])) {
-      held = null
-      continue
-    }
-    held = heldNote(held, aimed[i], scale)
-    const last = runs.at(-1)
-    if (last && last.end === i && last.note === held) last.end = i + 1
-    else runs.push({ start: i, end: i + 1, note: held })
-  }
-  const shortest = Math.round(MIN_HARMONY_NOTE_SEC / track.hopSec)
-  const notes: typeof runs = []
-  for (const run of runs) {
-    const last = notes.at(-1)
-    const joined = last && last.end === run.start
-    if (joined && run.end - run.start < shortest) last.end = run.end
-    else if (joined && last.end - last.start < shortest)
-      Object.assign(last, run, { start: last.start })
-    else notes.push({ ...run })
-  }
-  const out = new Float32Array(aimed.length).fill(NaN)
-  for (const { start, end, note } of notes) {
-    const strength = strengthBetween(music, start * track.hopSec, end * track.hopSec)
-    out.fill(harmonyNote(note, scale, steps, strength), start, end)
-  }
-  return out
+/** A note the lead holds, from hop `start` up to `end`, sung around `centre` (MIDI). */
+interface Held {
+  start: number
+  end: number
+  centre: number
 }
 
 /**
- * How much to scale the pitch at each hop to sing `harmonyNotes`. Each note moves as a
- * whole onto its harmony note, in tune with the music even where the lead drifts, as a
- * steady backing singer would; its slides and timing stay as sung.
+ * Where the lead holds a note: its pitch stays in a narrow band for a moment either side,
+ * as it does through vibrato but not through a slide, a scoop or a blip, for long enough
+ * to be a note. A held stretch that wanders a long way becomes two notes.
  */
+function heldNotes(sung: Float32Array, hopSec: number): Held[] {
+  const reach = Math.max(1, Math.round(STEADY_REACH_SEC / hopSec))
+  const steady = (i: number): boolean => {
+    if (Number.isNaN(sung[i])) return false
+    let low = sung[i]
+    let high = sung[i]
+    for (let k = Math.max(0, i - reach); k <= Math.min(sung.length - 1, i + reach); k++) {
+      if (Number.isNaN(sung[k])) continue
+      low = Math.min(low, sung[k])
+      high = Math.max(high, sung[k])
+    }
+    return high - low <= STEADY_RANGE_SEMITONES
+  }
+  const notes: Held[] = []
+  let note: { start: number; end: number; sum: number } | null = null
+  const close = (): void => {
+    if (note && (note.end - note.start) * hopSec >= MIN_NOTE_SEC)
+      notes.push({ start: note.start, end: note.end, centre: note.sum / (note.end - note.start) })
+    note = null
+  }
+  for (let i = 0; i < sung.length; i++) {
+    if (!steady(i)) {
+      close()
+      continue
+    }
+    const centre = note && note.sum / (note.end - note.start)
+    if (note && note.end === i && Math.abs(sung[i] - centre!) <= NOTE_SPLIT_SEMITONES) {
+      note.end++
+      note.sum += sung[i]
+    } else {
+      close()
+      note = { start: i, end: i + 1, sum: sung[i] }
+    }
+  }
+  close()
+  return notes
+}
+
+/**
+ * The harmony's pitch (MIDI) at each hop, NaN where nothing is sung. Each note the lead
+ * holds gets a harmony note: the third or fourth above or below it (`steps` > 0 or < 0)
+ * that the `music` (in the take's own seconds) plays most, or `steps` along the key's
+ * scale without music, sung in tune with a little of the lead's vibrato. Between two
+ * notes the harmony slides as the lead does, as far along as the lead is; into a phrase's
+ * first note and out of its last, and through a phrase that never settles, it moves with
+ * the lead a harmony away.
+ */
+function harmonyLine(
+  track: PitchTrack,
+  key: SongKey,
+  steps: number,
+  music: NotesPlaying[]
+): Float32Array {
+  const scale = scaleOf(key)
+  const sung = Float32Array.from(track.f0, (f) => (f > 0 ? hzToMidi(f) : NaN))
+  const notes = heldNotes(sung, track.hopSec).map((held) => {
+    const strength = strengthBetween(music, held.start * track.hopSec, held.end * track.hopSec)
+    return {
+      ...held,
+      harmony: harmonyNote(nearestNote(held.centre, scale), scale, steps, strength)
+    }
+  })
+  type Note = (typeof notes)[number]
+  const line = new Float32Array(sung.length).fill(NaN)
+  let start = 0
+  while (start < sung.length) {
+    if (Number.isNaN(sung[start])) {
+      start++
+      continue
+    }
+    let end = start
+    while (end < sung.length && !Number.isNaN(sung[end])) end++
+    let inPhrase = notes.filter((n) => n.start >= start && n.end <= end)
+    if (!inPhrase.length) {
+      // Nothing held still for long: the harmony moves with the whole phrase, a harmony
+      // away from its middle pitch.
+      const centre = median(Array.from(sung.subarray(start, end)))
+      const strength = strengthBetween(music, start * track.hopSec, end * track.hopSec)
+      const away = harmonyNote(nearestNote(centre, scale), scale, steps, strength) - centre
+      for (let i = start; i < end; i++) line[i] = sung[i] + away
+      start = end
+      continue
+    }
+    // Every change of note gets a stretch to slide across, even where the lead's notes
+    // meet: each note gives up its edge to it.
+    const glide = Math.round(MIN_GLIDE_SEC / track.hopSec / 2)
+    inPhrase = inPhrase.map((n) => ({ ...n }))
+    for (let k = 1; k < inPhrase.length; k++) {
+      const [a, b] = [inPhrase[k - 1], inPhrase[k]]
+      const short = 2 * glide - (b.start - a.end)
+      if (short <= 0) continue
+      a.end = Math.max(a.start + 1, a.end - Math.ceil(short / 2))
+      b.start = Math.min(b.end - 1, b.start + Math.ceil(short / 2))
+    }
+    let next = 0
+    for (let i = start; i < end; i++) {
+      while (next < inPhrase.length && inPhrase[next].end <= i) next++
+      const before: Note | undefined = inPhrase[next - 1]
+      const at: Note | undefined = inPhrase[next]
+      const s = sung[i]
+      if (at && at.start <= i) {
+        const waver = HARMONY_WAVER_SHARE * (s - at.centre)
+        line[i] = at.harmony + Math.max(-MAX_HARMONY_WAVER, Math.min(MAX_HARMONY_WAVER, waver))
+      } else if (before && at) {
+        const rise = at.centre - before.centre
+        const along =
+          Math.abs(rise) >= SAME_NOTE_SEMITONES
+            ? (s - before.centre) / rise
+            : (i - before.end + 1) / (at.start - before.end + 1)
+        const p = Math.max(0, Math.min(1, along))
+        line[i] = before.harmony + p * (at.harmony - before.harmony)
+      } else {
+        const near = (at ?? before)!
+        line[i] = s + near.harmony - near.centre
+      }
+    }
+    start = end
+  }
+  return line
+}
+
+/** How much to scale the pitch at each hop to sing the harmony (`harmonyLine`). */
 export function harmonyRatios(
   track: PitchTrack,
   key: SongKey,
   steps: number,
   music: NotesPlaying[] = []
 ): Float32Array {
-  const aimed = phraseMean(track, NOTE_WINDOW_SEC)
-  const intervals = harmonyNotes(track, key, steps, music).map((note, i) => note - aimed[i])
+  const line = harmonyLine(track, key, steps, music)
+  const intervals = Float32Array.from(line, (pitch, i) =>
+    track.f0[i] > 0 ? pitch - hzToMidi(track.f0[i]) : NaN
+  )
   fillGaps(intervals)
-  // A centred average turns each change of interval into an even glide across it.
-  const reach = Math.max(1, Math.round(INTERVAL_EASE_SEC / track.hopSec / 2))
-  return intervals.map((_, i) => {
-    const eased = mean(intervals.subarray(Math.max(0, i - reach), i + reach + 1))
-    const waver = track.f0[i] > 0 ? hzToMidi(track.f0[i]) - aimed[i] : 0
-    return 2 ** ((eased - (1 - HARMONY_WAVER_SHARE) * waver) / SEMITONES_PER_OCTAVE)
-  })
+  return intervals.map((interval) => 2 ** (interval / SEMITONES_PER_OCTAVE))
 }
