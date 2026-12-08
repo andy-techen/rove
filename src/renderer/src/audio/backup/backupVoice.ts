@@ -1,11 +1,11 @@
 import { SongKey } from '../pitch/key'
 import { pitchOf } from '../pitch/tuning'
-import { shiftVoice } from '../pitch/psola'
 import { bufferOf, cachedRender, channelsOf } from '../dsp/renderCache'
-import { harmonyRatios } from './harmony'
+import { loadPianoSamples, renderPiano } from '../music/piano'
+import { harmonyNotes } from './harmony'
 import type { NotesPlaying } from '../music/chords'
 import { latenessFor, playLate } from './lateness'
-import { HARMONY_TIMING_SHARE, THIRD_STEPS } from './constants'
+import { GUIDE_VELOCITY, THIRD_STEPS } from './constants'
 
 export const BACKUP_VOICES = ['same', 'above', 'below'] as const
 export type BackupVoice = (typeof BACKUP_VOICES)[number]
@@ -31,16 +31,37 @@ export function backupKey(
   const heard = music.map(
     (m) => `${m.start}-${m.end}:${m.strength.map((x) => x.toFixed(2)).join(' ')}`
   )
-  return `backup:${voice}|${key.tonic}${key.mode}|${variant}|${heard.join(',')}`
+  return `backup:${voice}|${key.tonic}${key.mode}|${heard.join(',')}`
+}
+
+/** The harmony to a lead take, played on piano for the singer to sing along to. */
+async function harmonyGuide(
+  buffer: AudioBuffer,
+  steps: number,
+  key: SongKey,
+  music: NotesPlaying[]
+): Promise<AudioBuffer> {
+  const notes = harmonyNotes(await pitchOf(buffer), key, steps, music)
+  const piano = await loadPianoSamples(buffer.sampleRate)
+  const events = notes.map((n) => ({
+    time: n.start,
+    midi: n.midi,
+    velocity: GUIDE_VELOCITY,
+    holdSec: n.end - n.start
+  }))
+  const lengthSec = buffer.length / buffer.sampleRate
+  return bufferOf(
+    [await renderPiano(events, piano, 0, lengthSec, buffer.sampleRate)],
+    buffer.sampleRate
+  )
 }
 
 /**
- * The lead take sung again as a backup. `variant` (0, 1, …) makes each backup of the
- * same voice differ, so two never line up. A double is the same singing a little late,
- * the lateness wandering as a second take's does; a harmony sings to the `music` (in the
- * take's own seconds) above or below the melody, or the key where there are none, in
- * the singer's own voice and a little late too. Every channel follows the pitch of the
- * first.
+ * A backup made from a lead take. A double is the same singing a little late, the
+ * lateness wandering as a second take's does; `variant` (0, 1, …) makes each double
+ * differ, so two never line up. A harmony is a guide: the harmony above or below the
+ * melody, on the `music` (in the take's own seconds) or the key where there is none,
+ * played on piano.
  */
 export async function backupBuffer(
   buffer: AudioBuffer,
@@ -51,19 +72,11 @@ export async function backupBuffer(
 ): Promise<AudioBuffer> {
   if (!canSing(voice, key)) throw new Error(`A ${voice} backup needs the song's key`)
   return cachedRender(buffer, backupKey(voice, key, variant, music), async () => {
-    let channels = channelsOf(buffer)
-    let share = 1
-    if (voice !== 'same' && key) {
-      const track = await pitchOf(buffer)
-      const ratios = harmonyRatios(track, key, HARMONY_STEPS[voice], music)
-      channels = channels.map((channel) =>
-        shiftVoice(channel, buffer.sampleRate, track.hopSec, ratios, track.f0)
-      )
-      share = HARMONY_TIMING_SHARE
-    }
-    const lateness = latenessFor(variant, share)
+    if (voice !== 'same' && key) return harmonyGuide(buffer, HARMONY_STEPS[voice], key, music)
+    const lateness = latenessFor(variant)
     const late: Float32Array<ArrayBuffer>[] = []
-    for (const channel of channels) late.push(await playLate(channel, buffer.sampleRate, lateness))
+    for (const channel of channelsOf(buffer))
+      late.push(await playLate(channel, buffer.sampleRate, lateness))
     return bufferOf(late, buffer.sampleRate)
   })
 }

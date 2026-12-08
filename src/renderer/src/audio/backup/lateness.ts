@@ -18,16 +18,13 @@ export interface Lateness {
   phases: number[]
 }
 
-/**
- * The lateness of backup `variant`. `share` scales it (1 for a double, less for a
- * harmony, which needs less to sound like its own voice).
- */
-export function latenessFor(variant: number, share: number): Lateness {
+/** The lateness of double `variant`. */
+export function latenessFor(variant: number): Lateness {
   const spread = (0.5 + variant * LATENESS_STEP) % 1
   const noise = seededNoise(WANDER_SEED + variant * WANDER_SEED_STEP)
   return {
-    baseSec: share * (DOUBLE_LATE_MIN_SEC + spread * (DOUBLE_LATE_MAX_SEC - DOUBLE_LATE_MIN_SEC)),
-    wanderSec: share * DOUBLE_WANDER_SEC,
+    baseSec: DOUBLE_LATE_MIN_SEC + spread * (DOUBLE_LATE_MAX_SEC - DOUBLE_LATE_MIN_SEC),
+    wanderSec: DOUBLE_WANDER_SEC,
     phases: WANDER_HZ.map(() => Math.PI * noise())
   }
 }

@@ -26,18 +26,27 @@ function picking(choice: 'above' | 'same') {
   )
   act(() => hook.result.current.add())
   act(() => hook.result.current.pick(choice))
-  return { ...hook, song, finish: () => act(async () => finish()) }
+  return { ...hook, song, selection, finish: () => act(async () => finish()) }
 }
 
 describe('adding a backup Rove sings', () => {
   it('adds the lane only once Rove has sung it', async () => {
-    const { result, song, finish } = picking('above')
-    expect(result.current.making).toBe('above')
+    const { result, song, finish } = picking('same')
+    expect(result.current.making).toBe('same')
     expect(song.edit).not.toHaveBeenCalled()
     await finish()
     const added = vi.mocked(song.edit).mock.calls[0][0].tracks.at(-1)
-    expect(added?.made?.voice).toBe('above')
+    expect(added?.made?.voice).toBe('same')
     expect(result.current.picking).toBeNull()
+  })
+
+  it('adds a lane to sing on under a harmony guide, ready to record', async () => {
+    const { song, finish, selection } = picking('above')
+    await finish()
+    const [guide, lane] = vi.mocked(song.edit).mock.calls[0][0].tracks.slice(-2)
+    expect(guide.made?.voice).toBe('above')
+    expect([lane.made, lane.part, lane.clips]).toEqual([undefined, 'harmony', []])
+    expect(selection.selectOnlyTrack).toHaveBeenCalledWith(lane.id)
   })
 
   it('adds nothing when the picker is closed while Rove sings', async () => {

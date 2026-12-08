@@ -3,6 +3,7 @@ import {
   createProject,
   deleteClip,
   moveClip,
+  withBackup,
   withNewTrack,
   withRecordedClip,
   withTrackChanges,
@@ -96,6 +97,14 @@ describe('mixdownOf', () => {
     const { tracks } = mixdownOf(recorded(), audio)
     expect(tracks[0].clips.map((c) => c.start)).toEqual([2])
     expect(tracks[0].polish).toBeDefined()
+  })
+
+  it('leaves out a harmony guide, which is only there to sing along to', () => {
+    const song = recorded()
+    const guide = withBackup(song, song.tracks[0].id, 'above', 'Guide').project
+    const double = withBackup(guide, song.tracks[0].id, 'same', 'Double').project
+    const { tracks } = mixdownOf(double, audio)
+    expect(tracks.map((t) => t.clips.length)).toEqual([1, 0, 1])
   })
 
   it('runs past the last clip long enough for the reverb to ring out', () => {

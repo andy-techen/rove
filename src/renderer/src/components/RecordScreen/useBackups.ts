@@ -20,7 +20,7 @@ interface Options {
 export interface Backups {
   /** The lead the picker is open for, if it is. */
   picking: Track | null
-  /** The backup Rove is singing for the picker, before its lane is added. */
+  /** The backup Rove is making for the picker, before its lane is added. */
   making: BackupChoice | null
   hasKey: boolean
   /** Opens the picker for the selected lead; with no singing to back up, adds a lane to sing on. */
@@ -33,9 +33,9 @@ export interface Backups {
 export function useBackups({ song, canEdit, selection, songKey, prepare }: Options): Backups {
   const [leadId, setLeadId] = useState<string | null>(null)
   const [making, setMaking] = useState<BackupChoice | null>(null)
-  // Closing the picker or picking again drops a backup Rove is still singing.
+  // Closing the picker or picking again drops a backup Rove is still making.
   const attempt = useRef(0)
-  // The song as it is when the singing finishes, so edits made meanwhile are kept.
+  // The song as it is when the backup is ready, so edits made meanwhile are kept.
   const latest = useRef(song)
   useEffect(() => {
     latest.current = song
@@ -79,11 +79,14 @@ export function useBackups({ song, canEdit, selection, songKey, prepare }: Optio
         .then(() => {
           const now = latest.current
           if (attempt.current !== mine || !now.song) return
-          const { project, track } = withNewBackup(now.song.data, lead, choice, now.audio)
+          const made = withNewBackup(now.song.data, lead, choice, now.audio)
+          // A guide is for singing along to, so a lane to sing it on comes with it.
+          const { project, track } =
+            choice === 'same' ? made : withNewTrack(made.project, 'vocal', { part: 'harmony' })
           now.edit(project)
           selection.selectOnlyTrack(track.id)
           stop()
-          showSnack(t('backup.added'), 'done')
+          showSnack(t(choice === 'same' ? 'backup.added' : 'backup.guideAdded'), 'done')
         })
         .catch(() => {
           if (attempt.current !== mine) return

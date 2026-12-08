@@ -49,24 +49,6 @@ export const HYSTERESIS_SEMITONES = 0.1
 // Grains of 20 ms overlapping by half: short enough to follow a changing note, long
 // enough to hold a couple of periods of a low voice.
 export const GRAIN_HOP_SEC = 0.01
-// Harmonies: shifting a voice by whole notes, keeping its own sound
-// Where there's no note (breaths, consonants), the take is laid back down unchanged in
-// grains this long either side of their centre.
-export const UNPITCHED_GRAIN_SEC = 0.005
-// Each cut through the voice is placed within this share of a period of where the last
-// period says it should be.
-export const MARK_SEARCH_PERIODS = 0.25
-// Cuts are placed by the voice with its upper harmonics filtered out above this, where
-// each cycle is one smooth swing that's easy to match with the next.
-export const MARK_GUIDE_HZ = 700
-// Where grains thin out (a voice moved down), the level is evened up to this little
-// overlap and no further, so a gap isn't blown up into noise.
-export const MIN_GRAIN_OVERLAP = 0.25
-// Laying cycles closer or further apart changes how loud the voice is; it's brought back
-// to the take's own level over stretches this long, short enough to follow each word.
-export const LEVEL_MATCH_SEC = 0.02
-// How far that levelling may turn a stretch up or down, so a near-silent one stays so.
-export const MAX_LEVEL_MATCH = 2
 // Tuning listens to this much of a note to hear which note is meant: long enough to
 // span a cycle of vibrato (about 5–7 per second), short enough to follow quick notes.
 export const NOTE_WINDOW_SEC = 0.2

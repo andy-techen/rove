@@ -10,6 +10,7 @@ import {
   chordsTracksOf,
   findClip,
   instrumentOf,
+  isGuide,
   musicOf,
   polishOf,
   retakeStretch,
@@ -341,8 +342,9 @@ export function skipTarget(project: Project, position: number, direction: -1 | 1
 }
 
 /**
- * What an export mixes: every track as it plays now, and long enough after the last
- * clip for the longest reverb to ring out. Clips whose audio isn't loaded are skipped.
+ * What an export mixes: every track as it plays now but the harmony guides, and long
+ * enough after the last clip for the longest reverb to ring out. Clips whose audio isn't
+ * loaded are skipped.
  */
 export function mixdownOf(
   project: Project,
@@ -354,7 +356,7 @@ export function mixdownOf(
   const tracks = project.tracks.map((track, i) => ({
     ...mixes[i],
     clips: [
-      ...track.clips.flatMap((c) => {
+      ...(isGuide(track) ? [] : track.clips).flatMap((c) => {
         const buffer = bufferFor(audio, processed, track.id, c.file)
         if (!buffer) return []
         return [{ ...c, buffer, duration: c.duration || buffer.duration }]

@@ -5,6 +5,9 @@ import type { Clip, MadeBackup, Project, Span, Track } from './types'
 
 const tidy = (sec: number): number => Math.round(sec * TIME_PRECISION) / TIME_PRECISION
 
+/** A harmony guide: the piano part Rove plays for the singer to sing along to. */
+export const isGuide = (track: Track): boolean => !!track.made && track.made.voice !== 'same'
+
 /** Spans sorted and merged where they overlap or touch. */
 function merged(spans: Span[]): Span[] {
   const out: Span[] = []

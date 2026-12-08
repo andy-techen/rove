@@ -64,8 +64,8 @@ function voiceVersion(
 }
 
 /**
- * A backup Rove sings from its lead's take: the take as the lead plays it (tuned), sung
- * again in the backup's voice, then levelled as the backup asks.
+ * A backup Rove makes from its lead's take: the take as the lead plays it (tuned), sung
+ * again as a double and levelled as the backup asks, or a harmony guide played from it.
  */
 function backupVersion(
   buffer: AudioBuffer,
@@ -77,7 +77,8 @@ function backupVersion(
   if (!backup.made || !canSing(backup.made.voice, key)) return null
   const { voice, variant } = backup.made
   const sung = voiceVersion(buffer, tuningOf(lead, key, plan), null)
-  const ride = rideOf(backup)
+  // A guide's piano has no lines to level.
+  const ride = voice === 'same' ? rideOf(backup) : null
   const version = [sung.key, backupKey(voice, key, variant, music), ride && rideKey(ride)]
     .filter(Boolean)
     .join('|')

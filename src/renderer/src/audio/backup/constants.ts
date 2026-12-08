@@ -17,15 +17,12 @@ export const WANDER_SEED = 7919
 // seeds start the noise near the same value.
 export const WANDER_SEED_STEP = 104729
 
-// Harmonies
+// Harmony guides
 // A third is two steps along the key's scale.
 export const THIRD_STEPS = 2
 // A backing singer keeps to thirds through a line, and moves to the fourth only where
 // the third would rub a semitone against a note the music plays this much more clearly.
 export const HARMONY_RUB = 0.5
-// A harmony already differs from the lead in pitch, so it needs less of the double's
-// lateness and wander to sound like its own voice rather than one pasted onto the lead.
-export const HARMONY_TIMING_SHARE = 0.5
 // The lead holds a note where its pitch stays within this band for this long either
 // side: vibrato does, a slide, a scoop or a blip doesn't.
 export const STEADY_REACH_SEC = 0.06
@@ -34,15 +31,9 @@ export const STEADY_RANGE_SEMITONES = 1
 export const MIN_NOTE_SEC = 0.06
 // A held stretch that wanders this far from where it started is a new note.
 export const NOTE_SPLIT_SEMITONES = 0.75
-// Two notes nearer than this are the same note either side of a blip: the harmony waits
-// out the blip on its note rather than following it.
-export const SAME_NOTE_SEMITONES = 0.3
-// The quickest a harmony changes note: a singer's quick slide, never a jump.
-export const MIN_GLIDE_SEC = 0.12
-// A harmony singer follows the lead's vibrato only partly, and never far, so the
-// harmony sits steady under the melody instead of copying every waver a step away.
-export const HARMONY_WAVER_SHARE = 0.5
-export const MAX_HARMONY_WAVER = 0.25
+
+// The guide's piano is struck gently, so it leads the singer without crowding the lead.
+export const GUIDE_VELOCITY = 0.7
 
 // Long renders yield to the window this often.
 export const SAMPLES_PER_CHUNK = 1 << 16

@@ -247,7 +247,7 @@ the main process side is `ipc/songs/export.ts`, `exportsLibrary.ts` and `exportT
   copy… and Delete go through the same lookup; Delete moves the file to the Trash.
 - Clear all data keeps the list, as it keeps the songs.
 
-## Backups Rove sings follow their lead
+## Backups Rove makes follow their lead
 
 A backup the singer adds from the picker (`BackupPicker`) is a vocal track with `made`:
 which lead it sings from, in which voice, and where it's off.
@@ -259,20 +259,22 @@ which lead it sings from, in which voice, and where it's off.
 - It starts on every line the lead sings, left off in the pauses between them so each
   line is a clip of its own; the singer deletes or trims the ones they don't want. Its
   clips can only be trimmed or deleted, never moved.
-- It plays a copy rendered in memory (`processedAudio`): the lead's take as tuned,
-  sung again by `audio/backup/backupVoice.ts`, then levelled as the backup asks. A
-  harmony sings to the notes the music plays, beat by beat (`notesOf`), or the chords
-  of an instrumental's chart where it plays one (`notesToSingTo`), and to the key where
-  there's no music. Each note the lead holds gets the third above or below in the key,
-  or the fourth where the third would rub a semitone against the music, sung in tune with a little of the lead's vibrato; between
-  notes the harmony slides as the lead slides, as far along as the lead is, and through
-  scoops, falls and phrases that never settle it moves with the lead
-  (`audio/backup/harmony.ts`). Until that's ready it waits, rather than play the lead's
-  own take twice.
+- It plays a copy rendered in memory (`processedAudio`), made from the lead's take as
+  tuned by `audio/backup/backupVoice.ts`. A double is the take sung again a little
+  late, then levelled as the backup asks. A harmony is a guide rather than a voice,
+  so every harmony heard in the song is the singer's own: Rove plays it on piano for
+  them to sing along to. Each note the lead holds gets the third above or below in the
+  key, or the fourth where the third would rub a semitone against the music
+  (`audio/backup/harmony.ts`): the notes the music plays, beat by beat (`notesOf`), or
+  the chords of an instrumental's chart where it plays one (`notesToSingTo`), and the
+  key where there's no music. Until the copy is ready the lane waits, rather than play
+  the lead's own take twice.
+- A guide is never exported (`mixdownOf`): it's there to sing along to.
 - The singer picks Double, Harmony above or Harmony below; the lane is named Double or
-  Harmony either way, numbered from the second on the same lead. `useBackups` renders
-  the new backup first (`processProject`, which fills the render cache) and adds the
-  lane once it's sung, so it sounds right as soon as it appears.
+  Harmony guide, numbered from the second on the same lead. `useBackups` renders the
+  new backup first (`processProject`, which fills the render cache) and adds the lane
+  once it's ready, so it sounds right as soon as it appears. A guide comes with an
+  empty harmony lane, selected, so the singer can record along straight away.
 
 ## Auto polish learns the singer's taste from finished songs
 
@@ -316,11 +318,11 @@ harmony `HARMONY_UNDER_LEAD_DB` under the lead.
 | `engine/`     | The AudioContext, mic devices and input, recorder setup, lining takes up                                                                        |
 | `mix/`        | The live graph: per-track gain, pan, mute and tone; playback; metronome clicks; meters and waveform peaks                                       |
 | `polish/`     | Polish settings mapped to the noise gate, EQ, compressor, de-esser, reverb and width; line levelling rendered offline                           |
-| `pitch/`      | Sung-note detection, key finding, tuned copies rendered offline, shifting a voice by whole notes in its own sound (`psola.ts`)                  |
+| `pitch/`      | Sung-note detection, key finding, tuned copies rendered offline                                                                                 |
 | `voice/`      | The voice profile: reading takes, summing what each played window adds (time per note, held notes, tone), adding summaries up; runs in a worker |
 | `separation/` | Vocal removal: SCNet in a worker with onnxruntime-web, on the CPU's threads                                                                     |
 | `takes/`      | Best take: lines across several takes, and the best take for each                                                                               |
-| `backup/`     | Backups Rove sings from a lead: a double (the same notes a little late), or a harmony on the chords above or below, rendered offline            |
+| `backup/`     | Backups Rove makes from a lead: a double (the same notes a little late), or a piano guide to a harmony above or below, rendered offline         |
 | `music/`      | Beat tracking, time-stretch and pitch-shift for the backing track, chord detection; instrumentals' guitar, sampled piano and drums              |
 | `export/`     | Offline mixdown and loudness levelling                                                                                                          |
 | `encode/`     | WAV and MP3 encoding (takes and exports)                                                                                                        |

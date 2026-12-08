@@ -1,9 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { BACKUP_VOICES, backupBuffer, canSing } from './backupVoice'
-import { analysePitch, hzToMidi, midiToHz } from '../pitch/pitch'
 import { SongKey } from '../pitch/key'
 import { seededNoise } from '../dsp/noise'
-import { median } from '../dsp/stats'
 import { bufferOf, voice } from '../../test/signals'
 
 const SR = 24000
@@ -45,21 +43,6 @@ function lag(early: Float32Array, late: Float32Array, maxSec = 0.04) {
   return best / SR
 }
 
-/** The pitch (MIDI) sung through the middle of a take, hop by hop. */
-async function sungMiddle(samples: Float32Array) {
-  const { f0 } = await analysePitch(samples, SR)
-  return Array.from(f0.subarray(f0.length / 4, (f0.length * 3) / 4)).map(hzToMidi)
-}
-
-/** A sung note of `midi` with vibrato `depth` semitones either side, 5.5 times a second. */
-function vibrato(midi: number, depth: number, seconds: number) {
-  let phase = 0
-  return Float32Array.from({ length: seconds * SR }, (_, i) => {
-    phase += (2 * Math.PI * midiToHz(midi + depth * Math.sin((2 * Math.PI * 5.5 * i) / SR))) / SR
-    return 0.25 * Math.sin(phase) + 0.12 * Math.sin(2 * phase)
-  })
-}
-
 const sing = async (take: Float32Array, as: (typeof BACKUP_VOICES)[number], variant = 0) =>
   (await backupBuffer(bufferOf(take, SR), as, C_MAJOR, variant)).getChannelData(0)
 
@@ -81,26 +64,6 @@ describe('a double', () => {
     const sung = voice(220, 0.5, SR)
     const double = await sing(sung, 'same')
     expect(rms(double.subarray(SR / 20)) / rms(sung.subarray(SR / 20))).toBeCloseTo(1, 2)
-  })
-})
-
-describe('a harmony', () => {
-  it.each([
-    ['above', 60, 64],
-    ['above', 64, 67],
-    ['below', 64, 60]
-  ] as const)('%s a sung %i in C major sings %i', async (as, sung, harmony) => {
-    const pitches = await sungMiddle(await sing(voice(midiToHz(sung), 0.6, SR), as))
-    // Within a tenth of a semitone: closer than anyone hears.
-    expect(Math.abs(median(pitches) - harmony)).toBeLessThan(0.1)
-  })
-
-  it('keeps the vibrato, sung a little straighter than the lead', async () => {
-    const pitches = await sungMiddle(await sing(vibrato(64, 0.4, 0.8), 'above'))
-    expect(median(pitches)).toBeCloseTo(67, 0)
-    const swing = Math.max(...pitches) - Math.min(...pitches)
-    expect(swing).toBeGreaterThan(0.25)
-    expect(swing).toBeLessThan(0.6)
   })
 })
 

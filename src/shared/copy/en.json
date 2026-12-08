@@ -164,7 +164,7 @@
     "restart": "Retake on {name}",
     "restartTitle": "Retake",
     "cantRecordImported": "This is a music file. Record on a new track.",
-    "cantRecordBackup": "Rove sings this backup from your lead. Record on a new track.",
+    "cantRecordBackup": "Rove makes this from your lead. Record on a new track.",
     "cantRecordChords": "This is an instrumental. Record on a new track.",
     "select": "Select {name}",
     "selectMusic": "Select {name} · {detail}",
@@ -1164,11 +1164,12 @@
     "trackName": "{kind} {number}",
     "names": {
       "same": "Double",
-      "harmony": "Harmony"
+      "harmony": "Harmony guide"
     },
     "added": "Rove added a backup to every line you sing. Delete any you don't want.",
-    "making": "Singing it…",
-    "failed": "Rove couldn't sing that backup. Try again.",
+    "making": "Making it…",
+    "guideAdded": "Rove plays your harmony on piano. Record on the new lane to sing along.",
+    "failed": "Rove couldn't make that backup. Try again.",
     "choices": {
       "same": {
         "label": "Double",
@@ -1176,11 +1177,11 @@
       },
       "above": {
         "label": "Harmony above",
-        "hint": "A voice singing above your melody, on the song’s chords. Bright and lifting."
+        "hint": "Rove plays a harmony above your melody on piano, on the song’s chords, for you to sing along to."
       },
       "below": {
         "label": "Harmony below",
-        "hint": "A voice singing below your melody, on the song’s chords. Warm and full."
+        "hint": "Rove plays a harmony below your melody on piano, on the song’s chords, for you to sing along to."
       },
       "sing": {
         "label": "Sing it yourself",
