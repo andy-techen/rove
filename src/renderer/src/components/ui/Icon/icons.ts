@@ -48,8 +48,8 @@ export const STROKE_ICONS = {
   // Export's arrow turned around: a project coming in.
   import: 'M12 3v12M7 10l5 5 5-5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
   save: 'M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v5h8V3M7 21v-7h10v7',
-  // A large four-point star and a small one: something worked out for you. Kept for the
-  // automatic tools (auto polish).
+  // A large four-point star and a small one: something worked out for you. Kept for what
+  // Rove does for the singer (auto polish, a backup it sings).
   sparkle:
     'M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6zM18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',

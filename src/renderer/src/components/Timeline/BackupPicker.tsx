@@ -79,7 +79,7 @@ export function BackupPicker({
               onClick={() => onPick(choice)}
             >
               <span className="backup-choice-icon">
-                {choice === SUGGESTED && <Icon name="sparkle" size="secondary" />}
+                {choice !== 'sing' && <Icon name="sparkle" size="secondary" />}
               </span>
               {t(`backup.choices.${choice}.label`)}
               {choice === making ? (
