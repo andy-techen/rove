@@ -20,13 +20,9 @@ export const WANDER_SEED_STEP = 104729
 // Harmonies
 // A third is two steps along the key's scale.
 export const THIRD_STEPS = 2
-// A harmony sings a third or a fourth from the melody, as a backing singer would: the
-// one of those the music plays most. Nearer than a third it would rub against the melody.
-export const HARMONY_SEMITONES = { min: 3, max: 5 } as const
-// Between notes the music plays about as much, a harmony keeps to the key, then to a third.
-// Small next to what the music plays, so a note it plays clearly always wins.
-export const IN_KEY_PULL = 0.15
-export const THIRD_PULL = 0.05
+// A backing singer keeps to thirds through a line, and moves to the fourth only where
+// the third would rub a semitone against a note the music plays this much more clearly.
+export const HARMONY_RUB = 0.5
 // A harmony already differs from the lead in pitch, so it needs less of the double's
 // lateness and wander to sound like its own voice rather than one pasted onto the lead.
 export const HARMONY_TIMING_SHARE = 0.5

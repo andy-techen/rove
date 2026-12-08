@@ -51,7 +51,7 @@ describe('harmony with the music', () => {
 
   it.each([
     ['a C over F sings F above, not an E that rubs against it', 60, F, 2, 5],
-    ['a D over G sings G above, a note of the chord', 62, G, 2, 5],
+    ['a D over G sings F above, the third in the key', 62, G, 2, 3],
     ['a G over G sings B above', 67, G, 2, 4],
     ['an A over F sings F below', 69, F, -2, -4],
     ['a C over F sings A below', 72, F, -2, -3]
@@ -59,10 +59,16 @@ describe('harmony with the music', () => {
     expect(over(midi, strength, steps)).toBeCloseTo(interval, 3)
   })
 
-  it('sings the note the music plays most, where it plays more than a chord', () => {
-    // Under an E, the music plays A loudly and G softly: the A above, not the G.
+  it('keeps to the third in the key where the music plays the fourth louder', () => {
+    // Under an E, the music plays A loudly and G softly: the G above sits with it.
     const heard = [0, 0, 0.3, 0, 0.4, 0, 0, 0.2, 0, 1, 0, 0]
-    expect(over(64, heard, 2)).toBeCloseTo(5, 3)
+    expect(over(64, heard, 2)).toBeCloseTo(3, 3)
+  })
+
+  it('never sings a tritone from the lead, even where the third rubs', () => {
+    // A B over Ab: the G below rubs against its Ab, but the F under that is a tritone.
+    const Ab = chordNotes({ root: 8, quality: 'major' })
+    expect(over(71, Ab, -2)).toBeCloseTo(-4, 3)
   })
 
   it('follows the key where no chord is playing', () => {

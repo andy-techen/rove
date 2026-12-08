@@ -2,20 +2,18 @@ import { SongKey, nearestNote, pitchClass, scaleOf } from '../pitch/key'
 import { PitchTrack, hzToMidi } from '../pitch/pitch'
 import { median } from '../dsp/stats'
 import {
-  HARMONY_SEMITONES,
+  HARMONY_RUB,
   HARMONY_WAVER_SHARE,
-  IN_KEY_PULL,
   MAX_HARMONY_WAVER,
   MIN_GLIDE_SEC,
   MIN_NOTE_SEC,
   NOTE_SPLIT_SEMITONES,
   SAME_NOTE_SEMITONES,
   STEADY_RANGE_SEMITONES,
-  STEADY_REACH_SEC,
-  THIRD_PULL
+  STEADY_REACH_SEC
 } from './constants'
 import type { NotesPlaying } from '../music/chords'
-import { PITCH_CLASSES, SEMITONES_PER_OCTAVE } from '@shared/units'
+import { PERFECT_FOURTH_SEMITONES, PITCH_CLASSES, SEMITONES_PER_OCTAVE } from '@shared/units'
 
 /** The note `steps` along `scale` from `note` (a MIDI note in the scale), up or down. */
 export function scaleStep(note: number, scale: readonly number[], steps: number): number {
@@ -26,9 +24,19 @@ export function scaleStep(note: number, scale: readonly number[], steps: number)
 }
 
 /**
- * The note a backing singer harmonizes `note` with, a third or a fourth above it
- * (`steps` > 0) or below: the one the music plays most (`strength`), leaning toward the
- * key's notes and toward a third. With no music, `steps` along the key's scale.
+ * How hard a note rubs against `strength` (the music, loudest 1): how much more clearly
+ * the music plays a note a semitone away than this one.
+ */
+function rub(note: number, strength: number[]): number {
+  const pc = pitchClass(note)
+  const near = Math.max(strength[(pc + 1) % PITCH_CLASSES], strength[(pc + 11) % PITCH_CLASSES])
+  return near - strength[pc]
+}
+
+/**
+ * The note a backing singer harmonizes `note` with: the third above it (`steps` > 0) or
+ * below in the key, as they sing through a line, unless it rubs against the `music`.
+ * There, the fourth, when it's a true fourth that rubs less.
  */
 function harmonyNote(
   note: number,
@@ -36,19 +44,11 @@ function harmonyNote(
   steps: number,
   strength: number[] | undefined
 ): number {
-  if (!strength) return scaleStep(note, scale, steps)
-  const { min, max } = HARMONY_SEMITONES
-  const direction = Math.sign(steps)
-  let best = note
-  let bestScore = -Infinity
-  for (let gap = min; gap <= max; gap++) {
-    const candidate = note + direction * gap
-    const pc = pitchClass(candidate)
-    const score =
-      strength[pc] + (scale.includes(pc) ? IN_KEY_PULL : 0) + (gap < max ? THIRD_PULL : 0)
-    if (score > bestScore) [best, bestScore] = [candidate, score]
-  }
-  return best
+  const third = scaleStep(note, scale, steps)
+  if (!strength || rub(third, strength) <= HARMONY_RUB) return third
+  const fourth = scaleStep(note, scale, steps + Math.sign(steps))
+  const trueFourth = Math.abs(fourth - note) === PERFECT_FOURTH_SEMITONES
+  return trueFourth && rub(fourth, strength) < rub(third, strength) ? fourth : third
 }
 
 /** How strongly each note sounds in `music` from `from` to `to` (seconds), the loudest 1. */
@@ -141,9 +141,9 @@ function heldNotes(sung: Float32Array, hopSec: number): Held[] {
 
 /**
  * The harmony's pitch (MIDI) at each hop, NaN where nothing is sung. Each note the lead
- * holds gets a harmony note: the third or fourth above or below it (`steps` > 0 or < 0)
- * that the `music` (in the take's own seconds) plays most, or `steps` along the key's
- * scale without music, sung in tune with a little of the lead's vibrato. Between two
+ * holds gets a harmony note: the third above or below it in the key (`steps` > 0 or < 0),
+ * or the fourth where the third rubs against the `music` (in the take's own seconds),
+ * sung in tune with a little of the lead's vibrato. Between two
  * notes the harmony slides as the lead does, as far along as the lead is; into a phrase's
  * first note and out of its last, and through a phrase that never settles, it moves with
  * the lead a harmony away.

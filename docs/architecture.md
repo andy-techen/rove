@@ -263,8 +263,8 @@ which lead it sings from, in which voice, and where it's off.
   sung again by `audio/backup/backupVoice.ts`, then levelled as the backup asks. A
   harmony sings to the notes the music plays, beat by beat (`notesOf`), or the chords
   of an instrumental's chart where it plays one (`notesToSingTo`), and to the key where
-  there's no music. Each note the lead holds gets the third or fourth above or below
-  that the music plays most, sung in tune with a little of the lead's vibrato; between
+  there's no music. Each note the lead holds gets the third above or below in the key,
+  or the fourth where the third would rub a semitone against the music, sung in tune with a little of the lead's vibrato; between
   notes the harmony slides as the lead slides, as far along as the lead is, and through
   scoops, falls and phrases that never settle it moves with the lead
   (`audio/backup/harmony.ts`). Until that's ready it waits, rather than play the lead's
